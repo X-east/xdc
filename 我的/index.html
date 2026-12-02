@@ -1,12 +1,32 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="../assets/web/mpw.38a9a411b0.css">
+<link id="mpw-theme-css" rel="stylesheet" href="../assets/web/mpw.2d05dcf33a.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <meta charset="UTF-8">
 
-<title>我的 · 决策与复盘</title>
+<title>我的 · 研究记录</title>
 <style>
   :root{
     --bg:#0b1119; --card:#16213a; --line:#22304a;
@@ -127,7 +147,6 @@
   .bar-b i{display:block;height:100%;background:var(--accent);}
 
   .empty{color:var(--tx3);font-size:13px;padding:18px 0;text-align:center;}
-  .empty{color:var(--tx3);font-size:13px;padding:18px 0;text-align:center;}
   .hint{font-size:11.5px;color:var(--tx3);margin-top:8px;line-height:1.7;}
 
   /* 页内提示（★ App 的 WebView 只 override 了 onConsoleMessage，没有 onJsAlert ——
@@ -142,6 +161,15 @@
      于是只剩 `.mp-nav a{}` 等子规则，`display:flex` / `height:2.6em` / `padding`
      全丢，回退成 display:block 的 49.8px 高块，比其它页的 38px 厚一圈。
      别在这行后面随手补分号或大括号。 */
+.mine-capture .row,.mine-editor-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+  .mine-editor-actions,.mine-search,#record-editor{margin-top:.8rem}
+  .mine-capture button,.mine-editor-actions button,.mine-search :is(input,select){min-height:44px}
+  .mine-search{grid-template-columns:minmax(0,1fr) minmax(6.5em,auto)}
+  .mine-search label{display:flex;align-items:center;min-height:24px}
+  .log .log-v{white-space:pre-wrap;overflow-wrap:anywhere}
+  .log .log-a button{min-height:44px}
+  .log .log-tags{margin-top:.4em;color:var(--tx2);overflow-wrap:anywhere}
+  #decision-editor[hidden],#record-editor[hidden]{display:none}
 /* mp-nav:start */
 /* ── 全站页面条（mp-nav）：← 门户 + 面包屑 + 同级入口 ────────────────
    唯一实现。配色只用主题令牌并给兜底链，因此三套主题、地图深色画布、
@@ -251,11 +279,11 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
    否则宽屏下同级入口会钻到按钮底下（260922 体检 P0① 的同类问题，这里按构造避开）。 */
 html.mp-app .mp-nav{padding-right:52px;}
 /* mp-nav:end */</style>
-<script id="mpw-core" src="../assets/web/mpw.29eb41fc6f.js"></script>
+<script id="mpw-core" src="../assets/web/mpw.11f968a346.js"></script>
 </head>
 <body>
 <!-- NAV:START -->
-<div class="mp-nav"><a class="mp-nav-home" href="../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="../资产地图/新版/index.html">资产地图</a><a href="../index.html#/research">行业与个股</a><a href="../index.html#/investors">投资者研究</a><a href="../index.html#/quan">量化统计</a><a href="../量化研究/新股新债/可转债上市表现.html">新股新债</a><a href="../直播专区/index.html">直播专区</a><a href="index.html" aria-current="page">我的</a><a href="../搜索.html">查原帖</a></nav><span class="mp-nav-crumb"><b>我的</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
+<div class="mp-nav"><a class="mp-nav-home" href="../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="../资产地图/新版/index.html">资产地图</a><a href="../index.html#/research">行业与个股</a><a href="../index.html#/investors">投资者研究</a><a href="../index.html#/quan">量化统计</a><a href="../量化研究/新股新债/index.html">新股新债</a><a href="../直播专区/index.html">直播专区</a><a href="index.html" aria-current="page">我的</a></nav><span class="mp-nav-crumb"><b>我的</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
 <div class="mp-nav-gap" aria-hidden="true"></div>
 <!-- NAV:END -->
 
@@ -263,13 +291,13 @@ html.mp-app .mp-nav{padding-right:52px;}
 
   <div class="hd">
     <h1>我的</h1>
-    <p>记录决策、整理投资体系和回填复盘结果。</p>
+    <p>笔记、思考和决策</p>
   </div>
 
   <div class="due" id="dueBar"></div>
 
   <div class="tabs">
-    <button data-tab="log" class="on">决策日志</button>
+    <button data-tab="log" class="on">记录</button>
     <button data-tab="sys">我的体系</button>
     <button data-tab="stat">校准统计</button>
     <button data-tab="io">数据</button>
@@ -277,8 +305,28 @@ html.mp-app .mp-nav{padding-right:52px;}
 
   <!-- ── 决策日志 ── -->
   <div class="pane on" id="pane-log">
-    <div class="card">
-      <h2>新增决策</h2>
+    <div class="card mine-capture">
+      <div class="row" id="record-actions">
+        <button class="btn" type="button" data-new-record="note">写笔记</button>
+        <button class="btn ghost" type="button" data-new-record="thought">记思考</button>
+        <button class="btn ghost" type="button" data-new-record="decision">记决策</button>
+      </div>
+      <form id="record-editor" hidden>
+        <h2 id="record-editor-title">写笔记</h2>
+        <label for="record-title">标题（可选）</label>
+        <input id="record-title">
+        <label for="record-body">正文</label>
+        <textarea id="record-body" rows="5" required></textarea>
+        <label for="record-tags">标的或标签（可选）</label>
+        <input id="record-tags">
+        <div class="row mine-editor-actions">
+          <button class="btn" type="submit">保存记录</button>
+          <button class="btn ghost" id="record-cancel" type="button">取消</button>
+        </div>
+      </form>
+    </div>
+    <div class="card" id="decision-editor" hidden>
+      <h2 id="decision-editor-title">新增决策</h2>
       <div class="row">
         <div><label>标的</label><input id="f-name" placeholder="如 紫金矿业"></div>
         <div><label>代码</label><input id="f-code" placeholder="如 601899"></div>
@@ -295,12 +343,21 @@ html.mp-app .mp-nav{padding-right:52px;}
       <textarea id="f-falsify" placeholder="如：铜价跌破 X 或库存连续 3 月累积"></textarea>
       <label>预期（多久 / 到什么价，选填）</label>
       <input id="f-horizon" placeholder="如：6 个月内 / 到 20 元">
-      <div style="margin-top:12px"><button class="btn" id="f-save">记下</button></div>
-      <div class="hint">写下能让你重新评估这项判断的条件，复盘时可回查。</div>
+      <div class="row mine-editor-actions">
+        <button class="btn" id="f-save">保存决策</button>
+        <button class="btn ghost" id="decision-cancel" type="button">取消</button>
+      </div>
     </div>
 
     <div class="card">
-      <h2>我的决策（<span id="log-n">0</span>）</h2>
+      <h2>研究记录（<span id="record-n">0</span>）</h2>
+      <div class="row mine-search">
+        <div><label for="record-query">搜索记录</label><input id="record-query" type="search" placeholder="标题、正文或标的"></div>
+        <div><label for="record-type">类型</label><select id="record-type">
+          <option value="all">全部</option><option value="note">笔记</option>
+          <option value="thought">思考</option><option value="decision">决策</option>
+        </select></div>
+      </div>
       <div id="log-list"></div>
     </div>
   </div>
@@ -342,26 +399,34 @@ html.mp-app .mp-nav{padding-right:52px;}
   <div class="pane" id="pane-io">
     <div class="card">
       <h2>导出 / 导入</h2>
-      <label>全部数据（JSON）</label>
+      <label for="io-text">全部数据（JSON）</label>
       <textarea id="io-text" style="min-height:150px;font-size:11.5px"></textarea>
       <div class="row" style="margin-top:10px">
         <button class="btn" id="io-copy">复制到剪贴板</button>
-        <button class="btn ghost" id="io-imp">从上面导入</button>
+        <button class="btn ghost" id="io-imp">预览导入</button>
+        <button class="btn ghost" id="io-undo" hidden>撤销上次导入</button>
       </div>
+      <label for="io-file">选择本地备份</label>
+      <input id="io-file" type="file" accept=".json,application/json">
+      <div id="io-preview" hidden>
+        <p id="io-summary" role="status"></p>
+        <button type="button" class="btn" id="io-confirm">确认替换</button>
+        <button type="button" class="btn ghost" id="io-cancel">取消</button>
+      </div>
+      <p id="io-status" role="status"></p>
       <div class="hint">
-        数据只存在这台设备的浏览器存储里，**清缓存或卸载会丢**。
-        定期复制出去存一份——决策日志是补不回来的。
+        记录保存在当前浏览器或 App。导出的备份可以在另一端导入。
       </div>
     </div>
   </div>
 
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (function(){
-  var K_LOG='mp:mine:log', K_SYS='mp:mine:sys';
+  var K_LOG='mp:mine:log', K_SYS='mp:mine:sys', K_NOTES='mp:mine:notes';
   var ATTR=['判断对','运气','框架错','纪律错'];
 
   // ★ App 的 WebView 没有 onJsAlert/onJsConfirm（默认不弹窗），提示一律走页内 toast
@@ -523,7 +588,61 @@ html.mp-app .mp-nav{padding-right:52px;}
   });
 
   var logs=load(K_LOG,[]);
+  var notes=load(K_NOTES,[]);
   var sys=load(K_SYS,{});
+  var noteKind='note', editingNote=null, editingDecision=null;
+  var recordLabels={note:'笔记',thought:'思考',decision:'决策'};
+  function nextId(rows){
+    var id=Date.now();
+    while(rows.some(function(row){return row.id===id;})) id++;
+    return id;
+  }
+
+  function showEditor(kind,row){
+    $('record-editor').hidden=kind==='decision';
+    $('decision-editor').hidden=kind!=='decision';
+    if(kind==='decision'){
+      editingDecision=row||null;
+      $('decision-editor-title').textContent=row?'编辑决策':'新增决策';
+      ['name','code','act','due','view','falsify','horizon'].forEach(function(key){
+        $('f-'+key).value=(row&&row[key])||(key==='act'?'买':'');
+      });
+      $('f-view').focus();
+      return;
+    }
+    noteKind=kind;
+    editingNote=row||null;
+    $('record-editor-title').textContent=(row?'编辑':'新建')+recordLabels[kind];
+    ['title','body','tags'].forEach(function(key){$('record-'+key).value=(row&&row[key])||'';});
+    $('record-body').focus();
+  }
+
+  function closeEditors(){
+    $('decision-editor').hidden=true;
+    $('record-editor').hidden=true;
+    $('record-editor').reset();
+    ['name','code','due','view','falsify','horizon'].forEach(function(key){$('f-'+key).value='';});
+    editingDecision=editingNote=null;
+  }
+  document.querySelectorAll('[data-new-record]').forEach(function(button){
+    button.addEventListener('click',function(){showEditor(button.dataset.newRecord);});
+  });
+  $('record-cancel').addEventListener('click',closeEditors);
+  $('decision-cancel').addEventListener('click',closeEditors);
+  $('record-query').addEventListener('input',renderLog);
+  $('record-type').addEventListener('change',renderLog);
+  $('record-editor').addEventListener('submit',function(event){
+    event.preventDefault();
+    var value=$('record-body').value.trim();
+    if(!value){ $('record-body').focus(); return; }
+    var row={id:editingNote?editingNote.id:nextId(notes),kind:noteKind,ts:editingNote?editingNote.ts:today(),
+      updated:Date.now(),title:$('record-title').value.trim(),body:value,tags:$('record-tags').value.trim()};
+    var next=notes.filter(function(item){return item.id!==row.id;});
+    next.unshift(row);
+    try { save(K_NOTES,next); } catch(error){ toast('存储空间不足，记录尚未保存'); return; }
+    notes=next;
+    closeEditors(); renderAll(); toast('已保存'+recordLabels[noteKind]);
+  });
 
   // ── Tab ──
   document.querySelectorAll('.tabs button').forEach(function(b){
@@ -551,15 +670,33 @@ html.mp-app .mp-nav{padding-right:52px;}
 
   // ── 决策列表 ──
   function renderLog(){
-    $('log-n').textContent=logs.length;
+    $('record-n').textContent=logs.length+notes.length;
     var box=$('log-list');
-    if(!logs.length){ box.innerHTML='<div class="empty">还没有记录。先记一笔——哪怕只是「观察」。</div>'; return; }
-    box.innerHTML=logs.map(function(x){
+    var query=$('record-query').value.trim().toLowerCase(), type=$('record-type').value;
+    var records=notes.concat(logs.map(function(log){return Object.assign({},log,{kind:'decision'});}))
+      .filter(function(row){
+        return (type==='all'||type===row.kind) && (!query||
+          [row.title,row.body,row.tags,row.name,row.code,row.view,row.falsify,row.result]
+            .filter(Boolean).join(' ').toLowerCase().includes(query));
+      }).sort(function(a,b){return (b.updated||b.id)-(a.updated||a.id);});
+    if(!records.length){
+      box.innerHTML='<div class="empty">'+(query||type!=='all'?'没有匹配的记录':'还没有研究记录')+'</div>';
+      return;
+    }
+    box.innerHTML=records.map(function(x){
+      if(x.kind!=='decision'){
+        return '<div class="log" data-id="'+x.id+'" data-kind="'+x.kind+'">'
+          + '<div class="log-h"><b class="log-n">'+esc(x.title||recordLabels[x.kind])+'</b>'
+          + '<span class="tag">'+recordLabels[x.kind]+'</span><span class="log-d">'+esc(x.ts)+'</span></div>'
+          + '<div class="log-v">'+esc(x.body)+'</div>'
+          + (x.tags?'<div class="log-tags">'+esc(x.tags)+'</div>':'')
+          + '<div class="log-a"><button class="a-edit">编辑</button><button class="a-del">删除</button></div></div>';
+      }
       var cls = x.act==='买'?'buy':(x.act==='卖'?'sell':'');
       var st = !x.result ? '<span class="tag due">待复盘</span>'
              : (x.attr==='判断对' ? '<span class="tag ok">'+esc(x.attr)+'</span>'
                                   : '<span class="tag bad">'+esc(x.attr)+'</span>');
-      return '<div class="log" data-id="'+x.id+'">'
+      return '<div class="log" data-id="'+x.id+'" data-kind="decision">'
         + '<div class="log-h"><span class="log-n">'+esc(x.name||x.code||'—')+'</span>'
         + '<span class="tag '+cls+'">'+esc(x.act)+'</span>'+st
         + '<span class="log-d">'+esc(x.ts)+'　到期 '+esc(x.due||'—')+'</span></div>'
@@ -567,7 +704,7 @@ html.mp-app .mp-nav{padding-right:52px;}
         + (x.falsify?'<div class="log-f"><b>反证：</b>'+esc(x.falsify)+'</div>':'')
         + (x.result?'<div class="log-f"><b>结果：</b>'+esc(x.result)+'</div>':'')
         + '<div class="log-a">'
-        +   '<button class="a-open">复盘</button>'
+        +   '<button class="a-open">复盘</button><button class="a-edit">编辑</button>'
         +   '<button class="a-del">删除</button>'
         + '</div></div>';
     }).join('');
@@ -576,7 +713,7 @@ html.mp-app .mp-nav{padding-right:52px;}
     // 默认返回 false，点了会永远删不掉（静默失效）
     box.querySelectorAll('.a-del').forEach(function(b){
       b.addEventListener('click',function(){
-        var id=+b.closest('.log').getAttribute('data-id');
+        var entry=b.closest('.log'), id=+entry.dataset.id, isDecision=entry.dataset.kind==='decision';
         if(b.dataset.armed!=='1'){
           b.dataset.armed='1'; b.textContent='确认删除？';
           setTimeout(function(){
@@ -584,8 +721,11 @@ html.mp-app .mp-nav{padding-right:52px;}
           },3000);
           return;
         }
-        logs=logs.filter(function(x){return x.id!==id;});
-        save(K_LOG,logs); renderAll(); toast('已删除');
+        var next=(isDecision?logs:notes).filter(function(x){return x.id!==id;});
+        try { save(isDecision?K_LOG:K_NOTES,next); } catch(error){ toast('删除未保存，请重试'); return; }
+        if(isDecision) logs=next; else notes=next;
+        if((isDecision?editingDecision:editingNote)?.id===id) closeEditors();
+        renderAll(); toast('已删除');
       });
     });
     box.querySelectorAll('.a-open').forEach(function(b){
@@ -593,6 +733,13 @@ html.mp-app .mp-nav{padding-right:52px;}
         var el=b.closest('.log'), id=+el.getAttribute('data-id');
         var x=logs.filter(function(y){return y.id===id;})[0]; if(!x) return;
         openReview(el,x);
+      });
+    });
+    box.querySelectorAll('.a-edit').forEach(function(button){
+      button.addEventListener('click',function(){
+        var entry=button.closest('.log'), kind=entry.dataset.kind, id=+entry.dataset.id;
+        var row=(kind==='decision'?logs:notes).find(function(item){return item.id===id;});
+        if(row) showEditor(kind,row);
       });
     });
   }
@@ -652,15 +799,18 @@ html.mp-app .mp-nav{padding-right:52px;}
     var name=$('f-name').value.trim(), code=$('f-code').value.trim();
     var view=$('f-view').value.trim(), fal=$('f-falsify').value.trim();
     if(!view){ toast('至少写一句「我判断什么」'); $('f-view').focus(); return; }
-    logs.unshift({
-      id: Date.now(), ts: today(), name:name, code:code,
+    var row=Object.assign({},editingDecision||{},{
+      id:editingDecision?editingDecision.id:nextId(logs),ts:editingDecision?editingDecision.ts:today(),
+      updated:Date.now(), name:name, code:code,
       act: $('f-act').value, due: $('f-due').value,
       view: view, falsify: fal, horizon: $('f-horizon').value.trim(),
-      result:'', attr:''
+      result:editingDecision?.result||'', attr:editingDecision?.attr||''
     });
-    save(K_LOG,logs);
-    ['f-name','f-code','f-view','f-falsify','f-horizon'].forEach(function(i){ $(i).value=''; });
-    renderAll(); toast('已保存到当前浏览器。到期后在本页查看待复盘记录。');
+    var next=logs.filter(function(item){return item.id!==row.id;});
+    next.unshift(row);
+    try { save(K_LOG,next); } catch(error){ toast('存储空间不足，决策尚未保存'); return; }
+    logs=next;
+    closeEditors(); renderAll(); toast('已保存决策');
   });
 
   // ── 体系 ──
@@ -677,31 +827,145 @@ html.mp-app .mp-nav{padding-right:52px;}
   });
 
   // ── 导出导入 ──
-  function dump(){ return JSON.stringify({v:1,logs:logs,sys:sys,fw:fw},null,1); }
+  function dump(){ return JSON.stringify({v:2,logs:logs,notes:notes,sys:sys,fw:fw},null,1); }
+  var K_UNDO='mp:mine:import-backup', pendingImport=null;
+  function object(value){return value!==null && typeof value==='object' && !Array.isArray(value);}
+  function strings(value,keys){return object(value) && keys.every(function(key){return typeof value[key]==='string';});}
+  function validateBackup(data){
+    if(!object(data) || ![undefined,1,2].includes(data.v) || !Array.isArray(data.logs))
+      throw new Error('需要有效的研究记录备份。');
+    var ids=new Set();
+    if(!data.logs.every(function(row){
+      if(!object(row) || !Number.isSafeInteger(row.id) || ids.has(row.id) || !strings(row,['ts','view'])) return false;
+      ids.add(row.id);
+      return ['name','code','act','due','falsify','horizon','result','attr'].every(function(key){
+        return row[key]==null || typeof row[key]==='string';
+      });
+    })) throw new Error('决策日志含无效字段或重复记录。');
+    if(data.v===2 || data.notes!==undefined){
+      ids.clear();
+      if(!Array.isArray(data.notes) || !data.notes.every(function(row){
+        if(!strings(row,['kind','ts','title','body','tags']) || !['note','thought'].includes(row.kind) ||
+          !Number.isSafeInteger(row.id) || ids.has(row.id) ||
+          (row.updated!=null && !Number.isSafeInteger(row.updated))) return false;
+        ids.add(row.id);
+        return true;
+      })) throw new Error('笔记或思考含无效字段或重复记录。');
+    }
+    if(data.sys!==undefined && (!object(data.sys) || !Object.values(data.sys).every(function(value){return typeof value==='string';})))
+      throw new Error('投资体系格式不正确。');
+    if(data.fw!==undefined){
+      var f=data.fw;
+      if(!object(f) || !strings(f.core,['label','text']) || !strings(f.flow,['label','text']) ||
+        !Array.isArray(f.sections) || !f.sections.every(function(s){
+          return strings(s,['title','summary']) && Array.isArray(s.blocks) && s.blocks.every(function(b){
+            if(!object(b)) return false;
+            if(b.type==='note' || b.type==='sub') return typeof b.text==='string';
+            return b.type==='ul' && Array.isArray(b.items) && b.items.every(function(i){return strings(i,['prefix','text']);});
+          });
+        })) throw new Error('投资框架格式不正确。');
+    }
+    return data;
+  }
+  function storedState(){
+    return {v:2,logs:load(K_LOG,[]),notes:load(K_NOTES,[]),sys:load(K_SYS,{}),fw:load(K_FW,null)||fwClone()};
+  }
+  function replaceState(next){
+    var storage=localStorage, keys=[K_LOG,K_NOTES,K_SYS,K_FW], values=[next.logs,next.notes,next.sys,next.fw];
+    var previous=keys.map(function(key){return storage.getItem(key);}), written=0;
+    try {
+      keys.forEach(function(key,i){save(key,values[i]);written++;});
+    } catch(error){
+      for(var i=written-1;i>=0;i--){
+        try{if(previous[i]===null) storage.removeItem(keys[i]); else storage.setItem(keys[i],previous[i]);}catch(rollbackError){}
+      }
+      throw error;
+    }
+    logs=next.logs; notes=next.notes; sys=next.sys; fw=next.fw; fwEditing=false;
+    closeEditors(); fillSys(); renderFW(); renderAll(); $('io-text').value=dump();
+  }
+  function closePreview(){
+    pendingImport=null;
+    $('io-preview').hidden=true;
+  }
+  function setImportStatus(message){ $('io-status').textContent=message; }
+  $('io-undo').hidden=!load(K_UNDO,null);
+  $('io-text').addEventListener('input',closePreview);
+  $('io-file').addEventListener('change',async function(){
+    var input=$('io-file'), file=input.files[0];
+    if(!file) return;
+    try{
+      $('io-text').value=await file.text();
+      $('io-imp').click();
+    }catch(error){ setImportStatus('备份文件读取失败。'); }
+    finally { input.value=''; }
+  });
+  $('io-cancel').addEventListener('click',function(){
+    closePreview(); $('io-imp').focus();
+  });
   $('io-copy').addEventListener('click',function(){
     var t=$('io-text'); t.focus(); t.select(); t.setSelectionRange(0,999999);
     // clipboard API 需要安全上下文（真机 https://money.local/ 满足），失败再退 execCommand
     var done=function(){ toast('已复制，粘到别处存一份'); };
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(t.value).then(done,function(){
-        try{ document.execCommand('copy'); done(); }
+        try{ if(document.execCommand('copy')) done(); else toast('复制失败，请手动全选复制'); }
         catch(e){ toast('复制失败，请手动全选复制'); }
       });
       return;
     }
-    try{ document.execCommand('copy'); done(); }
+    try{ if(document.execCommand('copy')) done(); else toast('复制失败，请手动全选复制'); }
     catch(e){ toast('复制失败，请手动全选复制'); }
   });
+  var saveBackup=document.createElement('button');
+  saveBackup.type='button';saveBackup.className=$('io-copy').className;
+  saveBackup.textContent='保存备份文件';
+  saveBackup.addEventListener('click',function(){
+    var filename='研究记录备份.json', json=dump();
+    if(window.MoneyNative&&typeof MoneyNative.saveJson==='function'){MoneyNative.saveJson(filename,json);return;}
+    var link=document.createElement('a');
+    var url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    link.href=url; link.download=filename;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  });
+  $('io-copy').after(saveBackup);
   $('io-imp').addEventListener('click',function(){
+    closePreview();
+    setImportStatus('');
     try{
-      var d=JSON.parse($('io-text').value);
-      if(!d||!d.logs) throw new Error('格式不对（需要 logs 字段）');
-      logs=d.logs; sys=d.sys||{};
-      if(d.fw&&d.fw.sections) fw=d.fw;
-      save(K_LOG,logs); save(K_SYS,sys); save(K_FW,fw);
-      fillSys(); renderFW(); renderAll();
-      toast('已导入 '+logs.length+' 条');
-    }catch(e){ toast('导入失败：'+e.message); }
+      pendingImport=validateBackup(JSON.parse($('io-text').value));
+      var current=storedState();
+      $('io-summary').textContent='将用 '+pendingImport.logs.length+' 条决策替换当前 '+current.logs.length+
+        ' 条决策。'+(pendingImport.notes
+          ? '将用 '+pendingImport.notes.length+' 条笔记或思考替换当前 '+current.notes.length+' 条。'
+          : '此旧版备份会保留当前笔记和思考。')+'备份中提供的体系和框架也会替换。';
+      $('io-preview').hidden=false;
+      $('io-confirm').focus();
+    }catch(e){ setImportStatus('无法读取备份。'+e.message); }
+  });
+  $('io-confirm').addEventListener('click',function(){
+    if(!pendingImport)return;
+    try{
+      var previous=storedState(), data=pendingImport;
+      save(K_UNDO,previous);
+      $('io-undo').hidden=false;
+      replaceState({logs:data.logs,notes:data.notes??previous.notes,sys:data.sys??previous.sys,fw:data.fw??previous.fw});
+      setImportStatus('已导入 '+(data.logs.length+(data.notes?.length||0))+' 条记录。');
+    }catch(e){ setImportStatus('导入未完成。可使用导入前的备份恢复。'); }
+    closePreview(); $('io-imp').focus();
+  });
+  $('io-undo').addEventListener('click',function(){
+    try{
+      var previous=load(K_UNDO,null);
+      if(!previous)return;
+      var data=validateBackup(previous), current=storedState();
+      replaceState({logs:data.logs,notes:data.notes??current.notes,sys:data.sys??current.sys,fw:data.fw??current.fw});
+      localStorage.removeItem(K_UNDO);
+      $('io-undo').hidden=true;
+      setImportStatus('已恢复导入前的数据。');
+      $('io-imp').focus();
+    }catch(e){ setImportStatus('恢复未完成，备份仍可使用。'); }
   });
 
   function renderAll(){ renderDue(); renderLog(); }
@@ -742,8 +1006,12 @@ try{if(window.self!==window.top){btn.style.display='none';box.style.display='non
      塞一个空槽（外观上是条末尾莫名多 26px 空白）。
    ⚠ `.in-nav` 是显式标（样式见 theme_palette 的 `.mp-cfgb.in-nav`），而"在条里就不 fixed"
      另由 `.mp-nav .mp-cfgb` 兜住：两套判据任一成立都不会浮回右上角。 */
-var navSet=document.getElementById('mpNavSet');
-if(navSet){navSet.appendChild(btn);btn.classList.add('in-nav');}
+function placeSettings(){
+  var navSet=document.getElementById('mpNavSet');
+  if(navSet&&navSet.getClientRects().length){navSet.appendChild(btn);btn.classList.add('in-nav');}
+}
+placeSettings();
+document.addEventListener('mp:navready',placeSettings);
 /* 取值语义（读值 / 落盘 / 生效 / 比较）全部来自注入层的唯一实现 window.__mpCfg
    （见本文件的 CFG_CORE_JS）：本脚本只管「界面」——按注册表画按钮、标出当前档、
    把点击转成 __mpCfg.store + apply。面板里不再自己判空、自己 setItem、自己设 data-theme，
@@ -778,6 +1046,7 @@ var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
 var g=b.parentNode.getAttribute('data-g'),v=b.getAttribute('data-v');
 if(g==='nat'){var N=window.MoneyNative,CP=window.__mpCaps;if(!N)return;
 if(v==='save'){saveAll();return;}                 /* 保存后不关面板，便于看反馈 */
+if(v==='maintenance'){close();maintenance();return;}
 if(v==='reload'&&(!CP||CP.reload)){try{N.reload();}catch(e){}}
 close();return;}
 if(S[g])set(g,v);});
@@ -785,6 +1054,7 @@ var lp=null,lpDone=false;
 btn.addEventListener('touchstart',function(){lpDone=false;clearTimeout(lp);
 lp=setTimeout(function(){lpDone=true;maintenance();},600);});
 btn.addEventListener('touchend',function(){clearTimeout(lp);});
+btn.addEventListener('touchcancel',function(){clearTimeout(lp);});
 btn.addEventListener('touchmove',function(){clearTimeout(lp);});
 btn.addEventListener('click',function(e){e.stopPropagation();
 if(lpDone){lpDone=false;return;}                  /* 长按已呼出维护菜单，别再顺手开关面板 */
@@ -806,6 +1076,8 @@ if(nat){var N2=window.MoneyNative,CP=window.__mpCaps;
  var ok=!!(CP&&(CP.reload||CP.toast));
  if(!ok){try{ok=!!(N2&&N2.available&&N2.available());}catch(e){ok=false;}}
  window.__mpApi=0;try{window.__mpApi=(N2&&N2.apiVersion)?N2.apiVersion():0;}catch(e){}
+ var maintenanceButton=nat.querySelector('[data-v="maintenance"]');
+ if(maintenanceButton&&!(CP&&CP.openMaintenance))maintenanceButton.hidden=true;
  if(!ok)nat.style.display='none';}
 sync();})();</script>
 <!-- MPW:END --></body>

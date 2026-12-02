@@ -1,8 +1,28 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="assets/web/mpw.38a9a411b0.css">
+<link id="mpw-theme-css" rel="stylesheet" href="assets/web/mpw.2d05dcf33a.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <meta charset="UTF-8">
 
@@ -89,10 +109,19 @@
   .research-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);
     gap:24px;align-items:start;}
   .research-layout > :only-child{grid-column:1/-1;}
-  .research-layout .topic{padding:16px;gap:6px;}
-  .research-layout .topic h3{font-size:17px;}
+  .research-layout .topic{padding:10px 14px;}
+  .research-layout .topic h3{font-size:1rem;}
   /* 四个行业纵向排开，卡片之间留出呼吸；行业区块在离线包里会被整块摘掉 */
   .research-layout section[aria-labelledby="industryHeading"]{display:grid;gap:10px;}
+  .research-layout > section{
+    max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior-y:contain;
+    scrollbar-gutter:stable;
+  }
+  .research-layout > :only-child{max-height:none;overflow:visible;}
+  @media(max-width:720px){
+    .research-layout > section:first-child:not(:only-child){max-height:min(32dvh,220px);}
+    .research-layout > section#stocks:not(:only-child){max-height:58dvh;}
+  }
   #stocks{scroll-margin-top:64px;}
   #stocks .sec-s{color:var(--tx2);}
   @media(max-width:720px){.research-layout{grid-template-columns:minmax(0,1fr);gap:20px;}}
@@ -150,7 +179,7 @@
   @media(max-width:600px){.hub-strip{flex-wrap:wrap;}.hub-strip .hs-n{margin-left:0;}}
   @media(max-width:600px){.app-nav-in{gap:10px;}.brand{display:none;}}
 </style>
-<script id="mpw-core" src="assets/web/mpw.29eb41fc6f.js"></script>
+<script id="mpw-core" src="assets/web/mpw.11f968a346.js"></script>
 </head>
 <body>
 <header class="app-nav">
@@ -164,10 +193,10 @@
         <a href="#/research">行业与个股</a>
         <a href="#/investors">投资者研究</a>
         <a href="#/quan">量化统计</a>
-        <a href="量化研究/新股新债/可转债上市表现.html">新股新债</a>
+        <a href="量化研究/新股新债/index.html">新股新债</a>
         <a href="直播专区/index.html">直播专区</a>
         <a href="我的/index.html">我的</a>
-        <a href="搜索.html" title="在本地语料里核实原话">查原帖</a>
+        
         <!-- PORTAL-TABS:END -->
       </nav>
       <!-- 261120：设置入口的落脚点 —— `#mpCfgBtn` 由 CFG_SCRIPT 运行时搬进来。
@@ -181,7 +210,6 @@
   <div class="sec" data-panel="home">
     <div class="sec-h">
       <span class="sec-t">全部模块</span>
-      <span class="sec-s">研究门户总入口 · 点一个模块直接开始</span>
     </div>
     <div class="grid g3 hub">
       <!-- PORTAL-HUB:START -->
@@ -200,16 +228,16 @@
       <a class="card inv" href="#/investors">
         <div class="ic">👤</div>
         <h2>投资者研究</h2>
-        <div class="desc">按姓名、风格、关注行业或资料覆盖情况查找投资者，看每人观点原文与综合结论。</div>
+        <div class="desc">按姓名、风格或关注行业查找投资者档案与来源链接。</div>
         <div class="go">进入 →</div>
       </a>
       <div class="card quan is-empty">
         <div class="ic">📊</div>
         <h2>量化统计</h2>
-        <div class="desc">跨标的的统计研究与数据面板；当前暂无已发布条目。</div>
+        <div class="desc">独立量化专题尚未发布。</div>
         <div class="go">尚未开放</div>
       </div>
-      <a class="card newb" href="量化研究/新股新债/可转债上市表现.html">
+      <a class="card newb" href="量化研究/新股新债/index.html">
         <div class="ic">🆕</div>
         <h2>新股新债</h2>
         <div class="desc">发行与上市后表现的统计研究，含可转债首日定价与 T+20 冲高幅度。</div>
@@ -252,41 +280,34 @@
   <div class="sec" data-panel="research">
     <div class="research-layout">
       <!-- WEB-INDUSTRY:START -->
-      <section aria-labelledby="industryHeading">
+      <section aria-labelledby="industryHeading" tabindex="0">
         <div class="sec-h"><h2 class="sec-t" id="industryHeading">行业研究</h2></div>
-        <a class="card topic" href="行业研究/#/aluminum/views">
+        <a class="card topic" href="行业研究/#/aluminum/aspects">
           <h3>铝行业</h3>
-          <p class="desc">综合观点、按人整理与公司对照</p>
         </a>
-        <a class="card topic" href="行业研究/#/copper/views">
+        <a class="card topic" href="行业研究/#/copper/aspects">
           <h3>铜行业</h3>
-          <p class="desc">综合观点、按人整理与公司对照</p>
         </a>
-        <a class="card topic" href="行业研究/#/gold/views">
+        <a class="card topic" href="行业研究/#/gold/aspects">
           <h3>黄金行业</h3>
-          <p class="desc">综合观点、按人整理与公司对照</p>
         </a>
         <a class="card topic" href="行业研究/#/shipping/views">
           <h3>集运</h3>
-          <p class="desc">综合观点、按人整理；公司对照待补</p>
         </a>
         <a class="card topic" href="行业研究/#/baijiu/views">
           <h3>白酒</h3>
-          <p class="desc">48 份观点整理；研究笔记，无公司对照</p>
         </a>
       </section>
       <!-- WEB-INDUSTRY:END -->
-      <section id="stocks" aria-labelledby="stocksHeading">
+      <section id="stocks" aria-labelledby="stocksHeading" tabindex="0">
         <div class="sec-h">
           <h2 class="sec-t" id="stocksHeading">个股研究</h2>
-          <span class="sec-s">按行业浏览，组内按证券代码排列</span>
         </div>
 
         <div class="stk-q" role="search" aria-label="个股搜索">
           <input id="stkQ" type="search" autocomplete="off" aria-label="搜索公司名或证券代码" placeholder="搜公司名或代码，回车直达…">
           <span class="qn" id="stkQN" role="status"></span>
         </div>
-
       <!-- STOCKS:START -->
 <div class="grp"><div class="grp-t">抽水蓄能<em>1</em></div><div class="stks"><a class="stk" href="个股研究/stock.html?code=sh600995&amp;layer=power" data-code="sh600995">南网储能</a></div></div>
 <div class="grp"><div class="grp-t">核电<em>3</em></div><div class="stks"><a class="stk" href="个股研究/stock.html?code=sz003816&amp;layer=power" data-code="sz003816">中国广核</a><a class="stk" href="个股研究/stock.html?code=hk01816&amp;layer=power" data-code="hk01816">中广核电力</a><a class="stk" href="个股研究/stock.html?code=sh601985&amp;layer=power" data-code="sh601985">中国核电</a></div></div>
@@ -333,11 +354,11 @@
   <div class="sec" data-panel="quan">
     <div class="sec-h">
       <span class="sec-t">量化统计</span>
-      <span class="sec-s">暂无已发布条目</span>
+      <a class="sec-more" href="量化研究/新股新债/index.html">查看新股新债研究 →</a>
     </div>
     <div class="grid g3">
       <!-- QUAN:START -->
-      <div class="gempty">「量化统计」暂无已发布条目。</div>
+      <div class="gempty">独立量化专题尚未发布。</div>
     <!-- QUAN:END -->
     </div>
   </div>
@@ -432,6 +453,7 @@
       g.hidden=![].some.call(g.querySelectorAll('.stk'),function(a){return !a.hidden;});
     });
     n.textContent=v?(hit?'命中 '+hit+' 家':'没有匹配'):'';
+    if(v) document.getElementById('stocks').scrollTop=0;
   }
   function update(){
     apply(q.value);
@@ -480,6 +502,7 @@
     });
   }
   function route(){
+    if(document.documentElement.classList.contains('mp-in-app')) return;
     var id=location.hash.replace(/^#\/?/,'').split('/')[0];
     var hasQuery=new URLSearchParams(location.search).has('q');
     var toStocks=id==='stocks'||((!id||id==='research')&&hasQuery);
@@ -523,6 +546,7 @@
 <div class="mp-row" data-g="nat">
 <button type="button" data-v="reload">刷新</button>
 <button type="button" data-v="save">保存设置</button>
+<button type="button" data-v="maintenance">资料维护</button>
 </div>
 </div>
 </div>
@@ -546,8 +570,12 @@ try{if(window.self!==window.top){btn.style.display='none';box.style.display='non
      塞一个空槽（外观上是条末尾莫名多 26px 空白）。
    ⚠ `.in-nav` 是显式标（样式见 theme_palette 的 `.mp-cfgb.in-nav`），而"在条里就不 fixed"
      另由 `.mp-nav .mp-cfgb` 兜住：两套判据任一成立都不会浮回右上角。 */
-var navSet=document.getElementById('mpNavSet');
-if(navSet){navSet.appendChild(btn);btn.classList.add('in-nav');}
+function placeSettings(){
+  var navSet=document.getElementById('mpNavSet');
+  if(navSet&&navSet.getClientRects().length){navSet.appendChild(btn);btn.classList.add('in-nav');}
+}
+placeSettings();
+document.addEventListener('mp:navready',placeSettings);
 /* 取值语义（读值 / 落盘 / 生效 / 比较）全部来自注入层的唯一实现 window.__mpCfg
    （见本文件的 CFG_CORE_JS）：本脚本只管「界面」——按注册表画按钮、标出当前档、
    把点击转成 __mpCfg.store + apply。面板里不再自己判空、自己 setItem、自己设 data-theme，
@@ -582,6 +610,7 @@ var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
 var g=b.parentNode.getAttribute('data-g'),v=b.getAttribute('data-v');
 if(g==='nat'){var N=window.MoneyNative,CP=window.__mpCaps;if(!N)return;
 if(v==='save'){saveAll();return;}                 /* 保存后不关面板，便于看反馈 */
+if(v==='maintenance'){close();maintenance();return;}
 if(v==='reload'&&(!CP||CP.reload)){try{N.reload();}catch(e){}}
 close();return;}
 if(S[g])set(g,v);});
@@ -589,6 +618,7 @@ var lp=null,lpDone=false;
 btn.addEventListener('touchstart',function(){lpDone=false;clearTimeout(lp);
 lp=setTimeout(function(){lpDone=true;maintenance();},600);});
 btn.addEventListener('touchend',function(){clearTimeout(lp);});
+btn.addEventListener('touchcancel',function(){clearTimeout(lp);});
 btn.addEventListener('touchmove',function(){clearTimeout(lp);});
 btn.addEventListener('click',function(e){e.stopPropagation();
 if(lpDone){lpDone=false;return;}                  /* 长按已呼出维护菜单，别再顺手开关面板 */
@@ -610,6 +640,8 @@ if(nat){var N2=window.MoneyNative,CP=window.__mpCaps;
  var ok=!!(CP&&(CP.reload||CP.toast));
  if(!ok){try{ok=!!(N2&&N2.available&&N2.available());}catch(e){ok=false;}}
  window.__mpApi=0;try{window.__mpApi=(N2&&N2.apiVersion)?N2.apiVersion():0;}catch(e){}
+ var maintenanceButton=nat.querySelector('[data-v="maintenance"]');
+ if(maintenanceButton&&!(CP&&CP.openMaintenance))maintenanceButton.hidden=true;
  if(!ok)nat.style.display='none';}
 sync();})();</script>
 <!-- MPW:END --></body>

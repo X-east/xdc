@@ -112,6 +112,7 @@ function emit(what) {
  */
 export function setComp(code) {
   const v = code || null;
+  const seq = ++_compSeq;
   if (!v) {
     if (_st.comp === null) return Promise.resolve(true);
     _st.comp = null;
@@ -120,17 +121,12 @@ export function setComp(code) {
     return Promise.resolve(true);
   }
   if (_st.comp === v && _st.compIds) return Promise.resolve(true);
-  /* 竞态守卫用**请求序号**而不是反推状态（反推要写一堆条件，且漏一条就出错）：
-     每次非空请求发一个号，回来时只有「仍是最新那个」才允许落状态。
-     ⚠ 早先版本写的是「若当前 comp 不是我要设的那个就丢弃」—— 但取消选择时
-       comp 变 null，同样不是「要设的那个」，于是**取消操作会被自己的守卫吃掉**。 */
-  _compSeq = (_compSeq || 0) + 1;
-  const seq = _compSeq;
   return index().then((idx) => {
     if (seq !== _compSeq) return false;   // 期间又发起过新的选择/取消 → 作废
     const c = idx[v];
+    if (!c) return false;
     _st.comp = v;
-    _st.compIds = c ? (c.pts || []).map((x) => String(x.id)) : [];
+    _st.compIds = (c.pts || []).map((x) => String(x.id));
     emit('comp');
     return true;
   });

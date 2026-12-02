@@ -38,7 +38,8 @@ function apply(k,v){var kind=S[k]&&S[k].kind;if(!kind)return;
    {detail:{on:v!=='off'}}));}catch(e){}}
  try{if(window.MP_REPAINT_CHARTS)window.MP_REPAINT_CHARTS();}catch(e){}
  try{if(kind==='theme')document.dispatchEvent(new CustomEvent('mp:themechange',{detail:{theme:v||DARK}}));
- else if(kind==='fs')document.dispatchEvent(new CustomEvent('mp:fontsizechange',{detail:{fs:v}}));}catch(e){}
+ else if(kind==='fs')document.dispatchEvent(new CustomEvent('mp:fontsizechange',{detail:{fs:v}}));
+ else if(kind==='toggle')document.dispatchEvent(new CustomEvent('mp:visibilitychange',{detail:{key:k}}));}catch(e){}
  /* 环境快照**只在这一处**推给原生（每次用户动作一次），别在 theme()/fs() 里各推一份 */
  try{mpenv();}catch(e){}}
 function applyAll(o){if(!o)return;for(var k in o)apply(k,o[k]);}
@@ -143,5 +144,103 @@ window.__mpApplyCfg=function(o){C().applyAll(o);};   /* 供本页脚本（设置
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wrap);
   else wrap();
+})();
+
+(function(){
+  var catalog;
+  function industries(){
+    if(!catalog)catalog=fetch('/行业研究/data/catalog.json').then(function(response){
+      if(!response.ok)throw new Error('行业目录不可用');
+      return response.json();
+    }).then(function(data){
+      if(!Array.isArray(data.industries)||!data.industries.length)throw new Error('行业目录为空');
+      return data.industries;
+    }).catch(function(error){catalog=null;throw error;});
+    return catalog;
+  }
+  function setup(){
+    if(window.self!==window.top || !HTMLElement.prototype.showPopover)return;
+    var nav=document.querySelector('.mp-nav > .mp-nav-tabs,.app-nav .tabs');
+    if(!nav || nav.querySelector('.mp-industry-trigger'))return;
+    var source=nav.querySelector('a[href="#/research"],a[href$="index.html#/research"]');
+    if(!source)return;
+    var button=document.createElement('button'), panel=document.createElement('div');
+    var overview=document.createElement('a'), items=document.createElement('div'), status=document.createElement('span');
+    button.type='button';
+    button.className='mp-industry-trigger';
+    button.textContent=source.textContent.trim()+' ▾';
+    button.setAttribute('popovertarget','mpIndustryMenu');
+    button.setAttribute('aria-expanded','false');
+    panel.id='mpIndustryMenu';
+    panel.className='mp-industry-panel';
+    panel.setAttribute('popover','auto');
+    panel.setAttribute('role','group');
+    panel.setAttribute('aria-label','行业与个股');
+    overview.href=source.href;
+    overview.textContent='行业与个股总览';
+    status.className='mp-industry-status';
+    status.setAttribute('role','status');
+    panel.append(overview,items,status);
+    source.after(button,panel);
+    source.classList.add('mp-industry-source');
+    function loadMenu(){
+      status.textContent='正在加载行业目录…';
+      status.hidden=items.childElementCount>0;
+      industries().then(function(rows){
+        var current=Boolean(nav.closest('.research-nav'));
+        var activeView=current && document.querySelector('.section-tabs a[aria-current]');
+        var parts=(activeView ? activeView.hash : location.hash).replace(/^#\/?/,'').split('/');
+        var view=current && /^(views|aspects|companies|preferences|investors)$/.test(parts[1]) ? parts[1] : 'views';
+        items.replaceChildren(...rows.map(function(row){
+          var link=document.createElement('a');
+          var landing=row.landingView==='aspects'?'aspects':'views';
+          var targetView=current && Array.isArray(row.views) && row.views.includes(view) ? view : landing;
+          link.href='/行业研究/#/'+encodeURIComponent(row.id)+'/'+targetView;
+          link.textContent=row.title.replace(/行业$/,'');
+          if(current && parts[0]===row.id)link.setAttribute('aria-current','page');
+          return link;
+        }));
+        status.hidden=true;
+      }).catch(function(){
+        if(items.childElementCount)return;
+        status.textContent='行业目录暂不可用。';
+        var retry=document.createElement('button');
+        retry.type='button';
+        retry.textContent='重试';
+        retry.addEventListener('click',function(){overview.focus();loadMenu();});
+        status.append(retry);
+      });
+    }
+    panel.addEventListener('beforetoggle',function(event){
+      var open=event.newState==='open';
+      button.setAttribute('aria-expanded',String(open));
+      if(!open)return;
+      var rect=button.getBoundingClientRect();
+      panel.style.top=rect.bottom+4+'px';
+      panel.style.left=Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-248))+'px';
+      if(!items.childElementCount)items.replaceChildren(...Array.from(document.querySelectorAll('.research-layout .topic'), function(card){
+        var link=document.createElement('a');
+        link.href=card.href;
+        link.textContent=card.querySelector('h3').textContent.trim().replace(/行业$/,'');
+        return link;
+      }));
+      loadMenu();
+    });
+    panel.addEventListener('click',function(event){if(event.target.closest('a'))panel.hidePopover();});
+    function syncCurrent(){
+      if(location.pathname===overview.pathname && location.hash===overview.hash) overview.setAttribute('aria-current','page');
+      else overview.removeAttribute('aria-current');
+      button.classList.toggle('mp-industry-current',source.hasAttribute('aria-current'));
+    }
+    new MutationObserver(syncCurrent).observe(source,{attributes:true,attributeFilter:['aria-current']});
+    syncCurrent();
+    window.addEventListener('hashchange',function(){if(panel.matches(':popover-open'))panel.hidePopover();});
+    var header=nav.closest('.mp-nav'), gap=header && header.nextElementSibling;
+    if(gap && gap.matches('.mp-nav-gap')){
+      new ResizeObserver(function(){gap.style.height=header.getBoundingClientRect().height+'px';}).observe(header);
+    }
+  }
+  document.addEventListener('DOMContentLoaded',setup);
+  document.addEventListener('mp:navready',setup);
 })();
 

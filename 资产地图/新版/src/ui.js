@@ -64,13 +64,12 @@
        不自己算任何业务。理由：同一件事只有一份实现；按钮的样式归这里，行为的归属归它们各自的模块。 */
 
 import { PT_CATS, PT_LAYERS, LAYER_META, isOv } from './points.js';
-import { distUrl } from './base.js';
-import { onceJob } from './job.js';
 import { el, delegate } from './dom_kit.js';
-import { cateCn, cateDesc, cateColor } from './theme.js';
+import { cateCn, cateColor } from './theme.js';
 import * as store from './store.js';
 import * as hud from './hud.js';
 import * as company from './company.js';
+import {loadResearch, renderResearch} from './research.js';
 
 const STYLE_ID = 'mp2-ui-css';
 
@@ -80,6 +79,7 @@ let _hudApi = null;
 let _root = null;      // UI 根节点
 let _st = null;        // { onCats, search, setTheme, currentTheme }
 let _sel = null;       // 当前选中的要素（抽屉用）
+let returnToDirectory = null;
 let _clearBtn = null;  // 筛选栏那枚「全清」（261008）；disabled 态由 syncClearBtn 按状态写
 let _allBtn = null;    // 「全选」（261120）：等价于 cats=null；已是全选态时置灰
 
@@ -91,12 +91,9 @@ let _allBtn = null;    // 「全选」（261120）：等价于 cats=null；已�
    ⚠ 阈值按**容器宽**（#ui 的 clientWidth）而不是屏幕宽 —— 桌面浏览器分屏/侧栏
      会让容器变窄，形态要跟着容器走。 */
 const SIDE_BREAK = 720;   // 容器宽 ≥ 此值 → 宽屏形态
-/* ★ 261120 用户口径：详情面板「默认用现在最大值，可以宽窄浮动 50%」——
-   于是默认就取上限，范围 300~800（800 是 550 的 ~1.45 倍、300 是 ~0.55 倍）。
-   ⚠ 上限 800 在窄容器里会把地图挤成 0，真正生效的宽度还要过 setSideWidth 的容器夹取。 */
-const SIDE_W = 550;       // 右侧栏默认宽度（px）
-const SIDE_W_MIN = 300;   // 拖宽下限（再窄详情卡读不了）
-const SIDE_W_MAX = 800;   // 拖宽上限（再宽地图被挤没了）
+const SIDE_W = 360;       // 右侧栏默认宽度（px）
+const SIDE_W_MIN = 300;
+const SIDE_W_MAX = 640;
 let _layout = 'narrow';   // 'narrow' | 'wide'
 let _sideEl = null;       // 右侧栏外框
 let _sideDetail = null;   // 右侧栏里的「详情区」（卡片渲染到这里）
@@ -141,7 +138,7 @@ function ensureStyle() {
        于是全站页面条（nav_kit 注入的 `.mp-nav`）被 #ui 整块盖住，条看不见、
        搜索框压到 y=10。现在高度只认 `--mp-nav-h`（由 nav_kit 的 CSS 公布，
        没有页面条时回落 0，与地图容器同坐标）。别改回 inset:0。 */
-    '#ui,.u-root{position:absolute;top:var(--mp-nav-h,0);right:0;bottom:0;left:0;',
+    '#ui,.u-root{position:absolute;top:var(--mp-map-top,var(--mp-nav-h,0));right:0;bottom:0;left:0;',
     '  z-index:3;pointer-events:none;',
     '  font-size:1em;color:var(--u-tx);',
     /* ★ 261118 UI 体检：可点击控件命中区下限（WCAG 2.5.8 AA = 24px）。
@@ -163,7 +160,7 @@ function ensureStyle() {
     /* ★ 261118 问题1：宽屏时顶部浮层要给右侧栏让位，否则侧栏（z-index:3、DOM 更后）
        会盖住工具条最右侧的 ◧ / 🏢 按钮 —— ◧ 被盖 = 用户再也无法收起侧栏（假绿）。
        收起侧栏（.side-collapsed）时浮层恢复全宽。 */
-    '.wide .u-top{right:calc(var(--u-side-w,550px) + .5em);}',
+    '.wide .u-top{right:calc(var(--u-side-w,360px) + .5em);}',
     '.wide.side-collapsed .u-top{right:.5em;}',
     '.u-row{display:flex;gap:.4em;align-items:center;}',
     /* ⚠⚠ 这个类名**不再是**顶部工具条（261005 修）：它以前同时表示工具条与卡片里的条形图行，
@@ -172,6 +169,21 @@ function ensureStyle() {
     /* 工具条：可换行（261120）—— 1280 宽、侧栏 550 时可用宽只剩 ~720，
        搜索 260 + 分段 + 三个按钮刚好；再窄就折成两行，而不是把按钮挤出边界。 */
     '.u-toolbar{position:relative;display:flex;flex-wrap:wrap;gap:.35em;align-items:center;}',
+    '#ui:not(.wide) .u-swrap,.u-root:not(.wide) .u-swrap{flex:1 1 100%;max-width:none;}',
+    '#ui:not(.wide) .u-filters,.u-root:not(.wide) .u-filters{',
+    '  padding:.55em;background:var(--u-panel-solid);border-radius:.55em;max-height:55vh;overflow-y:auto;}',
+    '#ui:not(.wide) .u-chips,.u-root:not(.wide) .u-chips{flex-wrap:wrap;overflow:visible;}',
+    '#ui:not(.wide) .u-frow,.u-root:not(.wide) .u-frow{flex-wrap:wrap;}',
+    '.u-filters[hidden]{display:none;}',
+    '.u-asset-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;',
+    '  margin:0;padding:0;border:0;color:var(--u-tx);background:var(--u-panel-solid);}',
+    '.u-asset-screen[open]{display:flex;flex-direction:column;}',
+    '.u-asset-head{display:flex;align-items:center;gap:.6em;padding:.55em .8em;',
+    '  border-bottom:1px solid var(--u-bd);}',
+    '.u-asset-head h2{margin:0;font-size:1.1em;line-height:1.25;overflow-wrap:anywhere;}',
+    '.u-asset-head button,.u-asset-open{min-height:44px;flex-shrink:0;}',
+    '.u-asset-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:.5em .85em 1.2em;}',
+    '.u-det .ar-status{padding:.15em .1em;}',
     /* 视野分段：**紧挨搜索框**，不再靠右推（"控件集中靠左"，261120 用户要求）。 */
     '.u-toolbar .h-seg{margin-left:0;}',
     /* ★ 261120：搜索框**限宽 260px**。原来 `flex:1` 让它吃掉整行剩余宽度 ——
@@ -203,7 +215,7 @@ function ensureStyle() {
     /* ★ 261116 任务#6：宽屏右侧栏。
        ⚠ 详情区与控件区**必须分开**：卡片渲染是 `d.innerHTML=''` 重建的，
          和控件共用一个容器 → 每次出卡片都会把工具条与 chips 一起抹掉。 */
-    '.u-side{position:absolute;right:0;top:0;bottom:0;width:var(--u-side-w,550px);display:none;',
+    '.u-side{position:absolute;right:0;top:0;bottom:0;width:var(--u-side-w,360px);display:none;',
     '  flex-direction:column;pointer-events:auto;z-index:3;',
     '  background-color:var(--u-panel-solid);background-image:var(--u-panel);',
     '  border-left:1px solid var(--u-bd);box-shadow:-2px 0 10px rgba(0,0,0,.32);',
@@ -555,6 +567,7 @@ function buildChips(host, which) {
   (PT_CATS[which] || []).forEach((c) => {
     const b = el('button', 'u-chip on');
     b.type = 'button';
+    b.setAttribute('aria-pressed', 'true');
     b.dataset.cate = c;
     b.dataset.which = which;
     const dot = el('i', 'u-dot');
@@ -567,7 +580,7 @@ function buildChips(host, which) {
        ⚠ 计数与统计行同源（hud.counts()），不许在这里另算一份。 */
     b.appendChild(el('b', null, ''));
     b.addEventListener('click', () => {
-      b.classList.toggle('on');
+      b.setAttribute('aria-pressed', String(b.classList.toggle('on')));
       if (!_st) return;
       /* ★ 261008：把 `currentCats()` 的结果**原样**送出去，不再把空数组折成 `null`
          （那是「全清」与「全选」撞成同一个状态的老写法，见 points.js pointFilter 的 ★ 三态）：
@@ -638,7 +651,9 @@ function syncChips(sel) {
   if (!_root) return;
   const set = new Set(sel || []);
   _root.querySelectorAll('.u-chip').forEach((b) => {
-    b.classList.toggle('on', !sel || set.has(b.dataset.cate));
+    const selected = !sel || set.has(b.dataset.cate);
+    b.classList.toggle('on', selected);
+    b.setAttribute('aria-pressed', String(selected));
   });
   syncClearBtn();
 }
@@ -695,13 +710,16 @@ function renderCompCard(d, c) {
   head.appendChild(h);
   const close = el('button', 'u-dclose', '✕');
   close.type = 'button';
-  close.addEventListener('click', () => _st.onComp(null));
+  close.setAttribute('aria-label', returnToDirectory?.code === c.code ? '返回公司列表' : '退出公司视图');
+  close.addEventListener('click', () => {
+    if (!restoreDirectory(c.code)) _st.onComp(null);
+  });
   head.appendChild(close);
   d.appendChild(head);
 
   const meta = el('div', 'u-dmeta');
   if (c.ind) meta.appendChild(el('span', 'u-tag', c.ind));
-  meta.appendChild(el('span', 'u-tag', (c.nPts || 0) + ' 个资产点'));
+  meta.appendChild(el('span', 'u-tag', c.nPts ? c.nPts + ' 项资产' : '暂无单列资产'));
   if (c.code) meta.appendChild(el('span', 'u-tag', c.code.toUpperCase()));
   d.appendChild(meta);
 
@@ -833,15 +851,12 @@ function renderCompCard(d, c) {
          加 +3.4 MB 常驻堆（实测），只换来「不跳页」—— 不划算，见 261005 成本对照。
      ⚠ `href` 用**相对路径**，按文档 URL 解析：本页在 `资产地图/新版/` 下，
        个股页在包根 `个股研究/`，所以要 `../../`。 */
-  if (c.code) {
-    body.appendChild(el('div', 'u-sec', '完整档案'));
+  if (c.code && c.layer) {
     const a = el('a', 'u-cta');
-    a.href = '../../个股研究/' + c.code + '.html';
-    a.appendChild(el('span', null, '财务图表与完整档案'));
+    a.href = '../../个股研究/stock.html?' + new URLSearchParams({ code: c.code, layer: c.layer });
+    a.appendChild(el('span', null, '打开个股研究'));
     a.appendChild(el('span', 'u-cta-x', '→'));
     body.appendChild(a);
-    body.appendChild(el('div', 'u-fu',
-      '分季度财务趋势、利润推算模型与敏感性扫描，在本公司个股页上（与门户、搜索进入的是同一份内容）。'));
   }
 
   ensureSnapBound();
@@ -854,319 +869,96 @@ function renderCompCard(d, c) {
 /** 详情缓存：`{which: {id: {kind?,loc?,brief,warn?,agg?}}}`（首次点开点位卡才取，一次会话只取一次）。
  *  ⚠ 失败静默兜底成 `{}`（小卡退回「只有标题 + 标签 + 归属公司」的形态）——
  *    这也意味着**漏登记 build_map2.py 白名单时页面不会报错**，只是小卡永远没有关键数。 */
-const loadDet = onceJob(() => fetch(distUrl('pt_det.json'))
-  .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .catch((e) => {
-    /* ★ 261119：区分「数据文件加载失败」与「这条本来没有详情」——
-       原来一律吞成 {}，前者被误读成后者，且漏登记白名单时页面毫无报错。 */
-    console.error('[ui] pt_det.json 加载失败', e);
-    _detFailed = true;
-    return {};
-  })
-  .then((d) => ((d && typeof d === 'object') ? d : {})));
-let _detFailed = false;
+let assetDialog = null;
+let assetDialogOpener = null;
 
-/** 把一条详情画进点位卡：地点行 / 关键数网格 / 口径提示。
- *  ⚠ 缺哪个字段就**整块不画** —— 不画空网格、也不写「暂无数据」：
- *    前者看着像布局坏了，后者会让「这条本来没有」看起来像「数据丢了」。 */
-function paintDet(box, r) {
-  if (r.kind || r.loc) {
-    const sub = el('div', 'u-dloc');
-    if (r.kind) sub.appendChild(el('span', 'dl-k', r.kind));
-    if (r.loc) sub.appendChild(el('span', null, r.loc));
-    box.appendChild(sub);
-  }
-  const rows = r.brief || [];
-  if (rows.length) {
-    const g = el('div', 'u-brief');
-    rows.forEach((row) => {
-      const cell = el('div', 'u-bi');
-      cell.appendChild(el('u', null, String(row[0] == null ? '' : row[0])));
-      cell.appendChild(el('b', null, String(row[1] == null ? '' : row[1])));
-      g.appendChild(cell);
-    });
-    box.appendChild(g);
-  }
-  if (r.warn) box.appendChild(el('div', 'u-warn', '⚠ ' + r.warn));
+function closeAssetDetail() {
+  if (!assetDialog?.open) return false;
+  assetDialog.close();
+  return true;
 }
 
-/* ─── 点位**完整档案**（261005-99 补回老页 `mineBodyHtml`）────────────────────
-
-   「这份更全的」= 老页完整档案那一整段：核心指标 / 资源量储量 / 品位 / 矿床类型 /
-   矿权运营主体 / 股权结构 / 备注与坐标精度 / 产品形态 / 穿透股权结构 / 事件时间线 /
-   数据层级与口径警示。老页是"小卡 → 点按钮 → 全屏完整档案"两级；本页**只有一张抽屉**，
-   所以把概览（关键数）与详档（完整档案）**装在同一个抽屉里**，概览在前、详档在后。
-
-   ★ 数据是**有序区块列表**（`detail_of` 的兄弟 `full_of` 产出），本模块只按 `k` 机械分派 ——
-     没有一处口径判断（哪个标签、哪项该藏、哪些字段叫"穿透层"全在导出层算好了）。 */
-
-/** 完整档案缓存（与详情卡同理：首次点开点位卡才取，一次会话只取一次）。
- *  ⚠ **与 pt_det 分开两个文件、两次请求**：档案实测比小卡详情大一个数量级
- *    （2.1 MB vs 0.18 MB，大头是逐点的备注与口径警示）——
- *    合在一起会让"概要数字"被长文本拖住；分开则小卡先出、详档随后填，
- *    且任一文件缺失时另一块仍能正常显示（各自静默兜底）。 */
-const loadFull = onceJob(() => fetch(distUrl('pt_full.json'))
-  .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .catch((e) => {
-    console.error('[ui] pt_full.json 加载失败', e);
-    _fullFailed = true;
-    return {};
-  })
-  .then((d) => ((d && typeof d === 'object') ? d : {})));
-let _fullFailed = false;
-
-/** 数据里的 `**强调**` → `<b>`。
- *  ⚠ 这是**呈现**、不是口径：一个字符都不增不删（段落/换行/标点原样），只把成对的
- *    `**` 变成加粗 —— 老页把整段直接塞 innerHTML，`**` 会原样显示成星号。
- *  ⚠ 一律用 `createTextNode` 建文本节点：数据里的尖括号不会被当标签执行（不引入 XSS 面）。 */
-function richText(txt) {
-  const frag = document.createDocumentFragment();
-  String(txt == null ? '' : txt).split('**').forEach((seg, i) => {
-    if (!seg) return;
-    if (i % 2) {
-      const b = el('b');
-      b.appendChild(document.createTextNode(seg));
-      frag.appendChild(b);
-    } else {
-      frag.appendChild(document.createTextNode(seg));
-    }
-  });
-  return frag;
+function restoreDirectory(code) {
+  if (!returnToDirectory || returnToDirectory.code !== code) return false;
+  const open = returnToDirectory.open;
+  returnToDirectory = null;
+  _st.onComp(null);
+  open();
+  return true;
 }
 
-/** 一个区块 —— 认不出的 `k` 一律跳过（导出层加了新类型而前端还没跟上时，
- *  宁可少画一块，也不要在卡片里印出 `[object Object]`）。 */
-function paintFullBlock(box, r, color) {
-  const k = r.k;
-  if (k === 'sec') { box.appendChild(el('div', 'u-fsec', r.t)); return; }
-  if (k === 'grid') {
-    const g = el('div', 'u-grid2');
-    (r.cells || []).forEach((c) => {
-      const b = el('div', 'u-gbox');
-      b.appendChild(el('div', 'u-gk', String(c[0] == null ? '' : c[0])));
-      b.appendChild(el('div', 'u-gv', String(c[1] == null ? '' : c[1])));
-      g.appendChild(b);
+function openAssetDetail(sel, opener) {
+  if (!sel?.id) return false;
+  if (!assetDialog) {
+    assetDialog = el('dialog', 'u-asset-screen');
+    assetDialog.setAttribute('aria-labelledby', 'mapAssetTitle');
+    assetDialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeAssetDetail();
     });
-    box.appendChild(g);
-    return;
-  }
-  if (k === 'kv') {
-    const row = el('div', 'u-kv' + (r.na ? ' na' : '') + (r.hl ? ' hl' : '') + (r.link ? ' link' : ''));
-    row.appendChild(el('i', null, r.t));
-    const s = el('span');
-    s.appendChild(richText(r.v));
-    row.appendChild(s);
-    box.appendChild(row);
-    return;
-  }
-  if (k === 'geo') { box.appendChild(el('div', 'u-geo', r.v)); return; }
-  if (k === 'eq') {
-    const wrap = el('div', 'u-eq');
-    (r.rows || []).forEach((x) => {
-      const row = el('div', 'u-eqr' + (x.ind ? ' ind' : ''));
-      if (x.ind) row.appendChild(el('span', 'u-eqarrow', '↳'));
-      row.appendChild(el('span', 'u-eqw', x.w));
-      const t = el('span', 'u-eqt');
-      const f = el('span', 'u-eqf');
-      /* 条宽同老页：`Math.min(pct, 100)%`（**绝对比例**，不是按最大项归一 ——
-         股东比例本来就以 100% 为满，按最大项归一会把 20% 画成满格，读错权重）。 */
-      const hasP = typeof x.p === 'number';
-      f.style.width = (hasP ? Math.max(2, Math.min(x.p, 100)) : 0) + '%';
-      f.style.background = x.ind ? 'var(--u-violet2)' : (color || 'var(--u-accent)');
-      t.appendChild(f);
-      row.appendChild(t);
-      row.appendChild(el('span', 'u-eqp' + (hasP ? '' : ' na'), hasP ? x.p + '%' : '未公开'));
-      wrap.appendChild(row);
-      if (x.thru) wrap.appendChild(el('div', 'u-eqthru', x.thru));
-      if (x.path) wrap.appendChild(el('div', 'u-eqpath', x.path));
+    assetDialog.addEventListener('close', () => {
+      if (assetDialogOpener?.isConnected) assetDialogOpener.focus({preventScroll:true});
+      assetDialogOpener = null;
     });
-    box.appendChild(wrap);
-    return;
+    _root.appendChild(assetDialog);
   }
-  if (k === 'plate') {
-    const b = el('div', 'u-plate');
-    b.appendChild(el('div', null, r.t));
-    const p = el('div');
-    p.appendChild(richText(r.v));
-    b.appendChild(p);
-    const chips = el('div', 'u-plchips');
-    (r.chips || []).forEach((c) => {
-      const btn = el('span', 'u-tag');
-      btn.style.cursor = 'pointer';
-      btn.appendChild(richText(c[0]));
-      const em = el('em');
-      em.style.cssText = 'font-style:normal;font-size:.86em;color:var(--u-tx3);margin-left:.2em;';
-      em.textContent = String(c[1]).toUpperCase();
-      btn.appendChild(em);
-      btn.addEventListener('click', () => _st && _st.onComp && _st.onComp(c[1]));
-      chips.appendChild(btn);
-    });
-    b.appendChild(chips);
-    box.appendChild(b);
-    return;
-  }
-  if (k === 'series') {
-    const wrap = el('div', 'u-ser');
-    (r.rows || []).forEach((row) => {
-      const line = el('div', 'u-serrow');
-      line.appendChild(el('span', 'u-serk', String(row[0] == null ? '' : row[0])));
-      const v = el('span', 'u-serv');
-      v.appendChild(richText(row[1]));
-      if (r.unit) {
-        const u = el('span', 'u-seru', ' ' + r.unit);
-        v.appendChild(u);
-      }
-      line.appendChild(v);
-      wrap.appendChild(line);
-    });
-    box.appendChild(wrap);
-    if (r.note) box.appendChild(el('div', 'u-sern', r.note));
-    return;
-  }
-  if (k === 'tl') {
-    const wrap = el('div', 'u-tl');
-    (r.rows || []).forEach((x) => {
-      const li = el('div', 'u-tli');
-      if (x.d) li.appendChild(el('div', 'u-tld', x.d));
-      if (x.t) { const t = el('div', 'u-tlt'); t.appendChild(richText(x.t)); li.appendChild(t); }
-      if (x.x) { const e2 = el('div', 'u-tlx'); e2.appendChild(richText(x.x)); li.appendChild(e2); }
-      wrap.appendChild(li);
-    });
-    box.appendChild(wrap);
-    return;
-  }
-  if (k === 'dnote') {
-    if (r.lvl) box.appendChild(el('div', 'u-dlvl', '数据层级：' + r.lvl));
-    if (r.warn) {
-      const w = el('div', 'u-dwarn');
-      w.appendChild(richText(r.warn));
-      box.appendChild(w);
-    }
-    return;
-  }
+  assetDialogOpener = opener || document.activeElement;
+  const head = el('header', 'u-asset-head');
+  const title = el('h2', null, sel.props?.n || sel.id);
+  title.id = 'mapAssetTitle';
+  const close = el('button', 'u-btn', '返回');
+  close.type = 'button';
+  close.addEventListener('click', closeAssetDetail);
+  head.append(close, title);
+  const body = el('div', 'u-asset-content', '正在读取资产资料…');
+  assetDialog.replaceChildren(head, body);
+  if (!assetDialog.open) assetDialog.showModal();
+  close.focus();
+  body.scrollTop = 0;
+  loadResearch(sel.which, sel.id).then(record => {
+    if (!body.isConnected) return;
+    if (record) renderResearch(body, record, {companyUrl: code =>
+      new URL('../../个股研究/stock.html?code=' + encodeURIComponent(code), location.href).href});
+    else body.textContent = '此资产的投研资料待整理。';
+  }).catch(() => { if (body.isConnected) body.textContent = '资产资料读取失败，请返回后重试。'; });
+  return true;
 }
 
-/** 把完整档案画进点位卡（空列表 = 整块不画）。
- *  @param {string} color 该点的分类色（穿透股权条的上层色，与老页一致） */
-function paintFull(box, blocks, color) {
-  if (!blocks || !blocks.length) return;
-  let drew = 0;
-  blocks.forEach((r) => {
-    const before = box.childNodes.length;
-    paintFullBlock(box, r, color);
-    if (box.childNodes.length > before) drew++;
-  });
-  /* 一块都没画出来 → 把刚建的壳摘掉（不留一段空白）。 */
-  if (!drew) box.remove();
-}
-
-/* ─── 点位详情卡 ─── */
-
-/** 点位详情卡（261005-99 起**只剩点位一种** —— 省面/国家面拾取链已随
- *  「去掉省份卡与国家卡」下线，见 interactions.js 文件头）。 */
 function renderPointCard(d, sel, prev) {
   const p = sel.props || {};
-  const cate = p.cate;
-  const title = p.n || sel.id || '';
-  d.innerHTML = '';
+  d.replaceChildren();
   const head = el('div', 'u-dhead');
-  head.appendChild(el('div', 'u-dtitle', title));
+  head.appendChild(el('div', 'u-dtitle', p.n || sel.id || ''));
+  const more = el('button', 'u-btn u-asset-open', '查看详情');
+  more.type = 'button';
+  more.addEventListener('click', () => openAssetDetail(sel, more));
   const close = el('button', 'u-dclose', '✕');
   close.type = 'button';
+  close.setAttribute('aria-label', store.state().comp ? '返回公司资产' : '关闭资产预览');
   close.addEventListener('click', () => _st && _st.onSel(null));
-  head.appendChild(close);
+  head.append(more, close);
   d.appendChild(head);
-
-  const meta = el('div', 'u-dmeta');
-  meta.appendChild(el('span', 'u-tag', '点位'));
-  if (cate) {
-    const t = el('span', 'u-tag');
-    const dot = el('i', 'u-dot');
-    dot.style.background = cateColor(cate);
-    t.appendChild(dot);
-    t.appendChild(el('span', null, cateCn(cate)));
-    meta.appendChild(t);
-  }
-  let lvTag = null;
-  if (p.lv) { lvTag = el('span', 'u-tag', p.lv); meta.appendChild(lvTag); }
-  if (p.ov != null) meta.appendChild(el('span', 'u-tag', isOv(p.ov) ? '境外权益' : '中国境内'));
-  d.appendChild(meta);
-
-  if (cate) {
-    const desc = cateDesc(cate);
-    if (desc) d.appendChild(el('div', 'u-ddesc', desc));
-  }
-
-  /* 点位详情（关键数 / 口径提示 / 种类地点）—— 懒加载，占位先入 DOM。
-     ⚠ 占位**必须在「归属公司」之前** append，这样异步取回来填的还是老页那个顺序
-       （标题 → 层级/种类/地点 → 关键数 → 口径提示 → 归属公司）；
-       取回来后 `detBox.isConnected` 为假说明卡片已换人/收起 → 直接丢弃，不往废 DOM 上写。 */
-  if (sel.kind === 'point' && p.id) {
-    const detBox = el('div', 'u-det');
-    d.appendChild(detBox);
-    loadDet().then((map) => {
-      if (!detBox.isConnected) return;
-      const r = (map[sel.which] || {})[p.id];
-      if (!r) {
-        /* ★ 261119：文件整体加载失败（而非这条没数据）→ 给一条可见提示，
-           与 paintDet「缺字段整块不画」的设计并存，不误伤「本来没有」。 */
-        if (_detFailed) detBox.appendChild(el('div', 'u-note', '详情数据未加载，请重试'));
-        return;
-      }
-      paintDet(detBox, r);
-      if (r.agg && lvTag) lvTag.classList.add('agg');
-    });
-  }
-
-  /* 归属公司入口：点 → 跳到公司视图（261003-88 的「地图 ↔ 详情」闭环）。
-     只列**能查到名字**的代码 —— 索引里没名字就只显示代码，宁可难看也不显示 undefined。 */
+  const brief = el('div', 'u-det', '正在读取资产资料…');
+  d.appendChild(brief);
+  loadResearch(sel.which, sel.id).then(record => {
+    if (!brief.isConnected) return;
+    if (record) renderResearch(brief, record, {preview:true});
+    else brief.textContent = '此资产的投研资料待整理。';
+  }).catch(() => { if (brief.isConnected) brief.textContent = '资产资料读取失败，请重试。'; });
   const cos = p.cos || [];
   if (cos.length) {
     const bar = el('div', 'u-dmeta');
-    bar.appendChild(el('span', 'u-tag', '归属公司'));
-    cos.slice(0, 4).forEach((code) => {
-      const rec = store.compOf(code);
+    cos.forEach(code => {
       const b = el('button', 'u-tag');
       b.type = 'button';
-      b.style.cursor = 'pointer';
-      b.textContent = (rec && rec.n) || code;
+      b.textContent = store.compOf(code)?.n || code;
       b.addEventListener('click', () => _st.onComp(code));
       bar.appendChild(b);
     });
     d.appendChild(bar);
   }
-
-  /* 完整档案（261005-99 补回老页 `mineBodyHtml`）：概览（关键数）之后、卡片最末。
-     ⚠ 放最后而不是紧跟关键数：它是**详档**，内容长（十几段 + 时间线），
-       插在中间会把「归属公司」这个导航入口挤到看不见的地方。
-     ⚠ 与关键数同一套懒加载约定：占位先入 DOM，取回来后判 `isConnected`
-       （卡片已换人/收起就丢弃，不往废 DOM 上写）。 */
-  if (sel.kind === 'point' && p.id) {
-    const fullBox = el('div', 'u-full');
-    d.appendChild(fullBox);
-    loadFull().then((map) => {
-      if (!fullBox.isConnected) return;
-      const blocks = (map[sel.which] || {})[p.id];
-      if (!blocks) {
-        if (_fullFailed) fullBox.appendChild(el('div', 'u-note', '完整档案未加载，请重试'));
-        return;
-      }
-      paintFull(fullBox, blocks, cate ? cateColor(cate) : null);
-    });
-  }
-
   ensureSnapBound();
-  /* ★ 点位卡**从半开档（30vh）打开**（261008 用户口径：「点资产要弹出占全屏 30% 的界面，
-     然后我可以将它拉到顶」）。原先是从全开档开（62vh ≈ 大半个屏幕），把刚点的那个点挡住了
-     —— 用户点它正是为了看它在哪。
-     ⚠ 公司卡（renderCompCard）**仍从全开档开**：它的内容（概览财务 + 资产清单 + 关联参股）
-       本来就该一次看全，且入口语义是「我想看这家公司」，与「我想在地图上找资产」不同。 */
-  /* ★ 261009：**同一个点**重新渲染时**保留当前档位**。为什么会出现"同一个点重渲染"：
-     点地图现在走 force（见 interactions.select 的说明），所以"再点一次同一个点"会真的
-     重渲染一次卡片。若这里无条件回半开档，那么「把卡片拉到顶读详情、手滑点了一下同一个点」
-     就会被打回 30vh（很恼人）。换点 / 首次打开仍从半开档开（用户 261008 的口径）。 */
-  const samePoint = !!(prev && prev.kind === 'point'
-    && prev.id === sel.id && prev.which === sel.which);
+  const samePoint = prev?.kind === 'point' && prev.id === sel.id && prev.which === sel.which;
   setSnap(samePoint && _snap !== 'closed' ? _snap : 'half');
   return d;
 }
@@ -1296,11 +1088,12 @@ function bindSnap() {
        比人的「甩」慢、比「慢拖」快，实践上是好用的分界）。 */
     let next;
     if (v > 0.45) next = 'closed';
-    else if (v < -0.45) next = (_snap === 'full' ? 'full' : 'half');
+    else if (v < -0.45) next = 'full';
     else if (frac < SNAP.HALF * 0.55) next = 'closed';
     else if (frac < (SNAP.HALF + SNAP.FULL) / 2) next = 'half';
     else next = 'full';
-    setSnap(next);
+    if (next === 'full' && _sel?.kind === 'point') expandSel();
+    else setSnap(next);
     e.preventDefault();
   }
 }
@@ -1393,6 +1186,7 @@ function bindSideGrip() {
 
 export function expandSel() {
   if (!_sel) return false;
+  if (_sel.kind === 'point') return openAssetDetail(_sel, detailHost()?.querySelector('.u-asset-open'));
   /* ★ 261116 任务#6 阶段3：宽屏的详情在右侧栏里**本来就是整幅显示**的，
      没有"再展开"这一档 → 直接返回（别去 setSnap 一个看不见的抽屉）。
      ★ 261118：若侧栏此刻是收起的，顺手展开它（用户点了"展开"就是想看详情）。 */
@@ -1423,6 +1217,7 @@ function regBack(id, order, active, close) {
 }
 
 function registerBackLayers() {
+  regBack('mpAssetDetail', 155, () => !!assetDialog?.open, closeAssetDetail);
   regBack('mpDrawer', 140,
     function () {
       /* ★ 261116 任务#6 阶段3：宽屏的详情在**右侧栏**里，没有"档位"可言。
@@ -1436,6 +1231,7 @@ function registerBackLayers() {
     },
     function () {
       /* 宽屏：没有档位可退，一次退到底 = 关掉详情（走卡片 ✕ 同一条路）。 */
+      if (_sel?.kind !== 'point' && restoreDirectory(store.state().comp)) return true;
       if (_layout === 'wide') {
         const d = detailHost();
         if (d && d.querySelector('.u-dtitle')) {
@@ -1551,7 +1347,7 @@ function applyLayout() {
   } else {
     top.appendChild(toolbar);
     top.appendChild(filters);
-    if (cp) { top.appendChild(cp); cp.classList.remove('side'); }
+    if (cp) { _root.appendChild(cp); cp.classList.remove('side'); }
     /* ★ 261121：`placeCfg(false)`（窄屏把面板搬回 body）同样退役 —— 面板从未离开 body，
        设置按钮在条里，面板锚条下沿，窄屏/宽屏同一套。见上面 wide 分支的说明。 */
     _sideEl.classList.remove('on');
@@ -1655,6 +1451,7 @@ function renderComp() {
     d.appendChild(el('div', 'u-note', '正在加载公司档案…'));
     return;
   }
+  _sel = null;
   renderCompCard(d, Object.assign({ code: st.comp }, c));
 }
 
@@ -1686,7 +1483,7 @@ function showSug(list) {
   list.forEach((it) => {
     const b = el('button', 'u-su');
     b.type = 'button';
-    b.appendChild(el('span', 'su-kind', it.kind === 'comp' ? '公司' : (it.sub || '点位')));
+    b.appendChild(el('span', 'su-kind', it.kind === 'comp' ? '公司' : '资产'));
     b.appendChild(el('span', 'su-n', it.label));
     if (it.right) b.appendChild(el('span', 'su-x', it.right));
     b.addEventListener('click', () => {
@@ -1725,6 +1522,15 @@ function showSug(list) {
 export function init(opt) {
   _st = opt || {};
   _root = (opt && opt.root) || document.getElementById('ui') || document.body;
+  const navigation = document.querySelector('.mp-nav');
+  if (navigation) {
+    const fitNavigation = () => {
+      const bottom = Math.max(0, navigation.getBoundingClientRect().bottom);
+      _root.ownerDocument.documentElement.style.setProperty('--mp-map-top', bottom + 'px');
+    };
+    fitNavigation();
+    if (window.ResizeObserver) new ResizeObserver(fitNavigation).observe(navigation);
+  }
   ensureStyle();
 
   /* ★ 顶部是**一个流式容器**（261005），行按插入顺序自上而下：
@@ -1740,40 +1546,54 @@ export function init(opt) {
   const swrap = el('div', 'u-swrap');
   const box = el('input', 'u-search');
   box.type = 'search';
+  box.setAttribute('aria-label', '搜索全部公司、证券代码或资产名称');
   /* ★ 261116 任务#6：搜索框宽度被挤压（工具条行还要装视野分段与图标钮，实测只剩 ~121px），
      placeholder 去掉空格避免截断。字段本身仍可输入完整关键字。 */
-  box.placeholder = '搜公司/代码/矿名';
+  box.placeholder = '搜索公司、代码或资产';
   /* ⚠ 输入即出候选，不等回车（261003-88 定的成熟交互）。
      ⚠ 下拉**不能挡点地图**：建议列表弹出时它只占顶部一小块，
        用户想关掉它可以点空白 —— 但点空白在地图上会触发「取消选中」，
        那是另一个语义，不冲突。 */
   let sugTimer = 0;
+  let sugRevision = 0;
   box.addEventListener('input', () => {
     const q = box.value.trim();
-    if (!q) { hideSug(); return; }
+    const revision = ++sugRevision;
     if (sugTimer) clearTimeout(sugTimer);
+    hideSug();
+    if (!q) return;
     sugTimer = setTimeout(() => {
       sugTimer = 0;
       Promise.resolve(_st.onSuggest ? _st.onSuggest(q) : []).then((out) => {
         /* 序号守卫（job.latestOnly）：期间又输入过 → 旧结果作废。
            ⚠ 判据是 `out == null`，**不是 `!out`** —— 空数组是合法结果（搜到 0 个候选
              要真的把下拉清空），写成 `!out` 会把它也丢掉。 */
-        if (out == null) return;
+        if (out == null || revision !== sugRevision || q !== box.value.trim()) return;
         showSug(out);
       });
     }, SUG_DEBOUNCE);
   });
-  box.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+  box.addEventListener('keydown', async (e) => {
+    if (e.key === 'Enter' && !e.isComposing) {
       e.preventDefault();
+      const revision = ++sugRevision;
       if (sugTimer) { clearTimeout(sugTimer); sugTimer = 0; }
       const q = box.value.trim();
-      box.blur();
-      hideSug();
-      if (q && _st.onEnter) _st.onEnter(q);
-    } else if (e.key === 'Escape') {
-      hideSug();
+      if (!q) return;
+      const opened = _st.onEnter && await _st.onEnter(q);
+      if (revision !== sugRevision || q !== box.value.trim()) return;
+      if (opened) { box.blur(); hideSug(); return; }
+      const items = _st.onSuggest ? await _st.onSuggest(q) : [];
+      if (items && revision === sugRevision && q === box.value.trim()) showSug(items);
     }
+  });
+  swrap.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { sugRevision++; hideSug(); box.focus(); return; }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const items = Array.from(swrap.querySelectorAll('.u-su'));
+    const index = items.indexOf(document.activeElement);
+    const next = event.key === 'ArrowDown' ? items[index + 1] : index === 0 ? box : items[index - 1];
+    if (next) { event.preventDefault(); next.focus(); }
   });
   swrap.appendChild(box);
   /* 搜索建议列表：挂在搜索框的包裹层里（`top:100%`），不再靠绝对偏移 ——
@@ -1786,24 +1606,6 @@ export function init(opt) {
      只是地图页不再给它入口。与「主题按钮」261007-179 退役是同一条理由：
      地图页要回答的是「资产在哪」，说明性浮层是打断这件事的东西。 */
 
-  /* ⤢ 复位（老页 mpBtnFit）：清掉全部筛选与选中 + 回默认镜头。
-     ⚠ 实现不在本模块 —— 复位要动状态（store）与相机（engine），那是 index.js 的事。 */
-  if (_st.onReset) {
-    const rb = el('button', 'u-btn', '⤢');
-    rb.type = 'button';
-    rb.title = '复位（清筛选 + 回默认镜头）';
-    rb.addEventListener('click', () => _st.onReset());
-    toolbar.appendChild(rb);
-  }
-
-  /* ★ 261118 问题1：侧栏开合按钮（◧）。放在浮层工具条里，宽屏才有意义 ——
-     窄屏没有右侧栏，按钮用 CSS 的 .u-wide-only 隐藏（在 ensureStyle 里定义）。 */
-  const sideBtn = el('button', 'u-btn u-wide-only', '◧');
-  sideBtn.type = 'button';
-  sideBtn.title = '收起 / 展开详情侧栏';
-  sideBtn.addEventListener('click', () => setSideCollapsed(!_sideCollapsed));
-  toolbar.appendChild(sideBtn);
-
   /* ★ 261008：**不再提供 🔗「复制当前视图链接」按钮**（老页 mpBtnLink）—— 用户要求去掉。
      ⚠ 深链**能力**本身保留（index.js 的 copyLink / makeHash 仍导出、探针仍在用它验
        「世界/中国/中间尺度」三档序列化），去掉的只是地图页上这个入口 ——
@@ -1812,7 +1614,7 @@ export function init(opt) {
   /* 🏢 公司面板（老页 mpBtnComp）：120 行以外的公司列表。
      ⚠ 家数由 company.js 在索引到位后回调填（索引 184 KB 是懒加载的，
        写死 137 会在数据变了之后**悄悄过期**，而界面上看不出来）。 */
-  const cb = el('button', 'u-btn', '🏢');
+  const cb = el('button', 'u-btn', '公司列表');
   cb.type = 'button';
   cb.title = '上市公司列表';
   cb.appendChild(el('em', 'u-cn', ''));
@@ -1861,14 +1663,27 @@ export function init(opt) {
      261120：⚙「视图设置」整块退役 —— 它的两块内容都有了更好的去处
      （图层开关进 chips 行首、统计进全选/全清旁边），留着只是个挡 chips 的浮层。 */
   _hudApi = hudApi;
-  const firstToolBtn = toolbar.querySelector('.u-btn');
-  if (firstToolBtn) toolbar.insertBefore(hudApi.seg, firstToolBtn);
-  else toolbar.appendChild(hudApi.seg);
-
   /* 筛选栏 = `[ .u-frows（两行，行首是图层开关） ][ .u-acts（全选/全清/N 个点） ]`。
      ⚠ 「全选 / 全清」**不能**挂进某一行里，否则会被读成"只对这一行生效"
        （它们是全局的，见 CSS 那段）。 */
   const filters = el('div', 'u-filters');
+  filters.id = 'mapFilters';
+  filters.hidden = true;
+  if (hudApi.seg) filters.appendChild(hudApi.seg);
+  const filterButton = el('button', 'u-btn u-filter-open', '筛选');
+  filterButton.type = 'button';
+  filterButton.setAttribute('aria-controls', filters.id);
+  filterButton.setAttribute('aria-expanded', 'false');
+  filterButton.addEventListener('click', () => {
+    filters.hidden = !filters.hidden;
+    filterButton.setAttribute('aria-expanded', String(!filters.hidden));
+  });
+  regBack('mpFilters', 143, () => !filters.hidden, () => {
+    filterButton.click();
+    filterButton.focus();
+    return true;
+  });
+  toolbar.appendChild(filterButton);
   const frows = el('div', 'u-frows');
   PT_LAYERS.forEach((w) => buildChips(frows, w));
   filters.appendChild(frows);
@@ -1938,19 +1753,28 @@ export function init(opt) {
        商店里有"按钮亮着但面板已经关了"这种事，就是两处各写一次类名写出来的。 */
   const companyApi = company.init({
     root: _root,
-    host: top,
-    onPick: (code) => { companyApi.close(); paintCb(); if (_st.onComp) _st.onComp(code); },
+    host: _root,
+    onPick: (code) => {
+      companyApi.close();
+      returnToDirectory = {code, open: companyApi.open};
+      _st.onComp(code);
+    },
+    onOpenChange: (open) => {
+      if (open) setSideCollapsed(false);
+      cb.classList.toggle('on', open);
+      cb.setAttribute('aria-expanded', String(open));
+      if (!open && !_sideDetail.childElementCount) setSideCollapsed(true);
+    },
     onCount: (n) => { const em = cb.querySelector('.u-cn'); if (em) em.textContent = n ? String(n) : ''; },
   });
-  function paintCb() { cb.classList.toggle('on', !!companyApi.isOpen()); }
+  cb.setAttribute('aria-expanded', 'false');
+  cb.setAttribute('aria-controls', companyApi.el.id);
   /* ★★ 261120 修：宽屏时 `.u-cp` 被搬进右侧栏（ui.js 的 applyLayout），而侧栏默认收起
      （translateX(100%)）—— 旧代码只 toggle 面板、不展开侧栏，于是**按钮亮了、
      面板在屏幕外**，用户看到的就是"点了没反应"（用户报的「137 点击无用」）。
      与详情卡/公司卡/设置三处保持一致：宽屏先展开侧栏，再切面板。 */
   cb.addEventListener('click', () => {
-    if (_layout === 'wide' && _sideCollapsed) setSideCollapsed(false);
     companyApi.toggle();
-    paintCb();
   });
 
   // 详情抽屉
@@ -2009,17 +1833,20 @@ export function init(opt) {
     toggleSide: () => setSideCollapsed(!_sideCollapsed),
     setSideWidth: (px) => setSideWidth(px),
     applyLayout: applyLayout,
-    /** ★ 261119「只筛不弹」：清空详情宿主并收起侧栏/抽屉，**不动 store 选中**。
-        供 selectComp(openCard:false) 用 —— store 订阅的 renderComp 会抢先开卡，
-        这里在末尾显式清掉，避免宽屏公司卡盖住要看的地图（与窄屏 setSnap('closed') 同义）。 */
-    clearDetail: () => {
-      const d = detailHost();
-      if (d) d.innerHTML = '';
-      setSnap('closed');
-      if (_layout === 'wide') setSideCollapsed(true);
-    },
     hud: hudApi,
     company: companyApi,
+    browseState: () => ({
+      search: box.value, company: companyApi.browseState(), width: _sideW, snap: _snap,
+      detailScroll: detailHost()?.scrollTop ?? 0,
+    }),
+    restoreBrowseState(saved) {
+      box.value = saved.search;
+      setSideWidth(saved.width);
+      if (_layout !== 'wide') setSnap(saved.snap);
+      companyApi.restoreBrowseState(saved.company);
+      const host = detailHost();
+      if (host) host.scrollTop = saved.detailScroll;
+    },
     /** 复位用：把搜索框清空（连带收起建议列表）—— 复位要「看起来什么都没选中」。 */
     clearQuery: () => { box.value = ''; hideSug(); },
     /** 一次性提示（复制链接 / 复位这类"画面上没有变化"的动作要给回执）。 */

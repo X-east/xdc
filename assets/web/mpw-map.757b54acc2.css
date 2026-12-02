@@ -35,7 +35,7 @@
      ★ 修在令牌层而非逐页打补丁：一处补齐全站生效；浅底/暖底段本就有对应值，不受影响。
      取值复用项目已有同类语义色（--tx/--tx2 取全局深色档，--blue 取 hydroLine dark，
      --accent 取全局 accent dark），不是新造色。均在 #16213a 上 ≥5.8（AA 正文 4.5）。 */
-  --tx:#e8eef7;--tx2:#9fb0c8;--accent:#4a9eff;
+  --tx:#e8eef7;--tx2:#9fb0c8;--accent:#4a9eff;--mp-nav-accent:#4a9eff;
   --ink:#e8eef7;--sub:#b6c4d8;--muted:#9fb0c8;--blue:#7fb2ff;
   --red:#ff8a80;--green:#6ee7a8;--gold:#f5c542;--amber:#fbbf24;
   /* 12 个资源/电源大类色的**深色档**（260922-10）：底栏计数与图例文字走 var(--kk,字面量)，
@@ -56,7 +56,7 @@
   --mp-font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
 html[data-theme="light"]{--bg:#f5f6f8;--bg2:#ffffff;--card:#ffffff;--line:#dfe4ec;
   --panel:#eef1f6;--panel2:#e6ebf2;--line2:#c6cfdc;
-  --tx:#1b2431;--tx2:#596a7f;--tx3:#5f6b7a;--accent:#1a64d1;
+  --tx:#1b2431;--tx2:#596a7f;--tx3:#5f6b7a;--accent:#1a64d1;--mp-nav-accent:#1a64d1;
   /* 源页用了、但主题层原先没覆盖的令牌（260922-10 深度体检的根因）：
      --card2 未覆盖 → 源页保持深色 #121c2e 而 --tx 已翻深，黑底黑字（实测反差 1.09）；
      --up/--down 未覆盖 → 569 个页面的涨跌色沿用深色主题值（#e24b4a/#3fb950），
@@ -156,7 +156,7 @@ html[data-theme="light"]{--bg:#f5f6f8;--bg2:#ffffff;--card:#ffffff;--line:#dfe4e
 }
 html[data-theme="sepia"]{--bg:#f3e9d2;--bg2:#fbf4e2;--card:#fdf7e8;--line:#e1d3b2;
   --panel:#f3ead4;--panel2:#efe6d2;--line2:#d8c9a8;
-  --tx:#3a3021;--tx2:#5c6573;--tx3:#6b5c3d;--accent:#8a4b12;
+  --tx:#3a3021;--tx2:#5c6573;--tx3:#6b5c3d;--accent:#8a4b12;--mp-nav-accent:#8a4b12;
   /* 同浅色主题：补未覆盖令牌 + 加暗三级文字（#9c8e72 在暖底上仅 2.64）。
      --tx2 由 #6b7686 加暗到 #5c6573：暖底比浅底更暗，同一灰在暖底上只有 3.58~4.31，
        而它是全站二级文字的主力（可转债回归表的 689 个单元格都用它）。 */
@@ -236,7 +236,6 @@ html[data-theme="sepia"]{--bg:#f3e9d2;--bg2:#fbf4e2;--card:#fdf7e8;--line:#e1d3b
 /* 切主题时 body 用各自渐变令牌（深色默认也走令牌，保证三段主题解耦一致）。
    实体底色单独给 background-color=--bg，与原生状态栏报色同源：只写渐变的话
    computed backgroundColor 是透明，主题守卫读不到底色，THEME_BAR 与 CSS 会各改一半而不自知。 */
-html[data-theme] body{background-color:var(--bg)!important;background-image:var(--bg-grad)!important;}
 html[data-theme] .stats span{background:rgba(0,0,0,.045);}
 html[data-theme] .note{background:rgba(0,0,0,.02);}
 html[data-theme] .card:hover,html[data-theme] .sk:hover{box-shadow:0 10px 26px rgba(0,0,0,.1);}
@@ -348,6 +347,30 @@ html[data-theme]{--precious:#8e5c06;--nonfer:#206e90;--ferrous:#5f6876;--newene:
   --coal:#6e5ca5;--oilgas:#be3149;--chem:#126e7c;--enchem:#975824;
   --hydro:#235ddd;--nuclear:#8e5c06;--thermal:#ba3535;--pumped:#6e5ca5;}
 
+/* 本样式表**只装地图页独有的 DOM chrome**（图例/右上按钮/tooltip/聚焦条）。
+   260922-12 瘦身：原先这里还有 ~130 行 light/sepia 的通用表面令牌（--bg0 / --surfA… / --bd 系列
+   与 --link 等）以及 12 个资源大类色 —— 那批已整体上移到 THEME_CSS（见该常量 light/sepia 段注释），
+   因为它不只地图页用得上：个股研究页直接复用地图 style.css，缺了这些令牌就落回深色原值。
+   留在这里的 --mp-chrome-bg / --mp-tip-bg 只被下面三条规则读，确实是地图页专属，故不上移。
+   写注释时**绝不能出现星号加斜杠**（注释提前闭合）：260923 实测，注释里写「--bd星号斜杠」
+   会让紧随其后的 html[data-theme="light"]{…} 被当成无效选择器整块丢弃 —— 症状极怪：
+   深色/暖色都正常、**唯独浅色主题那一块翻不过来**（app_ui_check 的 chrome 底色三项里挂掉亮色一项）。
+   文件末尾的 assert_css_sane() 会拦住这类注释。 */
+html[data-theme="light"]{
+  --mp-chrome-bg:rgba(255,255,255,.95);
+  --mp-tip-bg:rgba(255,255,255,.97);
+}
+html[data-theme="sepia"]{
+  --mp-chrome-bg:rgba(251,244,226,.96);
+  --mp-tip-bg:rgba(251,244,226,.98);
+}
+/* 地图 DOM chrome 的底色：图例 / 右上按钮 / tooltip / 聚焦条原在 style.css 里把底写死成深色，
+   文字色却走 --tx/--tx2 令牌 —— 浅色主题下字翻成深色而底仍深，深底深字直接不可读（看着就是黑块）。
+   改由令牌控制；深色主题不给这两个令牌，靠 fallback 保持原值（深色渲染逐值不变）。 */
+#legend,.nbtn{background:var(--mp-chrome-bg,rgba(15,21,32,.93))}
+#tip{background:var(--mp-tip-bg,rgba(13,20,32,.97))}
+#focusBar{background:var(--mp-chrome-bg,rgba(20,32,52,.96))}
+
 
 /* ── 全站响应式基类：一份规则管所有网页端页面 ─────────────────────
    审计方式：app/tests/_responsive_audit.mjs 逐页在 390/768/1104/1440 量
@@ -365,6 +388,49 @@ img,svg,video,canvas,iframe{max-width:100%;}
   .mp-table-scroll table{min-width:max-content;}
   /* 侧栏宽度由 ui.js  inline 写死 550px；手机上必须让位给地图本体。 */
   .u-side{--u-side-w:min(550px,calc(100vw - 24px))!important;}
-  /* 顶部模块条在窄屏继续横滑，绝不换行撑高（与 --mp-nav-h 唯一真相源一致）。 */
-  .mp-nav,.app-nav{overflow-x:auto;}
+}
+
+:root{color-scheme:dark;}
+html[data-theme]{color-scheme:light;}
+html .mp-nav,.app-nav{background:var(--header-bg);overflow:visible;}
+html .app-nav .brand{display:inline-flex;color:var(--mp-nav-accent);}
+html :is(.mp-nav-tabs,.app-nav .tabs) a:hover,
+html :is(.mp-nav-tabs,.app-nav .tabs) a[aria-current],
+html :is(.mp-nav,.app-nav) .mp-nav-set .mp-cfgb:is(:hover,.on){
+  color:var(--mp-nav-accent);background:color-mix(in srgb,var(--mp-nav-accent) 14%,transparent);
+  text-decoration:none;}
+html .mp-nav .mp-nav-crumb:not(:has(a)),
+html .mp-nav .mp-nav-crumb b,html .mp-nav .mp-nav-crumb i:last-of-type:has(+b){display:none;}
+html .mp-nav a.mp-nav-home{color:var(--mp-nav-accent);}
+html :is(.mp-nav,.app-nav) :focus-visible{outline:2px solid var(--mp-nav-accent);outline-offset:-2px;}
+html :is(.mp-nav-tabs,.app-nav .tabs){overflow:visible;flex-wrap:wrap;}
+html .app-nav,html .mp-nav:has(>.mp-nav-tabs){height:auto;min-height:var(--mp-nav-h,38px);}
+html .mp-nav .mp-nav-tabs{flex:0 1 auto;}
+html :is(.mp-nav-tabs,.app-nav .tabs)>.mp-industry-source{display:none;}
+.mp-industry-trigger{
+  display:inline-flex;align-items:center;gap:.35em;min-height:26px;padding:0 .5em;
+  border:0;border-radius:6px;background:transparent;color:var(--tx2,var(--tx));
+  font:inherit;font-size:calc(.92rem*var(--mp-fs,1));white-space:nowrap;cursor:pointer;
+}
+.mp-industry-trigger:is(:hover,[aria-expanded="true"]),
+.mp-industry-trigger.mp-industry-current{
+  color:var(--mp-nav-accent);background:color-mix(in srgb,var(--mp-nav-accent) 14%,transparent);
+}
+.mp-industry-trigger.mp-industry-current{font-weight:600;}
+.mp-industry-panel{
+  position:fixed;inset:auto;margin:0;width:min(15rem,calc(100vw - 16px));
+  max-height:calc(100dvh - 7rem);overflow:auto;padding:.35rem;
+  border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+.mp-industry-panel:popover-open{display:grid;gap:2px;}
+html :is(.mp-nav-tabs,.app-nav .tabs) .mp-industry-panel a{
+  display:flex;min-height:36px;padding:0 .65em;color:var(--tx);
+}
+.mp-industry-status{padding:.3em .65em;font-size:.85em;color:var(--tx2);}
+@media(max-width:930px){
+  html .mp-nav:has(>.mp-nav-tabs),html .app-nav .app-nav-in{flex-wrap:wrap;gap:.25em .6em;}
+  html :is(.mp-nav-tabs,.app-nav .tabs){order:2;flex:1 0 100%;}
+  html .mp-nav .mp-nav-crumb,html .mp-nav .mp-nav-sib{order:3;}
+  html :is(.mp-nav,.app-nav) .mp-nav-set{margin-inline-start:auto;}
 }

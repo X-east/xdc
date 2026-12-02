@@ -41,7 +41,7 @@ const STYLE_ID = 'mp2-hud-css';
 
 /** 视野分段的按钮（三选一 radio）。`all` 不在 camera.js SPAN_DEF 里（它是"全量不过滤"档），
  *  其余两个必须是 SPAN_DEF 的键。261117 用户拍板：把原来隐藏的"两个都不亮=全部"显式成按钮。 */
-const SCOPE_BTNS = [{ s: 'all', t: '全部' }, { s: 'world', t: '🌍 世界' }, { s: 'china', t: '🇨🇳 中国' }];
+const SCOPE_BTNS = [{ s: 'all', t: '全部' }, { s: 'world', t: '境外' }, { s: 'china', t: '境内' }];
 
 let _root = null;     // UI 根（#ui）
 let _st = null;       // { onLayer, onScope, getCamera, span, project, onExpand }

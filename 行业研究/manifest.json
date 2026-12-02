@@ -1,0 +1,22 @@
+{
+  "version": "b0d6be71bedefc33dd89",
+  "schemaVersion": 5,
+  "reviewedOn": "2026-11-18",
+  "files": {
+    "assets/CashChart-BCGAuFco.js": "677abf6489dc3ae965e1c352d2a36c3beeb2e97b696a3eec59b5f1ead8e23846",
+    "assets/index-1EKZLkrU.css": "8cf1700d461e8092abe38aeebe6f59d2cc618c7fc8b3107c47c79c8aec079d51",
+    "assets/index-qnfzS-0B.js": "5d6447a11c7261978a767f6a3450db548497a1d5c9dbd738c00632791975f9ad",
+    "data/aluminum.json": "0216df8a3e6f503e60f9c173eeca7f709c698c22c36730cbcf41adc484d8a46f",
+    "data/baijiu.json": "d1dd02c20d05582cfeca468f58f6906c30c79326f3072be6ca4ebb7d1fdbd2c7",
+    "data/catalog.json": "bc0628b708f1dd4da626839ddadbb328a1d043ddc6091465247939a70c194760",
+    "data/copper.json": "3055502df979de648815976615f3f5381d4e92f70e4c34f6078da875b8e2add4",
+    "data/gold.json": "dfd7e403ac2a48ed65639ff782f5eac302d239b9adda404ab166f1aaafe9bc29",
+    "data/industry_map.json": "4add1dd6912712fbfe2cc3d94192c92b5838407a9128f0b0621afa6de82e3004",
+    "data/issuers/2026H1.json": "9e9f0b8dccf426952d6d87a9e2d3e2fb5c94fad07bc1127709d07ad756af20a5",
+    "data/nav.json": "0b6509063ebbcf5cb341c070986857afe856e83618d728395121fc559b747831",
+    "data/navigation.css": "45f4c4f073fb739dd327ac19b82237604fd0ccc185f738e12dfddfb87fcd9c82",
+    "data/posts.json": "af2084d20d4077da530892fad66d3ffd07e3a71195da920c30a0014d349e8971",
+    "data/shipping.json": "36d5f34b775613684f8ab9f220cfe2e8b2bdb06e45f8fe45ea48d84a5478f3ae",
+    "index.html": "8a304587c5812191737adb6ce2be92e9aa9ff98549268e7bd59c426091b76aec"
+  }
+}

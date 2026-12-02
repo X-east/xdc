@@ -1,7 +1,7 @@
 /* company.js —— 右侧「上市公司」面板（261005 从老页 map_kit 的公司面板整段补回）
    ------------------------------------------------------------------
    负责：把公司索引（`dist/comp_index.json`，137 家）变成**可搜、可排、可翻**的一张列表：
-         搜索 + 6 种排序 + 首字母 A→Z 索引 + 按行业/首字母分组。
+         搜索 + 4 种排序 + 首字母 A→Z 索引 + 按行业/首字母分组。
    不负责：**选中公司之后做什么**（→ index.js 的 selectComp）、公司卡（→ ui.js）、
            数据本身（→ store.js 的 index()）、地图上的点（→ points.js）。
 
@@ -115,6 +115,7 @@ let _open = false;
 let _sort = 'ind';
 let _q = '';
 let _busy = false;
+let _restoreScroll = null;
 
 /* ─── 渲染 ─── */
 
@@ -202,10 +203,6 @@ function renderList() {
     return;
   }
   const cur = store.state().comp;
-  /* ★ 261119 公司点击锁定：已在公司视图里时，其它公司项禁用（屏蔽触摸/点击），
-     避免误切到别的公司；要换公司须先 ✕ 退出当前公司视图（onComp(null)）。
-     当前公司项仍保留可点（点了是当前公司，幂等无害）。 */
-  const locked = !!cur;
   group(list, _sort).forEach((g) => {
     if (g.title) {
       const h = el('div', 'cp-g');
@@ -214,21 +211,23 @@ function renderList() {
       _listEl.appendChild(h);
     }
     g.items.forEach((c) => {
-      const other = locked && c.code !== cur;
-      const b = el('button', 'cp-i' + (c.code === cur ? ' on' : '') + (other ? ' locked' : ''));
+      const b = el('button', 'cp-i' + (c.code === cur ? ' on' : ''));
       b.type = 'button';
       b.dataset.cd = c.code;
-      if (other) b.disabled = true;   /* disabled button 不接收 click/touch —— 真正屏蔽交互 */
       b.appendChild(el('b', null, c.n || c.code));
+      b.appendChild(el('span', 'cp-code', c.code.toUpperCase()));
       const n = num(c.nPts) || 0;
-      b.appendChild(el('em', null, n ? n + ' 个' : '无资产点'));
+      b.appendChild(el('em', null, n ? n + ' 项资产' : '暂无单列资产'));
       b.addEventListener('click', () => {
-        if (other) return;             /* 双重守卫：即便 disabled 被绕过也不切公司 */
         if (_st.onPick) _st.onPick(c.code);
       });
       _listEl.appendChild(b);
     });
   });
+  if (_open && _restoreScroll !== null) {
+    _listEl.scrollTop = _restoreScroll;
+    _restoreScroll = null;
+  }
 }
 
 /** 面板高度 = **它的宿主**里还剩多少空间。
@@ -238,15 +237,6 @@ function renderList() {
  *    宽屏时面板住在**右侧栏**里（宿主 = .u-side），按视口算会算出一个
  *    「视口高 − 面板顶 − 10」的数，比侧栏矮 10px（实测 790 vs 800），
  *    面板底边就永远差一条。语义也该是「不许超出它的宿主」。 */
-function fitHeight() {
-  if (!_panel || !_root) return;
-  const host = _panel.offsetParent || _root.querySelector('.u-top');
-  const hb = host ? host.getBoundingClientRect() : null;
-  const pr = _panel.getBoundingClientRect();
-  const avail = hb ? (hb.bottom - pr.top) : ((window.innerHeight || 844) - pr.top);
-  _panel.style.maxHeight = Math.max(120, Math.round(avail)) + 'px';
-}
-
 /* ─── 样式 ─── */
 
 function ensureStyle() {
@@ -257,23 +247,21 @@ function ensureStyle() {
     /* 面板：贴右侧、锚在顶栏**下方**（top:100% 相对 .u-top，不占它的流）。
        为什么不用固定 top：顶栏行数会随宽度变（窄屏 chip 换行），写死就会错位 ——
        这是 ui.js 早先三处写死偏移互相咬住的那个老毛病的同一类，别再犯一次。 */
-    '.u-cp{position:absolute;top:100%;right:0;width:19em;max-width:78vw;display:none;',
-    '  flex-direction:column;margin-top:.35em;pointer-events:auto;overflow:hidden;',
-    '  border-radius:.6em;border:1px solid var(--u-bd);background:var(--u-panel-solid);',
-    '  box-shadow:0 4px 18px rgba(0,0,0,.45);}',
+    '.u-cp{position:absolute;inset:0;display:none;flex-direction:column;',
+    '  pointer-events:auto;overflow:hidden;z-index:5;background:var(--u-panel-solid);}',
     '.u-cp.on{display:flex;}',
     '.cp-h{display:flex;align-items:center;gap:.4em;padding:.5em .6em;border-bottom:1px solid var(--u-bd);}',
     '.cp-h h4{margin:0;font-size:.8em;font-weight:500;color:var(--u-tx);}',
     '.cp-n{font-size:.7em;color:var(--u-tx3);font-style:normal;}',
-    '.cp-x{margin-left:auto;width:1.8em;height:1.8em;border-radius:.9em;font-size:.72em;',
+    '.cp-x{margin-left:auto;min-width:44px;min-height:44px;border-radius:.9em;font-size:.82em;',
     '  border:1px solid var(--u-bd);background:transparent;color:var(--u-tx2);line-height:1;',
     '  -webkit-tap-highlight-color:transparent;}',
-    '.cp-f{display:flex;flex-direction:column;gap:.35em;padding:.5em .6em;border-bottom:1px solid var(--u-bd);}',
-    '.cp-q{width:100%;height:2em;padding:0 .6em;border-radius:1em;font-size:.76em;',
+    '.cp-f{display:flex;gap:.35em;padding:.5em .6em;border-bottom:1px solid var(--u-bd);}',
+    '.cp-q{flex:1;min-width:0;min-height:44px;padding:0 .6em;border-radius:.65em;font-size:.92em;',
     '  border:1px solid var(--u-bd);background:var(--u-panel);color:var(--u-tx);outline:none;',
     '  -webkit-appearance:none;}',
     '.cp-q::placeholder{color:var(--u-tx3);}',
-    '.cp-s{width:100%;height:2em;padding:0 .5em;border-radius:.4em;font-size:.74em;',
+    '.cp-s{max-width:8em;min-height:44px;padding:0 .5em;border-radius:.4em;font-size:.85em;',
     '  border:1px solid var(--u-bd);background:var(--u-panel);color:var(--u-tx);}',
     /* 首字母条：横向可滚的一行（26+1 个字母在窄屏上放不下，别挤成两行） */
     '.cp-al{display:flex;gap:.1em;padding:.35em .5em;overflow-x:auto;',
@@ -290,7 +278,7 @@ function ensureStyle() {
     '.cp-g b{font-size:.72em;font-weight:500;color:var(--u-accent);}',
     '.cp-g i{margin-left:auto;font-style:normal;font-size:.66em;color:var(--u-tx3);}',
     '.cp-g.flash{background:var(--u-panel2);}',
-    '.cp-i{display:flex;align-items:center;gap:.4em;width:100%;padding:.45em .6em;',
+    '.cp-i{display:flex;align-items:center;gap:.4em;width:100%;min-height:44px;padding:.45em .6em;',
     '  border:0;border-bottom:1px solid var(--u-bd);background:transparent;',
     '  color:var(--u-tx2);font-size:.76em;text-align:left;',
     '  -webkit-tap-highlight-color:transparent;}',
@@ -299,9 +287,8 @@ function ensureStyle() {
     '.cp-i em{flex:0 0 auto;font-style:normal;font-size:.86em;color:var(--u-tx3);}',
     '.cp-i.on{background:var(--u-panel2);color:var(--u-tx);}',
     '.cp-i.on b{font-weight:500;color:var(--u-accent);}',
-    /* ★ 261119 公司视图锁定：其它公司项灰显 + 明确不可点（disabled 已屏蔽交互，这里给视觉信号） */
-    '.cp-i.locked{opacity:.38;cursor:not-allowed;}',
-    '.cp-i.locked b{font-weight:400;}',
+    '.cp-code{font-size:.84em;color:var(--u-tx3);font-variant-numeric:tabular-nums;}',
+    '.cp-i:hover,.cp-i:focus-visible{background:var(--u-panel2);color:var(--u-tx);}',
     '.cp-emp{padding:.8em .6em;font-size:.74em;color:var(--u-tx3);}',
   ].join('');
   document.head.appendChild(s);
@@ -325,11 +312,13 @@ export function init(opt) {
   ensureStyle();
 
   _panel = el('div', 'u-cp');
+  _panel.id = 'mapCompanyList';
   const head = el('div', 'cp-h');
-  head.appendChild(el('h4', null, '上市公司'));
+  head.appendChild(el('h4', null, '公司列表'));
   head.appendChild(el('span', 'cp-n', ''));
   const x = el('button', 'cp-x', '✕');
   x.type = 'button';
+  x.setAttribute('aria-label', '关闭上市公司列表');
   x.addEventListener('click', () => close());
   head.appendChild(x);
   _panel.appendChild(head);
@@ -337,10 +326,12 @@ export function init(opt) {
   const filt = el('div', 'cp-f');
   const q = el('input', 'cp-q');
   q.type = 'search';
-  q.placeholder = '搜索企业 / 代码 / 拼音 / 资产名…';
+  q.placeholder = '公司、代码或资产';
+  q.setAttribute('aria-label', '搜索公司列表');
   q.addEventListener('input', () => { _q = q.value.trim().toLowerCase(); renderList(); });
   filt.appendChild(q);
   const sel = el('select', 'cp-s');
+  sel.setAttribute('aria-label', '公司列表排序');
   SORTS.forEach((s) => {
     const op = el('option', null, s.t);
     op.value = s.k;
@@ -373,13 +364,20 @@ export function init(opt) {
   if (reg) reg.apply(null, entry);
   else (window.__mpBackQ = window.__mpBackQ || []).push(entry);
 
-  window.addEventListener('resize', () => { if (_open) fitHeight(); });
-
   /* 261116 任务#4：原来是 `load()` —— 启动就取索引并渲染 137 行（面板却是关着的）。
      改到空闲时补，保住工具条家数、又不和首屏抢主线程/带宽。 */
   scheduleIdleLoad();
   return {
     el: _panel, toggle, open, close, isOpen: () => _open, refresh, jumpTo,
+    browseState: () => ({ open: _open, q: q.value, sort: _sort, scroll: _restoreScroll ?? _listEl.scrollTop }),
+    restoreBrowseState(saved) {
+      q.value = saved.q;
+      _q = saved.q.trim().toLowerCase();
+      sel.value = _sort = saved.sort;
+      _restoreScroll = saved.scroll;
+      if (saved.open) open();
+      else renderList();
+    },
     /* 探针/排障：只读快照（面板开没开、当前排序、列表里各组的标题与家数） */
     probe: () => ({
       open: _open, sort: _sort, q: _q, n: _rows.length,
@@ -435,14 +433,8 @@ export function refresh() {
   if (!_panel) return;
   const cur = store.state().comp;
   if (_listEl) {
-    /* ★ 261119：选中态与锁定态一起同步 —— 进出公司视图时列表不重排，
-       只改 class/disabled，避免用户正在看的列表跳动。 */
-    _listEl.querySelectorAll('.cp-i').forEach((b) => {
-      const isCur = b.dataset.cd === cur;
-      const other = !!cur && !isCur;
-      b.classList.toggle('on', isCur);
-      b.classList.toggle('locked', other);
-      b.disabled = other;
+    _listEl.querySelectorAll('.cp-i').forEach((button) => {
+      button.classList.toggle('on', button.dataset.cd === cur);
     });
   }
 }
@@ -451,15 +443,18 @@ function open() {
   if (!_panel) return;
   _open = true;
   _panel.classList.add('on');
-  fitHeight();
+  if (_st.onOpenChange) _st.onOpenChange(true);
   if (!_rows.length) load();
   renderList();
+  _panel.querySelector('.cp-x').focus({preventScroll:true});
 }
 
 function close() {
-  if (!_panel) return;
+  if (!_panel || !_open) return;
+  _restoreScroll = _listEl.scrollTop;
   _open = false;
   _panel.classList.remove('on');
+  if (_st.onOpenChange) _st.onOpenChange(false);
 }
 
 function toggle() {

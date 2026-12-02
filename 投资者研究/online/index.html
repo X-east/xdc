@@ -1,8 +1,28 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.38a9a411b0.css">
+<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.2d05dcf33a.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -120,10 +140,10 @@
     display:flex;flex-direction:column;font-size:11px;line-height:1.3;color:var(--tx3);
     padding:4px 2px;overflow-y:auto;overscroll-behavior:contain;
     -webkit-overflow-scrolling:touch;pointer-events:auto;}
-  #alphaRail b{cursor:pointer;font-weight:600;padding:1px 5px;text-align:center;
+  #alphaRail button{cursor:pointer;font:inherit;font-weight:600;padding:1px 5px;text-align:center;border:0;background:transparent;color:inherit;
     touch-action:manipulation;}
-  #alphaRail b:active{color:var(--accent);}
-  @media(hover:hover){#alphaRail b:hover{color:var(--accent);}}
+  #alphaRail button:active{color:var(--accent);}
+  @media(hover:hover){#alphaRail button:hover{color:var(--accent);}}
   /* 窄视口（内容铺到屏幕边）给工具栏留右侧走廊，让最右侧的字母轨只压在空白上、不压控件。
      ⚠ 只能留 14px：留 30px 会把可用宽压到 317px < 搜索框 200 + 排序 118 + 间距，
      搜索框与排序按钮被迫分两行 → 吸顶工具栏从 136px 涨到 184px（比不修还糟）。 */
@@ -322,7 +342,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();}
 })();
 })();
 </script>
-<script id="mpw-core" src="../../assets/web/mpw.29eb41fc6f.js"></script>
+<script id="mpw-core" src="../../assets/web/mpw.11f968a346.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1269,8 +1289,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();}
         var seen = {}, buf = [];
         list.forEach(function (it) { var L = letter(it); if (!seen[L]) { seen[L] = 1; buf.push(L); } });
         buf.sort(function (a, b) { return a === '#' ? 1 : (b === '#' ? -1 : a < b ? -1 : 1); });
-        rail.innerHTML = buf.map(function (L) { return '<b data-l="' + L + '">' + L + '</b>'; }).join('');
-        [].forEach.call(rail.querySelectorAll('b'), function (b) {
+        rail.innerHTML = buf.map(function (L) { return '<button type="button" data-l="' + L + '">' + L + '</button>'; }).join('');
+        [].forEach.call(rail.querySelectorAll('button'), function (b) {
           b.onclick = function () {
             var L = b.getAttribute('data-l');
             var t = box.querySelector('.ag[data-l="' + L + '"]');
@@ -1485,6 +1505,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();}
           [].forEach.call(visible(), function (el) { el.className = 'pi'; });
           return;
         }
+        if (e.target !== q) return;
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           if (inField && !q.value) return;                 // 空搜索框里保留光标上下移动
           e.preventDefault();
@@ -1556,8 +1577,12 @@ try{if(window.self!==window.top){btn.style.display='none';box.style.display='non
      塞一个空槽（外观上是条末尾莫名多 26px 空白）。
    ⚠ `.in-nav` 是显式标（样式见 theme_palette 的 `.mp-cfgb.in-nav`），而"在条里就不 fixed"
      另由 `.mp-nav .mp-cfgb` 兜住：两套判据任一成立都不会浮回右上角。 */
-var navSet=document.getElementById('mpNavSet');
-if(navSet){navSet.appendChild(btn);btn.classList.add('in-nav');}
+function placeSettings(){
+  var navSet=document.getElementById('mpNavSet');
+  if(navSet&&navSet.getClientRects().length){navSet.appendChild(btn);btn.classList.add('in-nav');}
+}
+placeSettings();
+document.addEventListener('mp:navready',placeSettings);
 /* 取值语义（读值 / 落盘 / 生效 / 比较）全部来自注入层的唯一实现 window.__mpCfg
    （见本文件的 CFG_CORE_JS）：本脚本只管「界面」——按注册表画按钮、标出当前档、
    把点击转成 __mpCfg.store + apply。面板里不再自己判空、自己 setItem、自己设 data-theme，
@@ -1592,6 +1617,7 @@ var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
 var g=b.parentNode.getAttribute('data-g'),v=b.getAttribute('data-v');
 if(g==='nat'){var N=window.MoneyNative,CP=window.__mpCaps;if(!N)return;
 if(v==='save'){saveAll();return;}                 /* 保存后不关面板，便于看反馈 */
+if(v==='maintenance'){close();maintenance();return;}
 if(v==='reload'&&(!CP||CP.reload)){try{N.reload();}catch(e){}}
 close();return;}
 if(S[g])set(g,v);});
@@ -1599,6 +1625,7 @@ var lp=null,lpDone=false;
 btn.addEventListener('touchstart',function(){lpDone=false;clearTimeout(lp);
 lp=setTimeout(function(){lpDone=true;maintenance();},600);});
 btn.addEventListener('touchend',function(){clearTimeout(lp);});
+btn.addEventListener('touchcancel',function(){clearTimeout(lp);});
 btn.addEventListener('touchmove',function(){clearTimeout(lp);});
 btn.addEventListener('click',function(e){e.stopPropagation();
 if(lpDone){lpDone=false;return;}                  /* 长按已呼出维护菜单，别再顺手开关面板 */
@@ -1620,6 +1647,8 @@ if(nat){var N2=window.MoneyNative,CP=window.__mpCaps;
  var ok=!!(CP&&(CP.reload||CP.toast));
  if(!ok){try{ok=!!(N2&&N2.available&&N2.available());}catch(e){ok=false;}}
  window.__mpApi=0;try{window.__mpApi=(N2&&N2.apiVersion)?N2.apiVersion():0;}catch(e){}
+ var maintenanceButton=nat.querySelector('[data-v="maintenance"]');
+ if(maintenanceButton&&!(CP&&CP.openMaintenance))maintenanceButton.hidden=true;
  if(!ok)nat.style.display='none';}
 sync();})();</script>
 <!-- MPW:END --></body>

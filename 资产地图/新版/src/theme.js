@@ -122,13 +122,6 @@ export function cateCn(cate) {
   return cate || '';
 }
 
-/** 分类说明一句（点位卡副标题）。取不到给空串 —— 说明**本来就可以没有**，
-    与「名字」不同（名字缺了是配置漏洞，说明缺了只是没写）。 */
-export function cateDesc(cate) {
-  const all = (window.MP_MAP_THEME || {}).cateCn || {};
-  return (all[cate] && all[cate].d) || '';
-}
-
 /**
  * 单个分类色（卡片色点 / chip 色点 / 完整档案强调色）。
  * ⚠ 必须走 `cateColors(theme)`（= 运行时调色板），**不许写死 `.dark`**；

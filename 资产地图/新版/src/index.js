@@ -43,6 +43,7 @@ import * as ix from './interactions.js';
 import { normPoint } from './record.js';
 import * as ui from './ui.js';
 import * as store from './store.js';
+import { readBrowseState, rememberBrowseState } from './navigation.js';
 import { onceJob, latestOnly } from './job.js';
 import {
   defaultCamera, clampZoom, norm360, zoomForSpan, spanForZoom, cameraForBounds,
@@ -82,8 +83,7 @@ const loadPts = onceJob(async () => {
     (two[i].features || []).forEach((f) => {
       /* 搜索缓存里的每一条**也过 normPoint** —— 它就是「搜索候选」这条入口的数据源，
          统一形状后下游（suggest / 点候选）不必再认 geojson 的字段名。
-         ⚠ 必须带上 `cos` / `ov`（261003-88）：搜索命中点位后要靠它**顺带选中那家公司**
-           —— 没有它就只能飞过去选一个孤点，地图上别的点都不显示。 */
+         保留 `cos` 和 `ov`，资产详情据此列出关联公司与境内外信息。 */
       out.push(normPoint({
         id: f.properties.id, n: f.properties.n, cate: f.properties.cate,
         cos: f.properties.cos, ov: f.properties.ov,
@@ -308,7 +308,8 @@ export async function searchPoints(q) {
   const s = String(q || '').trim();
   if (!s) return { hits: [], bbox: null };
   const cache = await loadPts();
-  const hits = cache.filter((p) => p.n.indexOf(s) >= 0);
+  const term = s.toLowerCase();
+  const hits = cache.filter((p) => p.n.toLowerCase().includes(term));
   if (!hits.length) return { hits: [], bbox: null };
   const lngs = hits.map((p) => p.lng), lats = hits.map((p) => p.lat);
   return { hits, bbox: [Math.min.apply(null, lngs), Math.min.apply(null, lats), Math.max.apply(null, lngs), Math.max.apply(null, lats)] };
@@ -350,14 +351,12 @@ export async function searchEnter(q) {
   /* ⚠ 字段名是 **`name`**（`searchCompanies` 的返回形状 `{code,name,nPts,ind}`），
      不是原始索引里的 `n` —— 写成 `c.n` 会永远匹配不到，而失败方式是**静默退回点位搜索**
      （探针第一次跑还"通过"了：上一段残留的 comp 恰好就是那家公司，假绿）。 */
-  const exact = (comps || []).find((c) => c && String(c.name).trim() === s);
-  if (exact) return selectComp(exact.code, true, { openCard: false });
-  const r = await searchAndFocus(s, true);
-  if (!r || !r.hits || !r.hits.length) {
-    if (uiApi) uiApi.toast('没找到「' + s + '」');
-    return null;
-  }
-  return r;
+  const exact = (comps || []).find((c) => c.name === s || c.code === s.toLowerCase() || c.code.slice(2) === s);
+  if (exact) return selectComp(exact.code, true);
+  if (comps?.length) return null;
+  const r = await searchPoints(s);
+  if (r.hits.length === 1) return pickAsset(r.hits[0]);
+  return null;
 }
 
 /* ── 公司驱动的交互（261003-88）─────────────────────────────────
@@ -399,31 +398,35 @@ export const suggest = latestOnly(async (q) => {
   return out.slice(0, 12);
 });
 
+// 被筛掉的资产只在定位过程中进入高亮层，底图点位和命中范围仍由原筛选决定。
+function updatePointHighlight(which, filter) {
+  const selected = ix.current().sel;
+  const highlight = filter && selected?.located && selected.which === which
+    ? ['any', filter, ['==', ['get', 'id'], selected.id]]
+    : filter;
+  setFilter(POINT_HL[which], highlight);
+}
+
+function refreshPointHighlight() {
+  const state = store.state();
+  for (const layer of PT_LAYERS) updatePointHighlight(layer, pointFilter(layer, state));
+}
+
+function clearAssetSelection() {
+  const located = ix.current().sel?.located;
+  ix.clearSel();
+  if (located) refreshPointHighlight();
+}
+
 /**
- * 选中一家公司：**改状态 → 聚焦到它的境内资产 →（可选）开公司卡**（规则 ①）。
- * @param {string|null} code null = 退出公司视图（回到只剩底图）
+ * 公司搜索、列表、关联公司和深链共用同一个选择入口。
+ * @param {string|null} code 传 null 退出公司视图。
  * @param {boolean} [animate]
- * @param {{openCard?:boolean}} [opt] `openCard:false` = **只筛不弹**（默认 true）。
- *   ★ 为什么把「开卡」提成显式参数（261008）：规则 ① 把三件事绑成一条（改状态 + 聚焦 +
- *     开卡），对「从公司面板 / 归属公司点进来」是对的 —— 用户就是想看这家公司。
- *     但**搜索**不是：用户搜一家公司，要的是「它在地图上有哪些资产」，
- *     而弹出的公司卡恰好把地图盖住 —— 那正是他要看的东西。
- *     所以这不是给搜索开个后门，而是把「开卡」从**隐含副作用**变成**调用方声明**：
- *     三个入口各自说清自己要什么，而不是在 selectComp 里猜。
- * @returns {Promise<object|null>} 公司记录（退出时 null）
+ * @param {{focus?:boolean}} [opt] 恢复历史时沿用保存的视野。
  */
 export async function selectComp(code, animate, opt) {
-  const openCard = !(opt && opt.openCard === false);
   if (!code) { store.setComp(null); ix.select(null); return null; }
-  /* ★ 261119 公司点击锁定（统一 guard）：已在公司视图时，切到**另一家**公司一律拦截。
-     原来只在 company.js 公司面板列表里 disabled，而关联公司链接 / 搜索候选 / 点位卡
-     归属公司按钮三条路径都直接调 selectComp，能绕过锁定 → "列表锁住、链接可切"自相矛盾。
-     把所有换公司入口的判据收口到这一个函数（唯一真相源）；退出（code=null）在上面已放行。 */
-  const cur = store.state().comp;
-  if (cur && code !== cur) {
-    if (uiApi) uiApi.toast('请先退出当前公司视图（点 ✕），再选择其它公司');
-    return null;
-  }
+  clearAssetSelection();
   store.setQuery('');
   /* setComp 要等索引算出 compIds（否则 filter 无从下手，见 store 文件头）。
      ⚠ 必须 await：不等就 return 会让调用方以为「已就位」，而此时地图还是空的。 */
@@ -434,22 +437,10 @@ export async function selectComp(code, animate, opt) {
   /* 聚焦：优先境内 bbox（紫金这类跨洲公司直接用全量会退回世界视野，见 build_comp_index）。
      ⚠ **没有任何资产点的公司**（15 家纯参股平台）不聚焦 —— 没有 bbox 可用，
        硬调 fitBounds(null) 会抛异常。不聚焦时用户仍能看到公司卡里的说明。 */
-  const bb = c.bboxCn || c.bbox;
-  if (bb) focusBounds(bb, animate !== false);
-  /* ⚠ 「开卡」必须**显式做**，不能只靠 store 订阅 —— 这是规则 ① 缺过的第三件事。
-     `store.setComp` 对**同一家公司**是去重的（`_st.comp === v && _st.compIds` 时直接
-     `return Promise.resolve(true)`，**不 emit**）→ 用户「已选中 A、抽屉停在点位卡上，
-     再从公司面板点 A」时，公司卡**不会回来**（261005 探针 R 段第一次跑就撞上：
-     同一家公司的入口数 = 0，换一家才有）。规则 ① 写的是「改状态 + 聚焦 + 开卡，
-     三件事一起做，缺一件都不算完成」，所以这里补上这一件，与订阅无关。 */
-  if (uiApi) {
-    if (openCard) uiApi.renderComp();
-    /* ★ 不开卡时必须**清空详情并收起侧栏/抽屉**：否则它会停在上一次那张卡上（可能是
-       另一个点、甚至另一家公司），而用户此刻看的是新公司的资产分布 —— 旧卡是错的信息。
-       ★ 261119：store 订阅的 renderComp 会抢先开卡（emit 是同步的），且宽屏卡片在侧栏里，
-       setSnap('closed') 只作用抽屉管不到侧栏 → 必须用 clearDetail 一并清侧栏详情。 */
-    else uiApi.clearDetail();
-  }
+  const scope = store.state().scope;
+  const bb = scope === 'ov' ? c.bbox : c.bboxCn || c.bbox;
+  if (bb && (!opt || opt.focus !== false)) focusBounds(bb, animate !== false);
+  if (uiApi) uiApi.renderComp();
   return c;
 }
 
@@ -562,34 +553,13 @@ function schedulePanTo(lng, lat) {
   });
 }
 
-/**
- * 公司卡里点资产清单的一条：**飞到那一点并高亮它**（规则 ② 的补齐）。
- * ⚠ 必须先确保该点**可见** —— 若当前 chips 把它过滤掉了，飞过去也只看到空白
- *   （filter 是恒真叠加分类的）。故这里把分类筛选清成「全选」再选点。
- * @param {object} x 索引里的点记录（含 id / lng / lat；**没有 layer**，见 whichOfId）
- */
+/** 定位单项资产，保留所有筛选并将当前点加入高亮层。 */
 export function pickAsset(x) {
   if (!x) return false;
   /* 来源可能是公司索引 pts[]（`c` 字段 + 布尔 ov），也可能是搜索候选（`cate` + 字符串 ov）
      —— 全部由 normPoint 收成同一形状，这里不再自己拼字段（261005-101 R3）。 */
   const rec = normPoint(x);
-  /* 点在清单里 = 用户想看它，分类筛选不该拦着（否则「点了没反应」）。
-     ⚠ 261009 改正注释：清成 `null` 是**「没碰过这一维」（默认态）**，不是「全选」——
-       三态化（261008）之后「全选」是**显式全数组**、`[]` 才是「全清」，三者不能混。
-       这里选 `null` 是因为公司视图下 `compIds` 仍在起作用，点该显示的还是显示。 */
-  if (ix.current().cats) {
-    ix.setCategories(null);
-    if (uiApi) uiApi.syncChips(null);
-  }
-  /* ⚠ 261009：**不再在这里动相机** —— 聚焦统一由 `ix.onSelect` 那条订阅里做
-     （`focusPointAboveDrawer`）。两处各写一次会让相机被连续调两次（先到这里、再被订阅覆盖），
-     表现是"飞过去又抖一下"。选中之后相机自然会被摆正，所以这里只负责"选中"。 */
-  /* 选中：点位 id 来自公司索引，而索引的 id 直接读自点位 geojson（同一份真相源），
-     故 feature-state 能对上。若对不上只会「不亮」，不会报错 —— 所以探针要验。
-     ⚠ 层由 `whichOfId(id)` 推（索引里没有 layer 字段）。早先传的是 `x.layer`
-       = `undefined` → `setFeatureState(undefined, …)` → MapLibre 只 console.error
-       然后 return（**不抛**）→ 抽屉里"选中了"、地图上一个点都没亮（261005 修）。 */
-  ix.select({ kind: 'point', which: rec.which, id: rec.id, props: rec });
+  ix.select({ kind: 'point', which: rec.which, id: rec.id, props: rec, located: true }, true);
   return true;
 }
 
@@ -877,7 +847,10 @@ export async function boot(opt) {
          （用户原话：「点被隐藏的时候还能点，这根本就不对啊」）。
          层清单的唯一来源是 `pointLayerIds`（见 points.js），别在这里手写三个常量。 */
       const f = pointFilter(k, use);
-      pointLayerIds(k).forEach((lid) => setFilter(lid, f));
+      for (const layer of pointLayerIds(k)) {
+        if (layer !== POINT_HL[k]) setFilter(layer, f);
+      }
+      updatePointHighlight(k, f);
     });
     /* ★ 261009 P1-5：筛选条件一变，**已经选中的那个点可能被筛掉** —— 而卡片不会自己知道。
        实测：选中 `h20`（precious）→ 筛成 `[coal]` → 卡片**仍开着**、标题仍是「长山壕金矿」、
@@ -894,10 +867,10 @@ export async function boot(opt) {
        ⚠ `uiApi` 还没装好（boot 早期）时不动 —— 那时也没有"卡片"这回事。 */
     if (uiApi) {
       const want = ix.current().sel;
-      if (want && want.kind === 'point' && want.id) {
+      if (want && want.kind === 'point' && want.id && !want.located) {
         waitFilterSettled(() => selStillVisible(), (visible) => {
           const cur = ix.current().sel;
-          if (!cur || cur.kind !== 'point' || cur.id !== want.id) return;
+          if (!cur || cur.kind !== 'point' || cur.id !== want.id || cur.located) return;
           if (!visible) ix.select(null);
         });
       }
@@ -923,24 +896,9 @@ export async function boot(opt) {
       /* 候选：公司与点位合并，公司优先（规则 ③）。onSuggest 必须返回 Promise，
          ui.js 只是 Promise.resolve().then(showSug)，不关心同步还是异步。 */
       onSuggest: (q) => suggest(q),
-      onPick: (it) => {
-        /* ★ 公司候选 = **只筛不弹**（261008，见 selectComp 的 opt 说明）：搜索的意图是
-           「在地图上找这家公司的资产」，不是读公司简介 —— 公司卡一弹就把地图盖住了。
-           点位候选仍走「选公司 + 打开点位卡」：那是用户明确点了某个具体资产。 */
-        if (it.kind === 'comp') selectComp(it.payload, true, { openCard: false });
-        else {
-          /* 命中点位：把它所属的公司一并选中（若有）—— 这样地图上不会只剩一个孤点，
-             且公司卡能打开；无归属的点就只飞过去选它自己。 */
-          /* 候选 `it.payload` 本身已是规范形状（搜索缓存 `loadPts()` 过过 normPoint）——
-             直接透传，别再拆字段重建：早先就是那样把 `cos` 与 `lv` **拆丢**的
-             （于是搜索进的点位卡没有「归属公司」那排，见 record.js 文件头）。 */
-          const rec = normPoint(it.payload);
-          /* 多家共有的点（cos 有多个）：选第一家。**不弹选择器** —— 那种点多为汇总档，
-             选第一家足够代表，且弹窗在离线小屏上比问题本身还麻烦。 */
-          const code = rec.cos[0];
-          if (code) selectComp(code, true).then(() => pickAsset(rec));
-          else pickAsset(rec);
-        }
+      onPick: (item) => {
+        if (item.kind === 'comp') return selectComp(item.payload, true);
+        return pickAsset(item.payload);
       },
       onEnter: (q) => searchEnter(q),
       onComp: (code) => selectComp(code, false),
@@ -958,7 +916,7 @@ export async function boot(opt) {
          的去重判成「没变化」，卡片打不开（实测）。
          ⚠ 用 `clearSel()`（不发通知）而不是 `ix.select(null)`（会触发 render →
            "刚被收起的卡片自己弹回来"）。 */
-      onDropSel: () => ix.clearSel(),
+      onDropSel: clearAssetSelection,
       onRelComp: (name) => {
         /* 关联公司名 → 代码（索引里 rel 只有名字）。找不到就明确提示，不静默失败。 */
         store.index().then((idx) => {
@@ -993,7 +951,6 @@ export async function boot(opt) {
         setScope(target);
         setViewScope(s === 'all' ? null : s);          // all → 默认镜头
       },
-      onReset: () => resetView(),
       getCamera: () => getCamera(),
       span: () => spanForZoom((getCamera() || { zoom: 0 }).zoom, width()),
       /* 261116 任务#3：提示卡定位的唯一坐标源。这里只给**画布像素**，
@@ -1027,10 +984,14 @@ export async function boot(opt) {
        「扣掉右侧面板后的可视区」中心；缩放/拖拽/滚轮等原生交互仍不碰。
        程序化入口（搜索 / 公司卡 / 深链）保留原 `focusPointAboveDrawer`（放大 + 居中）——
        那些入口的意图是"带我去看这一处"，缩放是对的。 */
+    let lastLocation = false;
     ix.onSelect((hit, source) => {
+      if (hit?.located || lastLocation) refreshPointHighlight();
+      lastLocation = Boolean(hit?.located);
       uiApi.render(hit || null);                 // 详情：所有来源都要出
       if (!hit || hit.kind !== 'point') return;
       const lng = hit.props && hit.props.lng, lat = hit.props && hit.props.lat;
+      if (source === 'restore') return;
       if (source === 'map') { schedulePanTo(lng, lat); return; }
       if (Number.isFinite(lng)) focusPointAboveDrawer(lng, lat, true);
     });
@@ -1049,21 +1010,39 @@ export async function boot(opt) {
        ⚠ 只在本分支（非 bare）做：个股页 embed 的 scope 由 host 控制，不被深链覆盖。 */
     if (dlView) setScope(SCOPE_TO_FILTER[dlView]);
 
-    /*⚠⚠ 深链 `f=`（公司代码）**原来根本没被处理**（261004-91 补）：老引擎用它实现
-      「个股页右上角的『进入资产地图 →』点进来就直接落在那家公司」，而 parseHash
-      早就把 f 解析进 `dl.focus` 了，boot 却没人用 —— 表现是**点CTA 进来是一片空白地图**
-      （hash 明明带着 f=sh601899，store().comp 却是 null）。
-      ⚠ 与 cat 的差别：cat 必须等 interactions.setCategories 定好（它只改 L 目），
-        focus 要等 UI 与筛选都装好才能selectComp（它要改口径+ 取景+ 开卡）。
-      ⚠ 只在**非 bare 模式**做：bare（个股页内嵌）本来就没有「从深链选公司」这个交互，
-        且那时地图自己的 comp 由宿主用 onlyIds 决定，不能被深链覆盖。 */
-    if (dl.focus) {
-      const code = String(dl.focus);
-      store.index().then(() => {
-        if (!store.compOf(code)) return;          // 索引里没有这家公司 → 保持空白（不报错）
-        selectComp(code, true);
-      });
+    // 历史条目恢复临时浏览状态。新进入页面时读取深链。
+    const saved = readBrowseState();
+    if (saved) {
+      setScope(saved.scope);
+      for (const layer of PT_LAYERS) setLayerOn(layer, saved.layers[layer]);
+      ix.setCategories(saved.cats);
+      uiApi.syncChips(saved.cats);
+      if (saved.company) await selectComp(saved.company, false, { focus: false });
+      if (saved.point) {
+        const point = (await loadPts()).find(({ id }) => id === saved.point.id);
+        if (point) {
+          const hit = { kind: 'point', which: point.which, id: point.id, props: point, located: saved.point.located };
+          ix.select(hit, false, 'restore');
+        }
+      }
+      uiApi.restoreBrowseState(saved.ui);
+    } else if (dl.focus) {
+      selectComp(String(dl.focus), true);
     }
+
+    const initialCamera = saved?.camera ?? cam0;
+    setCamera({ center: initialCamera.center, zoom: clampZoom(initialCamera.zoom, W, height()),
+      ...(saved ? { padding: occlusionInset() } : {}) }, false);
+    rememberBrowseState(() => {
+      const state = store.state();
+      const selected = ix.current().sel;
+      return {
+        camera: getCamera(), scope: state.scope, cats: state.cats,
+        layers: state.on, company: state.comp,
+        point: selected?.kind === 'point' ? { id: selected.id, located: !!selected.located } : null,
+        ui: uiApi.browseState(),
+      };
+    });
   }
 
   // 相机变化：更新调试面快照（数据加载由 MapLibre 按 zoom 自动完成，无需手动补档）
@@ -1077,7 +1056,7 @@ export async function boot(opt) {
     repositionTipSoon();
   });
 
-  setCamera({ center: cam0.center, zoom: clampZoom(cam0.zoom, W, height()) }, false);
+  if (opt0.bare) setCamera({ center: cam0.center, zoom: clampZoom(cam0.zoom, W, height()) }, false);
   return { ok: true };
 }
 

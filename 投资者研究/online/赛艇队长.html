@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.38a9a411b0.css">
+<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.2d05dcf33a.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
 <meta charset="UTF-8">
@@ -312,11 +312,11 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
    否则宽屏下同级入口会钻到按钮底下（260922 体检 P0① 的同类问题，这里按构造避开）。 */
 html.mp-app .mp-nav{padding-right:52px;}
 /* mp-nav:end */</style>
-<script id="mpw-core" src="../../assets/web/mpw.29eb41fc6f.js"></script>
+<script id="mpw-core" src="../../assets/web/mpw.11f968a346.js"></script>
 </head>
 <body>
 <!-- NAV:START -->
-<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="../../资产地图/新版/index.html">资产地图</a><a href="../../index.html#/research">行业与个股</a><a href="../../index.html#/investors" aria-current="page">投资者研究</a><a href="../../index.html#/quan">量化统计</a><a href="../../量化研究/新股新债/可转债上市表现.html">新股新债</a><a href="../../直播专区/index.html">直播专区</a><a href="../../我的/index.html">我的</a><a href="../../搜索.html">查原帖</a></nav><span class="mp-nav-crumb"><a href="index.html">投资者研究</a><i>›</i><b>赛艇队长</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
+<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="../../资产地图/新版/index.html">资产地图</a><a href="../../index.html#/research">行业与个股</a><a href="../../index.html#/investors" aria-current="page">投资者研究</a><a href="../../index.html#/quan">量化统计</a><a href="../../量化研究/新股新债/index.html">新股新债</a><a href="../../直播专区/index.html">直播专区</a><a href="../../我的/index.html">我的</a></nav><span class="mp-nav-crumb"><a href="index.html">投资者研究</a><i>›</i><b>赛艇队长</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
 <div class="mp-nav-gap" aria-hidden="true"></div>
 <!-- NAV:END -->
 
@@ -356,8 +356,8 @@ html.mp-app .mp-nav{padding-right:52px;}
         <button class="tab" data-c="nav">净值曲线</button>
       </div>
       <div id="chart" class="chart"></div>
-      <div class="tnote">柱顶为当年收益率，紫点为年末净值；两者同一张图，不再另设表格。
-        持仓与调仓不在这里重复，见下一节「每年持仓与调仓」。</div>
+      <div class="tnote">柱顶为当年收益率，紫点为年末净值。
+        </div>
     </div>
   </section>
 
@@ -367,7 +367,7 @@ html.mp-app .mp-nav{padding-right:52px;}
   </section>
 
   <section id="now">
-    <h2>当前持仓与逻辑</h2>
+    <h2>披露持仓与关注标的</h2>
     <div class="card">
       <table>
         <thead><tr><th class="l">标的</th><th>仓位</th><th class="l">买入时点 / 成本逻辑</th></tr></thead>
@@ -1396,7 +1396,7 @@ setEdit(false);   // 进入阅读态并刷新提示（显示已有本地修改�
    NB（本页四邻）与 TOC（页内目录）两个常量在构建时按页注入。 */
 (function () {
   'use strict';
-  var NB = {"abc": {"i": 392, "t": 566, "p": ["斯托伯的天空", "斯托伯的天空.html"], "n": ["食堂饭票", "食堂饭票.html"]}, "rec": {"i": 202, "t": 566, "p": ["万亿船舶", "万亿船舶.html"], "n": ["黑色面包", "黑色面包.html"]}}, TOC = [["style", "投资风格"], ["perf", "业绩"], ["hold", "每年持仓与调仓"], ["now", "当前持仓与逻辑"], ["logic", "各阶段持仓逻辑与复盘"], ["others", "外部评价与帖文拆解"], ["mine", "评价"], ["risk", "风险与他自己的反思"], ["links", "原帖链接"]], KEY = 'inv:mode';
+  var NB = {"abc": {"i": 392, "t": 566, "p": ["斯托伯的天空", "斯托伯的天空.html"], "n": ["食堂饭票", "食堂饭票.html"]}, "rec": {"i": 202, "t": 566, "p": ["万亿船舶", "万亿船舶.html"], "n": ["黑色面包", "黑色面包.html"]}}, TOC = [["style", "投资风格"], ["perf", "业绩"], ["hold", "每年持仓与调仓"], ["now", "披露持仓与关注标的"], ["logic", "各阶段持仓逻辑与复盘"], ["others", "外部评价与帖文拆解"], ["mine", "评价"], ["risk", "风险与他自己的反思"], ["links", "原帖链接"]], KEY = 'inv:mode';
   var mode = 'abc';
   try { if (sessionStorage.getItem(KEY) === 'rec') mode = 'rec'; } catch (e) {}
   if (!NB[mode]) mode = NB.abc ? 'abc' : 'rec';
@@ -1641,7 +1641,7 @@ setEdit(false);   // 进入阅读态并刷新提示（显示已有本地修改�
       ['tl', P.years, '<b>逐年持仓与调仓尚未整理。</b>这一节需要该人各年度的「年度总结」原帖'
         + '（含当年收益、年末持仓与逐笔调仓理由）。历年总结定位到之前此节保持留空，'
         + '缺口记在页面末的「待补数据」里。'],
-      ['curRows', C.rows, '未整理出当前持仓。'],
+      ['curRows', C.rows, '暂无持仓或关注标的资料。'],
       ['logicBox', D.logic, '未整理出各阶段持仓逻辑与复盘。'],
       ['othersBox', D.others, '未检索到第三方整理或本人代表帖的逐帖拆解。'],
       ['riskQuotes', rk.quotes, '暂无风险相关原话。'],
@@ -1741,8 +1741,12 @@ try{if(window.self!==window.top){btn.style.display='none';box.style.display='non
      塞一个空槽（外观上是条末尾莫名多 26px 空白）。
    ⚠ `.in-nav` 是显式标（样式见 theme_palette 的 `.mp-cfgb.in-nav`），而"在条里就不 fixed"
      另由 `.mp-nav .mp-cfgb` 兜住：两套判据任一成立都不会浮回右上角。 */
-var navSet=document.getElementById('mpNavSet');
-if(navSet){navSet.appendChild(btn);btn.classList.add('in-nav');}
+function placeSettings(){
+  var navSet=document.getElementById('mpNavSet');
+  if(navSet&&navSet.getClientRects().length){navSet.appendChild(btn);btn.classList.add('in-nav');}
+}
+placeSettings();
+document.addEventListener('mp:navready',placeSettings);
 /* 取值语义（读值 / 落盘 / 生效 / 比较）全部来自注入层的唯一实现 window.__mpCfg
    （见本文件的 CFG_CORE_JS）：本脚本只管「界面」——按注册表画按钮、标出当前档、
    把点击转成 __mpCfg.store + apply。面板里不再自己判空、自己 setItem、自己设 data-theme，
@@ -1777,6 +1781,7 @@ var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
 var g=b.parentNode.getAttribute('data-g'),v=b.getAttribute('data-v');
 if(g==='nat'){var N=window.MoneyNative,CP=window.__mpCaps;if(!N)return;
 if(v==='save'){saveAll();return;}                 /* 保存后不关面板，便于看反馈 */
+if(v==='maintenance'){close();maintenance();return;}
 if(v==='reload'&&(!CP||CP.reload)){try{N.reload();}catch(e){}}
 close();return;}
 if(S[g])set(g,v);});
@@ -1784,6 +1789,7 @@ var lp=null,lpDone=false;
 btn.addEventListener('touchstart',function(){lpDone=false;clearTimeout(lp);
 lp=setTimeout(function(){lpDone=true;maintenance();},600);});
 btn.addEventListener('touchend',function(){clearTimeout(lp);});
+btn.addEventListener('touchcancel',function(){clearTimeout(lp);});
 btn.addEventListener('touchmove',function(){clearTimeout(lp);});
 btn.addEventListener('click',function(e){e.stopPropagation();
 if(lpDone){lpDone=false;return;}                  /* 长按已呼出维护菜单，别再顺手开关面板 */
@@ -1805,6 +1811,8 @@ if(nat){var N2=window.MoneyNative,CP=window.__mpCaps;
  var ok=!!(CP&&(CP.reload||CP.toast));
  if(!ok){try{ok=!!(N2&&N2.available&&N2.available());}catch(e){ok=false;}}
  window.__mpApi=0;try{window.__mpApi=(N2&&N2.apiVersion)?N2.apiVersion():0;}catch(e){}
+ var maintenanceButton=nat.querySelector('[data-v="maintenance"]');
+ if(maintenanceButton&&!(CP&&CP.openMaintenance))maintenanceButton.hidden=true;
  if(!ok)nat.style.display='none';}
 sync();})();</script>
 <!-- MPW:END --></body>

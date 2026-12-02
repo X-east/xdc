@@ -1,8 +1,30 @@
 <!doctype html>
 <html lang="zh-CN" data-page="map2">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw-map.847b9f0f23.css">
+<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw-map.757b54acc2.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <meta charset="utf-8">
 
@@ -29,7 +51,7 @@
      ← 门户」（261116 用户报「我的无法返回主界面」时顺带发现的同类问题）。
      条高由 nav_kit 以 `--mp-nav-h` 公布（唯一真相源，见 app/nav_kit.py），这里只读它，
      不写死数值 —— 回落 0 是有意的：没有条的时候地图就该铺满，不需要给谁让位。 */
-  #map { position: absolute; top: var(--mp-nav-h, 0); right: 0; bottom: 0; left: 0; }
+  #map { position: absolute; top: var(--mp-map-top, var(--mp-nav-h, 0)); right: 0; bottom: 0; left: 0; }
   /* MapLibre 自带的画布定位是 absolute+0，这里补一个"不吃手势"的容器语义 */
   #map .maplibregl-canvas { outline: none; }
   /* UI 挂载点：src/ui.js 往里塞筛选栏/搜索/主题按钮/详情抽屉（DOM 与样式都由 JS 建，
@@ -39,7 +61,7 @@
      ⚠ top 必须与 #map 同值（同一个变量），否则 HUD 的拾取位置与地图错位一个条高。
        注意 src/ui.js 运行时还会注入一条 `#ui{…}`（更晚、同优先级）—— 那里也读同一个
        变量，改这里务必同步那里，否则它会把这条覆盖掉（261116 就是这样让条被遮住的）。 */
-  #ui { position: absolute; top: var(--mp-nav-h, 0); right: 0; bottom: 0; left: 0;
+  #ui { position: absolute; top: var(--mp-map-top, var(--mp-nav-h, 0)); right: 0; bottom: 0; left: 0;
         z-index: 3; pointer-events: none; }
 /* mp-nav:start */
 /* ── 全站页面条（mp-nav）：← 门户 + 面包屑 + 同级入口 ────────────────
@@ -150,11 +172,11 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
    否则宽屏下同级入口会钻到按钮底下（260922 体检 P0① 的同类问题，这里按构造避开）。 */
 html.mp-app .mp-nav{padding-right:52px;}
 /* mp-nav:end */</style>
-<script id="mpw-core" src="../../assets/web/mpw.29eb41fc6f.js"></script>
+<script id="mpw-core" src="../../assets/web/mpw.11f968a346.js"></script>
 </head>
 <body>
 <!-- NAV:START -->
-<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="index.html" aria-current="page">资产地图</a><a href="../../index.html#/research">行业与个股</a><a href="../../index.html#/investors">投资者研究</a><a href="../../index.html#/quan">量化统计</a><a href="../../量化研究/新股新债/可转债上市表现.html">新股新债</a><a href="../../直播专区/index.html">直播专区</a><a href="../../我的/index.html">我的</a><a href="../../搜索.html">查原帖</a></nav><span class="mp-nav-crumb"><b>资产地图</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
+<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="index.html" aria-current="page">资产地图</a><a href="../../index.html#/research">行业与个股</a><a href="../../index.html#/investors">投资者研究</a><a href="../../index.html#/quan">量化统计</a><a href="../../量化研究/新股新债/index.html">新股新债</a><a href="../../直播专区/index.html">直播专区</a><a href="../../我的/index.html">我的</a></nav><span class="mp-nav-crumb"><b>资产地图</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
 <div class="mp-nav-gap" aria-hidden="true"></div>
 <!-- NAV:END -->
 
@@ -223,8 +245,12 @@ try{if(window.self!==window.top){btn.style.display='none';box.style.display='non
      塞一个空槽（外观上是条末尾莫名多 26px 空白）。
    ⚠ `.in-nav` 是显式标（样式见 theme_palette 的 `.mp-cfgb.in-nav`），而"在条里就不 fixed"
      另由 `.mp-nav .mp-cfgb` 兜住：两套判据任一成立都不会浮回右上角。 */
-var navSet=document.getElementById('mpNavSet');
-if(navSet){navSet.appendChild(btn);btn.classList.add('in-nav');}
+function placeSettings(){
+  var navSet=document.getElementById('mpNavSet');
+  if(navSet&&navSet.getClientRects().length){navSet.appendChild(btn);btn.classList.add('in-nav');}
+}
+placeSettings();
+document.addEventListener('mp:navready',placeSettings);
 /* 取值语义（读值 / 落盘 / 生效 / 比较）全部来自注入层的唯一实现 window.__mpCfg
    （见本文件的 CFG_CORE_JS）：本脚本只管「界面」——按注册表画按钮、标出当前档、
    把点击转成 __mpCfg.store + apply。面板里不再自己判空、自己 setItem、自己设 data-theme，
@@ -259,6 +285,7 @@ var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
 var g=b.parentNode.getAttribute('data-g'),v=b.getAttribute('data-v');
 if(g==='nat'){var N=window.MoneyNative,CP=window.__mpCaps;if(!N)return;
 if(v==='save'){saveAll();return;}                 /* 保存后不关面板，便于看反馈 */
+if(v==='maintenance'){close();maintenance();return;}
 if(v==='reload'&&(!CP||CP.reload)){try{N.reload();}catch(e){}}
 close();return;}
 if(S[g])set(g,v);});
@@ -266,6 +293,7 @@ var lp=null,lpDone=false;
 btn.addEventListener('touchstart',function(){lpDone=false;clearTimeout(lp);
 lp=setTimeout(function(){lpDone=true;maintenance();},600);});
 btn.addEventListener('touchend',function(){clearTimeout(lp);});
+btn.addEventListener('touchcancel',function(){clearTimeout(lp);});
 btn.addEventListener('touchmove',function(){clearTimeout(lp);});
 btn.addEventListener('click',function(e){e.stopPropagation();
 if(lpDone){lpDone=false;return;}                  /* 长按已呼出维护菜单，别再顺手开关面板 */
@@ -287,6 +315,8 @@ if(nat){var N2=window.MoneyNative,CP=window.__mpCaps;
  var ok=!!(CP&&(CP.reload||CP.toast));
  if(!ok){try{ok=!!(N2&&N2.available&&N2.available());}catch(e){ok=false;}}
  window.__mpApi=0;try{window.__mpApi=(N2&&N2.apiVersion)?N2.apiVersion():0;}catch(e){}
+ var maintenanceButton=nat.querySelector('[data-v="maintenance"]');
+ if(maintenanceButton&&!(CP&&CP.openMaintenance))maintenanceButton.hidden=true;
  if(!ok)nat.style.display='none';}
 sync();})();</script>
 <!-- MPW:END --></body>

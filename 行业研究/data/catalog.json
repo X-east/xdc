@@ -4,27 +4,60 @@
     {
       "id": "aluminum",
       "title": "铝行业",
-      "period": "2026H1"
+      "period": "2026H1",
+      "landingView": "aspects",
+      "views": [
+        "views",
+        "aspects",
+        "companies",
+        "preferences",
+        "investors"
+      ]
     },
     {
       "id": "copper",
       "title": "铜行业",
-      "period": "2026H1"
+      "period": "2026H1",
+      "landingView": "aspects",
+      "views": [
+        "views",
+        "aspects",
+        "companies",
+        "preferences",
+        "investors"
+      ]
     },
     {
       "id": "gold",
       "title": "黄金行业",
-      "period": "2026H1"
+      "period": "2026H1",
+      "landingView": "aspects",
+      "views": [
+        "views",
+        "aspects",
+        "companies",
+        "preferences",
+        "investors"
+      ]
     },
     {
       "id": "shipping",
       "title": "集运",
-      "period": "2026H1"
+      "period": "2026H1",
+      "landingView": "views",
+      "views": [
+        "views",
+        "investors"
+      ]
     },
     {
       "id": "baijiu",
       "title": "白酒",
-      "period": "2026H1"
+      "period": "2026H1",
+      "landingView": "views",
+      "views": [
+        "views"
+      ]
     }
   ],
   "search": [

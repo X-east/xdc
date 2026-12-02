@@ -586,68 +586,6 @@ function fitLegendTop(ch, base){
 /* 侧栏右边缘 / 抽屉左边缘 宽度拖拽 260930 整块删除：侧栏与右侧抽屉都没了，
    地图全屏、没有可拖的分栏。 */
 
-function drawOutput(el, out){
-  if(!out || !out.length){ el.style.display='none'; return null; }
-  const ch = chartOf(el, 190);
-  // 按产品（或口径）分组
-  const groups = {};
-  out.forEach(d => {
-    const key = d.p || d.who || '产量';
-    (groups[key] = groups[key] || {u:d.u, b:d.b, pts:[]}).pts.push(d);
-  });
-  const years = [...new Set(out.map(d=>d.y))].sort();
-  const keys = Object.keys(groups);
-  // 有效数据点不足 3 个时折线画不成趋势，改用柱状图，保证单点也可见
-  const nValid = out.filter(d => d.v != null).length;
-  const useBar = nValid < 3;
-  const series = keys.map((k,i)=>({
-    name: k,
-    type: useBar ? 'bar' : 'line',
-    smooth: !useBar, symbolSize:7,
-    barMaxWidth: useBar ? 34 : undefined,
-    itemStyle: useBar
-      ? {color:PAL[i%PAL.length], borderRadius:[3,3,0,0]}
-      : {color:PAL[i%PAL.length]},
-    lineStyle: useBar ? undefined : {width:2.2, color:PAL[i%PAL.length]},
-    data: years.map(y=>{
-      const hit = groups[k].pts.find(p=>p.y===y);
-      return (hit && hit.v!=null) ? hit.v : null;
-    }),
-    connectNulls:false, z:5,
-  }));
-  if(useBar){
-    // 单点或双点：柱状图更直观，并在副标题说明数据稀疏
-  }
-  ch.setOption({
-    title: nValid < 2 ? {
-      text: '仅 1 年有公开产量数据，无法呈现趋势',
-      left:'center', top:6, textStyle:{color:D.tx3, fontSize:10.5, fontWeight:'normal'},
-    } : undefined,
-    grid:{left:52, right:16, top: nValid < 2 ? 34 : 30, bottom:26},
-    tooltip:{trigger:'axis', backgroundColor:D.tipBg, borderColor:D.line,
-             textStyle:{color:D.tx, fontSize:11},
-             formatter: p => {
-               let s = p[0].axisValue + ' 年';
-               p.forEach(x=>{ if(x.value!=null){
-                 const g = groups[x.seriesName];
-                 s += `<br/>${x.marker}${x.seriesName}：<b>${x.value}</b> ${g?g.u:''}`;
-               }});
-               return s;
-             }},
-    legend:{ top:2, textStyle:{color:D.tx2, fontSize:10.5}, itemWidth:12, itemHeight:8,
-             data:keys },
-    xAxis:{ type:'category', data:years, axisLine:{lineStyle:{color:D.line}},
-            axisLabel:{color:D.tx3, fontSize:10.5},
-            axisTick:{show:false} },
-    yAxis:{ type:'value', axisLine:{show:false}, axisTick:{show:false},
-            axisLabel:{color:D.tx3, fontSize:10},
-            splitLine:{lineStyle:{color:D.lineSoft}} },
-    series,
-  });
-  setTimeout(()=>fitLegendTop(ch, 30), 60);
-  return ch;
-}
-
 /* ---------------- 分季度柱状图 ----------------
    每年 N 根小柱子（A 股四季 / 港股半年），支持：
    - 指标切换（营业收入 / 归母净利润）
@@ -900,12 +838,16 @@ function showBootError(err){
   console.error(err);
   const el = document.getElementById('loading');
   if(!el) return;
-  el.innerHTML =
-    '<div style="font-size:15px;color:'+D.neg+';margin-bottom:8px">数据加载失败</div>'
-    + '<div style="font-size:12px;color:var(--tx3);max-width:520px;text-align:center;line-height:1.9">'
-    + '本页是内联单文件，文件被截断、转码或被手工编辑都会导致数据损坏。<br>'
-    + '请重新运行 inline.py 生成，或换用原始的 index.html。<br>'
-    + '<span style="color:'+D.tx3+'">错误：' + String((err && err.message) || err) + '</span></div>';
+  const missing = err && err.code === 'UNKNOWN_COMPANY';
+  const title = document.createElement('strong');
+  title.textContent = missing ? '找不到这家公司' : '研究数据加载失败';
+  const detail = document.createElement('p');
+  const action = document.createElement('a');
+  detail.textContent = missing ? '请核对证券代码 '+PAGE_COMP+'，或回目录重新搜索。' : '请刷新页面重试。';
+  action.textContent = missing ? '搜索个股' : '重新加载';
+  action.href = missing ? '../index.html#stocks' : location.href;
+  el.setAttribute('role','alert');
+  el.replaceChildren(title,detail,action);
 }
 async function boot(){
   try{ await bootInner(); }
@@ -1373,9 +1315,9 @@ function loadCompanySupplement(){
   if(old) old.parentNode.removeChild(old);
   var transport = supp.createFetchTransport({
     base: 'data/',
-    // App 内（https://money.local）包损坏也会 404，要用内容清单证明「确实没有这份文件」；
-    // 电脑端静态服务器的 404 就是真没有，不需要清单。
-    manifestURL: location.host === 'money.local' ? '/manifest.json' : null
+    // App 先看清单再读取。网页仍直接读取源文件，方便新增补充后立即生效。
+    manifestURL: location.host === 'money.local' || document.documentElement.classList.contains('mp-in-app')
+      ? '../manifest.json' : null
   });
   var reader = supp.createReader({
     knownCompanies: new Set(Object.keys(DATA.comp || {})),
@@ -1415,7 +1357,7 @@ async function bootCompanyPage(){
     const other = S.layer === 'hard' ? 'power' : 'hard';
     try{ await loadLayerData(other); S.layer = other; c = DATA.comp[PAGE_COMP]; }catch(e){}
   }
-  if(!c) throw new Error('未知证券代码：' + PAGE_COMP);
+  if(!c) throw Object.assign(new Error('未知证券代码：' + PAGE_COMP), {code:'UNKNOWN_COMPANY'});
   fillPageChrome(c);
   S.focus = PAGE_COMP;
   // 视图落位与地图页 alignViewForComp 同规则：有境内矿先看国内，纯境外权益才看全球
@@ -1431,6 +1373,7 @@ async function bootCompanyPage(){
 
   renderAssetSeg(hasCn, hasOv);
   bindPageTabs();
+  bindJulongResearch(c);
 
   /* 返回栈登记（顺序见文件头）：个股页那一层整屏资产档案。
      登记放在这里而不是 initAssetView() 里 —— 那个函数要等用户切到「本公司硬资产」
@@ -1585,6 +1528,28 @@ function assetMines(){
 /* 个股页之间互跳（个股研究/ 目录内同名 HTML） */
 function gotoCompany(code){ location.href = encodeURIComponent(code) + '.html'; }
 
+function bindJulongResearch(company){
+  if(!['sh601899','sz000408'].includes(PAGE_COMP) || !document.getElementById('julongMineTemplate')) return;
+  const mine = company.mines.find(row => row.n === '巨龙铜矿');
+  if(!mine) return;
+  const mount = document.getElementById('companyResearchFocus');
+  const template = document.getElementById('julongCompanyTemplate');
+  if(PAGE_COMP === 'sh601899' && mount && template){
+    mount.append(template.content.cloneNode(true));
+    mount.hidden = false;
+  }
+  const box = document.getElementById('assetFull');
+  const sync = () => {
+    if(location.hash === '#mine-julong'){
+      if(box.hidden || box.dataset.mine !== mine.n) openAssetFull(mine);
+    } else if(!box.hidden && box.dataset.mine === mine.n){
+      closeAssetFull();
+    }
+  };
+  window.addEventListener('hashchange', sync);
+  sync();
+}
+
 /* 国内 / 全球 切换条：两侧都有矿才给按钮，只有一侧时退化成静态标注 */
 function renderAssetSeg(hasCn, hasOv){
   const el = document.getElementById('assetSeg');
@@ -1705,13 +1670,11 @@ function cateGroupHead(k, n, extra){
    用户原话：「这个资产的小框为什么变成了资产的详细页，我需要的是点展开后才出来详细页」。 */
 function assetRowHtml(m){
   const v = assetVal;
-  // 副行只挑「最能区分这一条」的两三个信息：矿种细分 · 所在省/国家 · 状态
-  const sub = [m.g || m.m, m.p && !isNA(m.p) ? m.p : null, v(m.st)]
+  const sub = [m.m, v(m.st)]
     .filter(Boolean).map(escHtml).join(' · ');
   return `<div class="arow${m.n === _assetSel ? ' on' : ''}" data-k="${escHtml(m.n)}" role="button" tabindex="0">
       <div class="arow-h"><b>${escHtml(m.n)}</b>
-        <span class="arow-o">${m.scope === 'ov' ? '🌍' : '🇨🇳'}</span>
-        <button type="button" class="aexp" data-k="${escHtml(m.n)}">展开</button></div>
+        <button type="button" class="aexp" data-k="${escHtml(m.n)}">查看详情</button></div>
       <div class="arow-s">${sub}</div></div>`;
 }
 
@@ -1731,7 +1694,7 @@ function renderAssetList(mines){
   const by = {};
   for(const m of mines) if(m !== sel) (by[m.cate] = by[m.cate] || []).push(m);
   let h = '';
-  if(sel) h += cateGroupHead(sel.cate, 1, '当前选中 · 与上图对照') + assetRowHtml(sel);
+  if(sel) h += cateGroupHead(sel.cate, 1, '当前选中') + assetRowHtml(sel);
   for(const [k,nm,,] of CATES){
     const arr = by[k]; if(!arr) continue;
     h += cateGroupHead(k, arr.length) + arr.map(assetRowHtml).join('');
@@ -1773,26 +1736,83 @@ function selectAssetMine(m){
 
 /* 展开 = 单独一屏的完整矿区档案（与地图抽屉同一份 mineHeadHtml / mineBodyHtml）。
    为什么单独一屏：页内展开会把个股页撑到很长，内嵌图表还要重排整个页面。 */
+let assetReadingOpener = null;
+
 function openAssetFull(m){
   const box = document.getElementById('assetFull');
   if(!box) return;
+  const brief = m.n === '巨龙铜矿' && document.getElementById('julongMineTemplate');
+  assetReadingOpener = brief ? document.getElementById('julongOpen') : document.activeElement;
   box.innerHTML =
-    `<div class="fs-wrap"><div class="fs-head"><div class="dhead">${mineHeadHtml(m, false)}</div>` +
-    `<button type="button" class="fs-close" id="fsClose">关闭</button></div>` +
-    `<div class="dbody">${mineBodyHtml(m)}</div></div>`;
+    '<div class="fs-wrap"><div class="fs-head"><h2 id="fsTitle"></h2>' +
+    '<button type="button" class="fs-close" id="fsClose">返回</button></div>' +
+    '<div class="dbody"></div></div>';
+  box.dataset.mine = m.n;
+  box.querySelector('#fsTitle').textContent = m.n;
+  const body = box.querySelector('.dbody');
+  if(brief) body.appendChild(brief.content.cloneNode(true));
+  const reading = document.createElement('section');
+  reading.textContent = '正在读取资产资料…';
+  body.appendChild(reading);
+  const points = compPts();
+  const point = points.find(p => p.n === m.n && p.ov === (m.scope === 'ov')) ||
+                points.find(p => p.n === m.n);
+  const id = point?.id;
+  if(id){
+    import(new URL('../资产地图/新版/src/research.js', location.href).href).then(async api => {
+      const record = await api.loadResearch(id[0] === 'p' ? 'power' : 'hard', id);
+      if(!reading.isConnected) return;
+      if(record) api.renderResearch(reading, record, {
+        companyUrl: code => new URL('stock.html?code=' + encodeURIComponent(code), location.href).href
+      });
+      else reading.textContent = '此资产的投研资料待整理。';
+    }).catch(() => { if(reading.isConnected) reading.textContent = '资产资料读取失败，请返回后重试。'; });
+  } else {
+    reading.textContent = '此资产尚无可对应的投研档案。';
+  }
   box.hidden = false;
-  bindMineBody(box, m, { onCompany: cd => gotoCompany(cd) });
-  renderMineCharts(box, m);
   box.scrollTop = 0;
-  document.getElementById('fsClose').onclick = closeAssetFull;
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-labelledby', 'fsTitle');
+  const close = box.querySelector('#fsClose');
+  close.onclick = closeAssetFull;
+  box.onkeydown = event => {
+    if(event.key === 'Escape'){
+      event.stopPropagation();
+      closeAssetFull();
+    }
+    if(event.key === 'Tab'){
+      const stops = [...box.querySelectorAll('button, a[href], summary, [tabindex="0"]')]
+        .filter(element => element.getClientRects().length);
+      const edge = event.shiftKey ? stops[0] : stops.at(-1);
+      if(document.activeElement === edge){
+        event.preventDefault();
+        (event.shiftKey ? stops.at(-1) : stops[0]).focus();
+      }
+    }
+  };
+  close.focus({preventScroll:true});
 }
 
 function closeAssetFull(){
   const box = document.getElementById('assetFull');
   if(!box || box.hidden) return;
+  const wasJulong = box.dataset.mine === '巨龙铜矿';
   box.hidden = true;
-  box.innerHTML = '';
-  disposeMineCharts();          // 回收本屏内的 echarts 实例，反复开合也不泄漏
+  box.replaceChildren();
+  box.onkeydown = null;
+  box.removeAttribute('role');
+  box.removeAttribute('aria-modal');
+  box.removeAttribute('aria-labelledby');
+  delete box.dataset.mine;
+  if(wasJulong && location.hash === '#mine-julong'){
+    const url = new URL(location.href);
+    url.hash = '';
+    history.replaceState(history.state, '', url);
+  }
+  if(assetReadingOpener?.isConnected) assetReadingOpener.focus({preventScroll:true});
+  assetReadingOpener = null;
 }
 
 /* ---------------- 供浮动层调用的数据口径 ----------------
@@ -2604,14 +2624,13 @@ function mineBodyHtml(m){
     }
   }
 
-  /* ---- 深化字段：分年产量图 ---- */
-  if(m.out && m.out.length){
-    const u = m.out[0].u || '';
-    h += `<div class="kv" style="margin-top:16px">
-            <div class="k">产量趋势 <span class="unit">单位：${u}</span></div>
-            <div class="chart" data-chart="out"></div>
-            <div class="chk-note">${[...new Set(m.out.map(d=>d.b).filter(Boolean))].join(' ｜ ')}</div>
-          </div>`;
+  /* 退役地图的历史档案仍按每条原始记录显示产量单位。 */
+  const output = (m.out || []).filter(row => row && row.y != null && row.v != null);
+  if(output.length){
+    h += '<div class="kv"><div class="k">产量披露</div><ul>';
+    h += output.map(row => '<li>' + [row.y, row.p, String(row.v) + ' ' + (row.u || ''), row.b]
+      .filter(Boolean).map(escHtml).join(' · ') + '</li>').join('');
+    h += '</ul></div>';
   }
 
   /* ---- 深化字段：矿山级财务（极少数才有）---- */
@@ -2700,10 +2719,6 @@ function disposeMineCharts(){
 function renderMineCharts(body, m){
   disposeMineCharts();
   const run = () => {
-    const oEl = body.querySelector('[data-chart="out"]');
-    if(oEl && m.out && m.out.length){
-      if(oEl.clientWidth > 0){ const c = drawOutput(oEl, m.out); if(c) _mineCharts.push(c); }
-    }
     const fEl = body.querySelector('[data-chart="mfin"]');
     if(fEl && m.mfin && m.mfin.length){
       if(fEl.clientWidth > 0){ const c = drawFin(fEl, m.mfin, '亿元', '矿山级财务'); if(c) _mineCharts.push(c); }

@@ -1,8 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.38a9a411b0.css">
+<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.2d05dcf33a.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
+
+
+
+
+
+
+
 
 <meta charset="UTF-8">
 
@@ -264,18 +272,46 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
 .mp-nav a:hover{text-decoration:underline;}
 .mp-nav a.mp-nav-home{font-weight:600;flex:0 0 auto;}
 .mp-nav .mp-nav-sep{color:var(--line,currentColor);opacity:.9;flex:0 0 auto;}
+/* 模块 tab 段（261120）：与门户 `.tabs` **取同一份注册表**（web_sections.tab_list），
+   条目/顺序/字号/激活色一致，只是 DOM 形态不同（门户是文档流表头，本页条是 fixed）。
+   10 个 tab 在 1024~1280 下装得下；更窄时自己横滑，绝不换行、绝不改条高
+   —— 条高一旦按页变，地图页/吸顶控件的让位就会错位（--mp-nav-h 是全局唯一真相源）。 */
+.mp-nav .mp-nav-tabs{display:flex;align-items:center;gap:.1em;flex:0 1 auto;min-width:0;
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;}
+.mp-nav .mp-nav-tabs::-webkit-scrollbar{display:none;}
+.mp-nav .mp-nav-tabs a{padding:0 .5em;color:var(--tx2,var(--sub,var(--tx,currentColor)));}
+.mp-nav .mp-nav-tabs a:hover{color:var(--accent,var(--blue,currentColor));text-decoration:none;}
+/* 当前页所属那一栏：与门户 `.tabs a[aria-current]` 同值（rgba(74,158,255,.14) + accent）。 */
+.mp-nav .mp-nav-tabs a[aria-current]{background:rgba(74,158,255,.14);
+  color:var(--accent,var(--blue,#4a9eff));font-weight:600;}
+/* 设置入口的落脚点：门户与子页都留这个槽，`#mpCfgBtn` 由 CFG_SCRIPT 运行时搬进来
+   （搬过来才叫"设置进顶部栏"；搬不动时它退回右上角浮层，见 build_content.cfg_ui）。 */
+.mp-nav .mp-nav-set{flex:0 0 auto;display:flex;align-items:center;margin-left:.2em;}
+/* ★ 261121：删掉了原先的 `html.mp-app .mp-nav-tabs{display:none}`。
+   原意是"App 内底部模块栏已是模块入口，顶部再来一排是重复导航"，但 `mp-app`
+   这个类**并不是"仅在 App"的可靠标志**：个股页走 `assemble_app_shell()`（App 外壳
+   的唯一装配实现），web 版 `个股研究/stock.html` 与内容包里那份是同一份字节，
+   于是浏览器里打开的个股页也带 `mp-app` —— 实测整排模块 tab 被**静默隐藏**
+   （261121 dump：tabsFound=true 但 getBoundingClientRect 全 0、display:none）。
+   既然"顶部栏全站统一"是明确产品口径，就不该留这个例外：App 内容包同样显示这排
+   tab（宽度不够时 `.mp-nav-tabs` 自己横滑，条高恒等于 `--mp-nav-h`，不会撑高）。
+   真的要在 App 内区分，得靠构建期新增专用类（如打包时给 `<html>` 加 `mp-in-app`），
+   不能用 `mp-app` 兼职 —— 那是"本产物装配过 App 外壳"的意思，不是"正在 App 内运行"。 */
 /* 面包屑：可收缩 + 自身横向滚动（与同级入口同一套做法）。
    原先写 `flex:0 0 auto`（不收缩、也不滚动）——本意是「末段是当前页自己，截掉就没信息」，
    但条本身 `overflow:hidden`，于是窄屏 + 长标题 + 特大/超大字号时整段被**静默裁掉**，
    且没有任何办法看到（260922-10 实测：可转债页 390px 视口下 crumb 宽 493px，右侧超出 235px）。
    改成与 .mp-nav-sib 一致：能缩、缩不下就自己横滑，既不撑高条、也不丢内容。 */
 .mp-nav .mp-nav-crumb{display:flex;align-items:center;gap:.4em;white-space:nowrap;
-  flex:0 1 auto;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;}
+  flex:0 1 auto;min-width:0;margin-left:auto;overflow-x:auto;overscroll-behavior-x:contain;
+  scrollbar-width:none;}
 .mp-nav .mp-nav-crumb::-webkit-scrollbar{display:none;}
 .mp-nav .mp-nav-crumb i{font-style:normal;color:var(--line,currentColor);opacity:.9;}
 .mp-nav .mp-nav-crumb b{font-weight:500;color:var(--tx,var(--ink,currentColor));}
 /* 同级入口可能多达 9 个：可收缩 + 自身横向滚动，永不带高整条 */
-.mp-nav .mp-nav-sib{margin-left:auto;display:flex;align-items:center;gap:.7em;white-space:nowrap;
+/* ⚠ 261120：auto 边距从 sib 挪到 crumb —— 模块 tab 之后要靠右的是"面包屑 + 同级入口"，
+   两个 auto 会平分剩余空间、把面包屑甩到条中间。 */
+.mp-nav .mp-nav-sib{display:flex;align-items:center;gap:.7em;white-space:nowrap;
   flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}
 .mp-nav .mp-nav-sib::-webkit-scrollbar{display:none;}
 .mp-nav .mp-nav-sib a{color:var(--tx2,var(--sub,var(--tx,currentColor)));}
@@ -284,11 +320,11 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
    否则宽屏下同级入口会钻到按钮底下（260922 体检 P0① 的同类问题，这里按构造避开）。 */
 html.mp-app .mp-nav{padding-right:52px;}
 /* mp-nav:end */</style>
-<script id="mpw-core" src="../../assets/web/mpw.29eb41fc6f.js"></script>
+<script id="mpw-core" src="../../assets/web/mpw.11f968a346.js"></script>
 </head>
 <body>
 <!-- NAV:START -->
-<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 门户</a><span class="mp-nav-sep">|</span><span class="mp-nav-crumb"><a href="index.html">投资者研究</a><i>›</i><b>被解放的mogwai</b></span></div>
+<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="../../资产地图/新版/index.html">资产地图</a><a href="../../index.html#/research">行业与个股</a><a href="../../index.html#/investors" aria-current="page">投资者研究</a><a href="../../index.html#/quan">量化统计</a><a href="../../量化研究/新股新债/可转债上市表现.html">新股新债</a><a href="../../直播专区/index.html">直播专区</a><a href="../../我的/index.html">我的</a></nav><span class="mp-nav-crumb"><a href="index.html">投资者研究</a><i>›</i><b>被解放的mogwai</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
 <div class="mp-nav-gap" aria-hidden="true"></div>
 <!-- NAV:END -->
 
@@ -328,8 +364,8 @@ html.mp-app .mp-nav{padding-right:52px;}
         <button class="tab" data-c="nav">净值曲线</button>
       </div>
       <div id="chart" class="chart"></div>
-      <div class="tnote">柱顶为当年收益率，紫点为年末净值；两者同一张图，不再另设表格。
-        持仓与调仓不在这里重复，见下一节「每年持仓与调仓」。</div>
+      <div class="tnote">柱顶为当年收益率，紫点为年末净值。
+        </div>
     </div>
   </section>
 
@@ -339,7 +375,7 @@ html.mp-app .mp-nav{padding-right:52px;}
   </section>
 
   <section id="now">
-    <h2>当前持仓与逻辑</h2>
+    <h2>披露持仓与关注标的</h2>
     <div class="card">
       <table>
         <thead><tr><th class="l">标的</th><th>仓位</th><th class="l">买入时点 / 成本逻辑</th></tr></thead>
@@ -1309,7 +1345,7 @@ setEdit(false);   // 进入阅读态并刷新提示（显示已有本地修改�
    NB（本页四邻）与 TOC（页内目录）两个常量在构建时按页注入。 */
 (function () {
   'use strict';
-  var NB = {"abc": {"i": 23, "t": 566, "p": ["BiliSea", "BiliSea.html"], "n": ["本老黑", "本老黑.html"]}, "rec": {"i": 523, "t": 566, "p": ["行中衡", "行中衡.html"], "n": ["认知饕餮", "认知饕餮.html"]}}, TOC = [["style", "投资风格"], ["perf", "业绩"], ["hold", "每年持仓与调仓"], ["now", "当前持仓与逻辑"], ["logic", "各阶段持仓逻辑与复盘"], ["others", "外部评价与帖文拆解"], ["mine", "评价"], ["risk", "风险与他自己的反思"], ["links", "原帖链接"]], KEY = 'inv:mode';
+  var NB = {"abc": {"i": 23, "t": 566, "p": ["BiliSea", "BiliSea.html"], "n": ["本老黑", "本老黑.html"]}, "rec": {"i": 523, "t": 566, "p": ["行中衡", "行中衡.html"], "n": ["认知饕餮", "认知饕餮.html"]}}, TOC = [["style", "投资风格"], ["perf", "业绩"], ["hold", "每年持仓与调仓"], ["now", "披露持仓与关注标的"], ["logic", "各阶段持仓逻辑与复盘"], ["others", "外部评价与帖文拆解"], ["mine", "评价"], ["risk", "风险与他自己的反思"], ["links", "原帖链接"]], KEY = 'inv:mode';
   var mode = 'abc';
   try { if (sessionStorage.getItem(KEY) === 'rec') mode = 'rec'; } catch (e) {}
   if (!NB[mode]) mode = NB.abc ? 'abc' : 'rec';
@@ -1554,7 +1590,7 @@ setEdit(false);   // 进入阅读态并刷新提示（显示已有本地修改�
       ['tl', P.years, '<b>逐年持仓与调仓尚未整理。</b>这一节需要该人各年度的「年度总结」原帖'
         + '（含当年收益、年末持仓与逐笔调仓理由）。历年总结定位到之前此节保持留空，'
         + '缺口记在页面末的「待补数据」里。'],
-      ['curRows', C.rows, '未整理出当前持仓。'],
+      ['curRows', C.rows, '暂无持仓或关注标的资料。'],
       ['logicBox', D.logic, '未整理出各阶段持仓逻辑与复盘。'],
       ['othersBox', D.others, '未检索到第三方整理或本人代表帖的逐帖拆解。'],
       ['riskQuotes', rk.quotes, '暂无风险相关原话。'],
@@ -1654,8 +1690,12 @@ try{if(window.self!==window.top){btn.style.display='none';box.style.display='non
      塞一个空槽（外观上是条末尾莫名多 26px 空白）。
    ⚠ `.in-nav` 是显式标（样式见 theme_palette 的 `.mp-cfgb.in-nav`），而"在条里就不 fixed"
      另由 `.mp-nav .mp-cfgb` 兜住：两套判据任一成立都不会浮回右上角。 */
-var navSet=document.getElementById('mpNavSet');
-if(navSet){navSet.appendChild(btn);btn.classList.add('in-nav');}
+function placeSettings(){
+  var navSet=document.getElementById('mpNavSet');
+  if(navSet&&navSet.getClientRects().length){navSet.appendChild(btn);btn.classList.add('in-nav');}
+}
+placeSettings();
+document.addEventListener('mp:navready',placeSettings);
 /* 取值语义（读值 / 落盘 / 生效 / 比较）全部来自注入层的唯一实现 window.__mpCfg
    （见本文件的 CFG_CORE_JS）：本脚本只管「界面」——按注册表画按钮、标出当前档、
    把点击转成 __mpCfg.store + apply。面板里不再自己判空、自己 setItem、自己设 data-theme，
@@ -1690,6 +1730,7 @@ var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
 var g=b.parentNode.getAttribute('data-g'),v=b.getAttribute('data-v');
 if(g==='nat'){var N=window.MoneyNative,CP=window.__mpCaps;if(!N)return;
 if(v==='save'){saveAll();return;}                 /* 保存后不关面板，便于看反馈 */
+if(v==='maintenance'){close();maintenance();return;}
 if(v==='reload'&&(!CP||CP.reload)){try{N.reload();}catch(e){}}
 close();return;}
 if(S[g])set(g,v);});
@@ -1697,6 +1738,7 @@ var lp=null,lpDone=false;
 btn.addEventListener('touchstart',function(){lpDone=false;clearTimeout(lp);
 lp=setTimeout(function(){lpDone=true;maintenance();},600);});
 btn.addEventListener('touchend',function(){clearTimeout(lp);});
+btn.addEventListener('touchcancel',function(){clearTimeout(lp);});
 btn.addEventListener('touchmove',function(){clearTimeout(lp);});
 btn.addEventListener('click',function(e){e.stopPropagation();
 if(lpDone){lpDone=false;return;}                  /* 长按已呼出维护菜单，别再顺手开关面板 */
@@ -1718,6 +1760,8 @@ if(nat){var N2=window.MoneyNative,CP=window.__mpCaps;
  var ok=!!(CP&&(CP.reload||CP.toast));
  if(!ok){try{ok=!!(N2&&N2.available&&N2.available());}catch(e){ok=false;}}
  window.__mpApi=0;try{window.__mpApi=(N2&&N2.apiVersion)?N2.apiVersion():0;}catch(e){}
+ var maintenanceButton=nat.querySelector('[data-v="maintenance"]');
+ if(maintenanceButton&&!(CP&&CP.openMaintenance))maintenanceButton.hidden=true;
  if(!ok)nat.style.display='none';}
 sync();})();</script>
 <!-- MPW:END --></body>
