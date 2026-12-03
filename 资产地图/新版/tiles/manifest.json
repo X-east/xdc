@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T06:35:01.247Z",
+  "generated": "2026-12-03T06:38:54.158Z",
   "maxZoom": 5,
   "sourceFeatures": {
     "110m_countries": 176,
@@ -19,7 +19,7 @@
     "world_lod/50m_borders.geojson": "aca10814c9f4a7048872ba4345cc850ce729040e726a68c53f751035c2a572e8",
     "world_lod/10m_countries.geojson": "fbfe7ef46a891cf9d6be74d60e69d73d8cf69713713572b9a7233a7d83c5b56b",
     "world_lod/10m_borders.geojson": "4cf622f4d093d62080a7fa24a08ff7032572d80a9a1d009dfcc7874bb7244615",
-    "hard_points.geojson": "6dc544eaeac3b954fb367758122137815eb8b147edc47867a3ebd4211c576284",
+    "hard_points.geojson": "5fb9b4ad4af13425302081b4bfcf21a47ff8edfb9f94488274bd9b9700fae15a",
     "power_points.geojson": "52c11ec988c00209306a5303e1ccb05a709ad37afcaeb47ca8385cb7564bd4bb",
     "world_lod/province_lines.geojson": "c576da7fb5ca770b45535e27ff168051b9145c35a4f1906f45c673c5471b6ae9"
   },
