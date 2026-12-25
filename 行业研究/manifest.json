@@ -1,5 +1,5 @@
 {
-  "version": "a1bbfc658cd3a147f0a1",
+  "version": "59dc6097699f312bfb49",
   "schemaVersion": 5,
   "reviewedOn": "2026-12-08",
   "files": {
@@ -8,12 +8,12 @@
     "assets/index-CdP7WGVW.css": "fbb94c7b91395b5c56e13fee855337680572a82d3c20e3d9c13de295dc84b127",
     "assets/index-vi8sOBb0.js": "fc4ac632f315906f689310b13246e8a9ed4704699fbd9b6a2721aacfb6f702d7",
     "assets/SeriesView-ByBPEAay.js": "ba1aa9b0c8a1b30a0bc71831ed26b65d9015694c84a226174422056a4cfad762",
-    "data/aluminum.json": "aed2e00b12334589b1009f3ccdabe8e0c2d6986cc6ac2c4b4804223e4b2d8bf5",
+    "data/aluminum.json": "0a43ef475e694b649e843dd8220b78e67fb50fa4cc869242d7f9e6c657accfe0",
     "data/baijiu.json": "d7f36e79fb8bed5076398098ec5931b1388f0f09b2cc39b369dd805717a9d091",
     "data/catalog.json": "bfc1dbfeb2e8f9e6e9b2519ca4f71d5ba62ae9e95f6413d78766b3d10e83e2fe",
     "data/chemical.json": "65faeedede7eddb64d9fd909f81a1635c7ca2c8f939a8ecdd9cf494a46eaadac",
-    "data/copper.json": "4a4ffd4fa89849b9434efb3ba89eeba5bc338db98d852f613ffbef1551b139cd",
-    "data/gold.json": "da49b7d97d19ec446c6a39566fce0421d613dbbfd8670d0b8b056aed7eb3f454",
+    "data/copper.json": "0bf84ec8dcf789c0c7235e7fd6546e7fc84eafe9407b1bfa01fe2afeab60e380",
+    "data/gold.json": "5afd3a5c76878d6daf75d22f70631f229c771042d0e53f7ba4661e9e59137f18",
     "data/industry_map.json": "8ecf0426cfe9f259597c1fc2585936014528d9c0335b55cd4909a02f3aee2712",
     "data/issuers/2026H1.json": "e1a7df43b0c6cf5403f963018b095e3be88d5c478ff31911e4796a5ede66b69c",
     "data/nav.json": "bbf9b6c87b45418e281d767555acfef4578bc9d26e3b55944fa963fb3142e6a0",
@@ -24,7 +24,7 @@
     "data/series/sh601899.json": "1ade6ce5129776e97ac4a6b543da7b1946cb3e117bb6526a3e7f7bc971e8a5b7",
     "data/series/whchem_capacity.json": "1d2fd58e85a1c5d12f84a9dc0bdc280e1868789855272edb9f40cd8cd9a55716",
     "data/series/whchem_prices.json": "dfb31567e0a99c4d0b5e86fc3a93f8b552eac24e6566018f225b2c669d60ed93",
-    "data/shipping.json": "cecbd696c5b5885c4a8d9d84d60134b44c271504012c01e0003818944e7c5ae5",
+    "data/shipping.json": "5d4d35a6b492c0aeb73b21b21c61136cb7149f11e04aa93d3a0a2c36b49b95ee",
     "index.html": "926d6d19012a8fba72888d0a02313d0caa8354b51d0b436d3aaffc9ff47b6278"
   }
 }

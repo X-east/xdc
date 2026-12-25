@@ -194,20 +194,33 @@
     let mode = 'abc';
     try { if (sessionStorage.getItem(modeKey) === 'rec') mode = 'rec'; } catch (e) {}
 
-    // 品牌色与 KPI 列数
-    Object.entries(layout.root).forEach(([k, v]) => {
-      if (k.startsWith('--') && v != null) document.documentElement.style.setProperty(k, String(v));
-    });
-    if (layout.kpiCols) {
-      document.documentElement.style.setProperty('--kpi-cols', String(layout.kpiCols));
+    // 品牌色与 KPI 列数：颜色变量仅在深色默认主题（无 data-theme）生效，
+    // 切换浅色主题时让位给 theme_palette.py 的高对比度浅色令牌，避免内联 style 压死浅色主题。
+    const rootCssParts = [];
+    const darkVars = Object.entries(layout.root)
+      .filter(([k, v]) => k.startsWith('--') && v != null && k !== '--kpi-cols')
+      .map(([k, v]) => `${k}:${String(v)};`);
+    if (darkVars.length) rootCssParts.push(`:root:not([data-theme]){${darkVars.join(' ')}}`);
+    if (layout.kpiCols) rootCssParts.push(`:root{--kpi-cols:${String(layout.kpiCols)};}`);
+    let rootStyle = document.getElementById('inv-root-vars');
+    if (rootCssParts.length) {
+      if (!rootStyle) {
+        rootStyle = document.createElement('style');
+        rootStyle.id = 'inv-root-vars';
+        document.head.appendChild(rootStyle);
+      }
+      rootStyle.textContent = rootCssParts.join('\n');
+    } else if (rootStyle) {
+      rootStyle.remove();
     }
+    const accentColor = layout.root['--accent'] || '#a78bfa';
     document.title = name + ' · 投资者研究';
 
     const hasSlot = s => layout.slots.includes(s);
     const hasStbd = hasSlot('stbd');
     const hasAlias = hasSlot('alias') || has(DATA.aliases);
     const hasPics = hasSlot('pics') || has(DATA.pics);
-    const showTitleExtra = hasStbd && (DATA.xueqiuId || DATA.wechat);
+    const showTitleExtra = (hasStbd && (DATA.xueqiuId || DATA.wechat)) || Boolean(DATA.realName || DATA.weibo);
 
     function resolveOrder() {
       let order = Array.isArray(layout.blocks) && layout.blocks.length
@@ -238,11 +251,19 @@
     // ── Block Registry：每块独立负责自己的 HTML 生成 ──
     const BLOCKS = {
       title() {
-        const extra = showTitleExtra
-          ? `<p class="sub" style="font-size:12.5px;color:var(--tx3);margin-top:5px">
-              雪球 ID <span data-edit="xueqiuId">${esc(DATA.xueqiuId || '')}</span> · 微信公众号 <span data-edit="wechat">${esc(DATA.wechat || '')}</span>
-            </p>`
-          : '';
+        let extra = '';
+        if (showTitleExtra) {
+          const parts = [];
+          if (DATA.xueqiuId) parts.push(`雪球 <b data-edit="xueqiuId">${esc(DATA.xueqiuId)}</b>`);
+          if (DATA.wechat) parts.push(`微信公众号 <b data-edit="wechat">${esc(DATA.wechat)}</b>`);
+          if (DATA.weibo) {
+            parts.push(DATA.weiboUrl
+              ? `微博 <a href="${safeHref(DATA.weiboUrl)}" target="_blank" rel="noopener noreferrer" data-edit="weibo">${esc(DATA.weibo)}</a>`
+              : `微博 <b data-edit="weibo">${esc(DATA.weibo)}</b>`);
+          }
+          if (DATA.realName) parts.push(`<span data-edit="realName">${esc(DATA.realName)}</span>`);
+          if (parts.length) extra = `<p class="who">${parts.join(' · ')}</p>`;
+        }
         return `<h1 data-edit="name">${esc(DATA.name || name)}</h1>
           <p class="sub" data-edit="tagline">${esc(DATA.tagline || '')}</p>
           ${buildMetaHtml(ex)}
@@ -265,7 +286,7 @@
           ${stages.length
             ? `<div class="evo" id="stages">${stages.map((s, i) =>
                 `<div class="stage"><div class="yr" data-edit="style.stages.${i}.period">${esc(s.period)}</div>
-                <h3 data-edit="style.stages.${i}.title">${esc(s.title)}</h3>
+                <h3 data-edit="style.stages.${i}.title">${esc(s.title)}${s.pending ? '<span class="pend">待补</span>' : ''}</h3>
                 <p data-edit="style.stages.${i}.desc">${esc(s.desc)}</p></div>`).join('')}</div>`
             : naBox('stages', '未整理出投资阶段：其公开表述里未见可按时间切分的做法变化。')}
           <div class="card" style="margin-top:14px">
@@ -275,10 +296,16 @@
                   <span data-edit="style.principles.${i}.d">${esc(p.d)}</span></div>`).join('')}</div>`
               : naBox('principles', '未整理出成文的投资原则。')}
             ${quotes.length
-              ? `<div id="quotes">${quotes.map((q, i) => {
-                  const o = quoteOf(q);
-                  return `<div class="quote" data-edit="${quoteEditPath(i, q)}">${esc(o.t)}${o.s ? `<span class="qs">— ${esc(o.s)}</span>` : ''}</div>`;
-                }).join('')}</div>`
+              ? (layout.quoteStyle === 'grid'
+                  ? `<div style="font-size:13px;color:var(--tx2);margin:18px 0 10px">原话</div>
+                     <div class="qs-grid" id="quotes">${quotes.map((q, i) => {
+                       const o = quoteOf(q);
+                       return `<div class="q-i" data-edit="${quoteEditPath(i, q)}">${esc(o.t)}${o.s ? `<i>${esc(o.s)}</i>` : ''}</div>`;
+                     }).join('')}</div>`
+                  : `<div id="quotes">${quotes.map((q, i) => {
+                      const o = quoteOf(q);
+                      return `<div class="quote" data-edit="${quoteEditPath(i, q)}">${esc(o.t)}${o.s ? `<span class="qs">— ${esc(o.s)}</span>` : ''}</div>`;
+                    }).join('')}</div>`)
               : naBox('quotes', '暂无可用原话。')}
           </div>
         </section>`;
@@ -294,7 +321,7 @@
             <div class="chain" id="chainBox">${steps.map((s, i) =>
               `<div class="ch" data-n="${esc(s.n)}">
                 <div class="ch-t"><span data-edit="chain.steps.${i}.t">${esc(s.t)}</span>
-                <em class="${s.tag === '现在' ? 'dao' : ''}" data-edit="chain.steps.${i}.tag">${esc(s.tag)}</em></div>
+                <em class="${(s.tag === '现在' || s.tag === '道') ? 'dao' : ''}" data-edit="chain.steps.${i}.tag">${esc(s.tag)}</em></div>
                 <div class="ch-d" data-edit="chain.steps.${i}.d">${esc(s.d)}</div>
               </div>`).join('')}</div>
             <div class="quote" style="margin-top:16px" data-edit="chain.quote">${esc(ch.quote || '')}</div>
@@ -353,7 +380,7 @@
                   <button class="tab" data-c="nav" type="button">净值曲线</button>
                 </div>
                 <div id="chart" class="chart"></div>
-                <div class="tnote">柱顶为当年收益率，紫点为年末净值。${hasPics ? '本人未公开的年份不显示柱与数值，当年的持仓与调仓仍见下一节。' : ''}${hasTable ? ' <b>虚线柱</b>为该年数值取自第三方整理表格、本人未披露该年，仅作对照。' : ''}</div>`
+                <div class="tnote" id="yearNote">柱顶为当年收益率，点为年末净值。${hasPics ? '本人未公开的年份不显示柱与数值，当年的持仓与调仓仍见下一节。' : ''}${hasTable ? ' <b>虚线柱</b>为该年数值取自第三方整理表格、本人未披露该年，仅作对照。' : ''}</div>`
               : naBox('chart', '未整理出逐年收益，因此没有曲线可画。')}
           </div>
           ${picsHtml}
@@ -381,7 +408,8 @@
             </div>`).join('')}</div>`;
         }
         return `<section id="hold">
-          <h2>${esc(headOf('hold', '每年持仓与调仓'))}</h2>
+          <h2>${esc(headOf('hold', '每年持仓与调仓'))}${layout.holdPend ? `<span class="pend">${esc(layout.holdPend)}</span>` : ''}</h2>
+          ${layout.holdHint ? `<div class="hint">${esc(layout.holdHint)}</div>` : ''}
           <div class="card">${inner}</div>
         </section>`;
       },
@@ -404,6 +432,7 @@
           : '';
         return `<section id="now">
           <h2>${esc(headOf('now', '披露持仓与关注标的'))}</h2>
+          ${layout.nowHint ? `<div class="hint">${esc(layout.nowHint)}</div>` : ''}
           <div class="card">
             ${rows.length
               ? `<table><thead><tr><th class="l">标的</th><th>仓位</th><th class="l">买入时点 / 成本逻辑</th></tr></thead>
@@ -421,15 +450,21 @@
         </section>`;
       },
       logic() {
-        const items = Array.isArray(DATA.logic) ? DATA.logic : [];
+        const isObj = Boolean(DATA.logic && !Array.isArray(DATA.logic) && typeof DATA.logic === 'object');
+        const note = isObj ? (DATA.logic.note || '') : '';
+        const items = isObj
+          ? (Array.isArray(DATA.logic.items) ? DATA.logic.items : [])
+          : (Array.isArray(DATA.logic) ? DATA.logic : []);
+        const pre = isObj ? 'logic.items' : 'logic';
         return `<section id="logic">
-          <h2>${esc(headOf('logic', '各阶段持仓逻辑与复盘'))}</h2>
+          <h2>${esc(headOf('logic', '各阶段持仓逻辑与复盘'))}${layout.logicPend ? `<span class="pend">${esc(layout.logicPend)}</span>` : ''}</h2>
+          ${note ? `<div class="hint" data-edit="logic.note">${esc(note)}</div>` : ''}
           <div class="card" id="logicBox">${items.length
             ? items.map((l, i) =>
                 `<div class="stage ${l.warn ? 'warn' : ''}" style="margin-bottom:14px">
-                  <div class="yr" data-edit="logic.${i}.period">${esc(l.period)}</div>
-                  <h3 data-edit="logic.${i}.title">${esc(l.title)}</h3>
-                  <p data-edit="logic.${i}.desc">${esc(l.desc)}</p></div>`).join('')
+                  <div class="yr" data-edit="${pre}.${i}.period">${esc(l.period)}</div>
+                  <h3 data-edit="${pre}.${i}.title">${esc(l.title)}</h3>
+                  <p data-edit="${pre}.${i}.desc">${esc(l.desc)}</p></div>`).join('')
             : naBox('logicBox', '未整理出各阶段持仓逻辑与复盘。')}</div>
         </section>`;
       },
@@ -534,6 +569,7 @@
           <div class="card" id="linkBox">${anyLinks
             ? titles.map(([k, label]) => {
                 const items = Array.isArray(L[k]) ? L[k] : [];
+                if (!items.length) return '';
                 return `<div style="font-size:13px;color:var(--tx2);margin:12px 0 10px">${esc(label)}</div>
                   <div class="links">${items.map((l, j) =>
                     l[1]
@@ -546,10 +582,11 @@
       todo() {
         const rows = Array.isArray(DATA.todo) ? DATA.todo : [];
         if (!rows.length) return '';
+        const hint = layout.todoHint || '按数据规范，查不到的一律标「未公开」，不用估算值填补。以下为尚未拿到一手来源或链接的部分。';
         return `<section id="todo">
           <h2>${esc(headOf('todo', '待补 / 采集缺口'))}</h2>
-          <div class="hint">按数据规范，查不到的一律标「未公开」，不用估算值填补。以下为尚未拿到一手来源或链接的部分。</div>
-          <div class="card"><ul id="todoList" style="font-size:13px;color:var(--tx2);margin-left:20px">${rows.map((t, i) => `<li data-edit="todo.${i}">${esc(t)}</li>`).join('')}</ul></div>
+          <div class="hint">${esc(hint)}</div>
+          <div class="card"><ul class="todo" id="todoList">${rows.map((t, i) => `<li data-edit="todo.${i}">${esc(t)}</li>`).join('')}</ul></div>
         </section>`;
       },
       foot() {
@@ -697,6 +734,11 @@
     // ── ECharts ──
     let chart = null;
     let expandObs = null;
+    let ext = null;
+
+    function navReady() {
+      return ((DATA.perf && DATA.perf.years) || []).filter(d => d && !d.y2 && d.nav != null).length >= 2;
+    }
 
     function chartOpts(activeMode) {
       const yrs = ((DATA.perf && DATA.perf.years) || []).filter(d => d && !d.y2);
@@ -747,12 +789,12 @@
               }),
             },
             {
-              name: '净值', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 6,
-              label: { show: true, position: 'top', distance: 6, fontSize: 10, color: '#a78bfa',
+              name: '净值', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 6, connectNulls: false,
+              label: { show: true, position: 'top', distance: 6, fontSize: 10, color: accentColor,
                 textBorderColor: 'rgba(11,17,25,.92)', textBorderWidth: 2,
-                formatter: p => fmtNav(p.value) },
+                formatter: p => (p.value == null ? '' : fmtNav(p.value)) },
               data: years.map(y => pick(y) ? pick(y).nav : null),
-              lineStyle: { color: '#a78bfa', width: 2 }, itemStyle: { color: '#a78bfa' },
+              lineStyle: { color: accentColor, width: 2 }, itemStyle: { color: accentColor },
             },
           ],
         },
@@ -774,9 +816,9 @@
           yAxis: { type: 'log', name: '净值（对数）', nameTextStyle: { color: '#64748b' },
             axisLabel: { color: '#9fb0c5' }, ...SP },
           series: [{
-            type: 'line', smooth: true,
+            type: 'line', smooth: true, connectNulls: false,
             data: years.map(y => pick(y) ? pick(y).nav : null),
-            lineStyle: { color: '#a78bfa', width: 2 }, itemStyle: { color: '#a78bfa' },
+            lineStyle: { color: accentColor, width: 2 }, itemStyle: { color: accentColor },
             areaStyle: { color: 'rgba(167,139,250,.16)' },
           }],
         },
@@ -788,27 +830,49 @@
       const el = $('chart');
       if (!el || !window.echarts) return;
       if (!chart) chart = window.echarts.init(el);
-      const on = app.querySelector('.tab.on');
-      chart.setOption(chartOpts(on ? on.dataset.c : 'both'), true);
+      const perfTabs = Array.from(app.querySelectorAll('#perf .tab'));
+      const on = perfTabs.find(t => t.classList.contains('on'));
+      let activeMode = on ? on.dataset.c : 'both';
+      if (!navReady() && activeMode !== 'bar') {
+        activeMode = 'bar';
+        perfTabs.forEach(t => t.classList.toggle('on', t.dataset.c === 'bar'));
+      }
+      chart.setOption(chartOpts(activeMode), true);
+      perfTabs.forEach(t => {
+        const dis = t.dataset.c !== 'bar' && !navReady();
+        t.style.opacity = dis ? '0.4' : '1';
+        t.style.cursor = dis ? 'not-allowed' : 'pointer';
+      });
+      const noteEl = $('yearNote');
+      if (noteEl && (layout.yearNoteReady || layout.yearNoteMissing || (DATA.perf && DATA.perf.navNote))) {
+        const base = navReady()
+          ? (layout.yearNoteReady || '柱顶为当年收益率，点为年末净值。')
+          : (layout.yearNoteMissing || '净值数据不足，只画年度收益。');
+        noteEl.textContent = base + (navReady() && DATA.perf && DATA.perf.navNote ? DATA.perf.navNote : '');
+      }
+    }
+
+    function yrAllOpen() {
+      const yrs = Array.from(app.querySelectorAll('#tl .yr'));
+      return yrs.length > 0 && yrs.every(y => y.classList.contains('open'));
+    }
+
+    function syncBtnAll() {
+      const btnAll = $('btnExpandAll');
+      if (btnAll) btnAll.textContent = yrAllOpen() ? '全部折叠' : '全部展开';
     }
 
     function bindInteractions() {
-      app.querySelectorAll('.tab').forEach(t => {
+      app.querySelectorAll('#perf .tab').forEach(t => {
         t.onclick = () => {
-          app.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+          if (t.dataset.c !== 'bar' && !navReady()) return;
+          app.querySelectorAll('#perf .tab').forEach(x => x.classList.remove('on'));
           t.classList.add('on');
           drawChart();
         };
       });
 
       const btnAll = $('btnExpandAll');
-      const yrAllOpen = () => {
-        const yrs = Array.from(app.querySelectorAll('#tl .yr'));
-        return yrs.length > 0 && yrs.every(y => y.classList.contains('open'));
-      };
-      const syncBtnAll = () => {
-        if (btnAll) btnAll.textContent = yrAllOpen() ? '全部折叠' : '全部展开';
-      };
       app.querySelectorAll('.yr-h').forEach(h => {
         h.onclick = () => {
           if (!isEditing()) {
@@ -826,18 +890,27 @@
           app.querySelectorAll('#tl .yr').forEach(y => y.classList.toggle('open', !open));
           syncBtnAll();
         };
-        const holdSec = $('hold');
-        if (holdSec && 'IntersectionObserver' in window) {
+        const targetSec = $('hold') || $('year');
+        if (targetSec && 'IntersectionObserver' in window) {
           expandObs = new IntersectionObserver(es => {
             btnAll.classList.toggle('show', es[0].isIntersecting);
           }, { rootMargin: '-80px 0px -80px 0px' });
-          expandObs.observe(holdSec);
+          expandObs.observe(targetSec);
         }
       }
     }
 
+    if (window.INV_EXT_BLOCKS && typeof window.INV_EXT_BLOCKS.create === 'function') {
+      ext = window.INV_EXT_BLOCKS.create({
+        DATA, layout, app, esc, safeHref, num, fmt, cls, fmtNav, barColor, barItem,
+        has, isEditing, headOf, onToggleYear: syncBtnAll,
+      });
+      if (ext && ext.blocks) Object.assign(BLOCKS, ext.blocks);
+    }
+
     function render() {
       if (chart) { chart.dispose(); chart = null; }
+      if (ext && ext.dispose) ext.dispose();
       const order = resolveOrder();
       const parts = [];
       const customByAfter = new Map();
@@ -868,6 +941,11 @@
       mountChrome();
       bindInteractions();
       drawChart();
+      if (ext && ext.mount) ext.mount();
+      if (!window.__mpContentReady) {
+        window.__mpContentReady = true;
+        window.dispatchEvent(new CustomEvent('mp-content-ready'));
+      }
     }
 
     document.addEventListener('keydown', e => {
@@ -882,7 +960,10 @@
       leave(target[1]);
     });
 
-    window.addEventListener('resize', () => { if (chart) chart.resize(); });
+    window.addEventListener('resize', () => {
+      if (chart) chart.resize();
+      if (ext && ext.resize) ext.resize();
+    });
 
     const onEditSaved = () => {
       if (EDIT) {
