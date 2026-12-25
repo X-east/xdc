@@ -160,7 +160,7 @@ function ensureStyle() {
     /* ★ 261118 问题1：宽屏时顶部浮层要给右侧栏让位，否则侧栏（z-index:3、DOM 更后）
        会盖住工具条最右侧的 ◧ / 🏢 按钮 —— ◧ 被盖 = 用户再也无法收起侧栏（假绿）。
        收起侧栏（.side-collapsed）时浮层恢复全宽。 */
-    '.wide .u-top{right:calc(var(--u-side-w,360px) + .5em);}',
+    '.wide .u-top{right:calc(var(--u-side-w) + .5em);}',
     '.wide.side-collapsed .u-top{right:.5em;}',
     '.u-row{display:flex;gap:.4em;align-items:center;}',
     /* ⚠⚠ 这个类名**不再是**顶部工具条（261005 修）：它以前同时表示工具条与卡片里的条形图行，
@@ -192,12 +192,12 @@ function ensureStyle() {
     '.u-swrap{position:relative;flex:0 1 260px;min-width:7em;max-width:260px;}',
     /* ★ 261118：命中区统一读 --u-hit-min（和 .u-btn/.u-chip/.h-sg 同一令牌）。
        原 height:2.2em 在偏小字号档缩到 ~23px，WCAG AA 不过。 */
-    '.u-search{width:100%;min-height:var(--u-hit-min,24px);padding:0 .7em;border-radius:1.1em;',
+    '.u-search{width:100%;min-height:var(--u-hit-min);padding:0 .7em;border-radius:1.1em;',
     '  border:1px solid var(--u-bd);background:var(--u-panel);color:var(--u-tx);',
     '  font-size:.82em;outline:none;-webkit-appearance:none;}',
     '.u-search:focus{border-color:var(--u-accent);}',
     '.u-search::placeholder{color:var(--u-tx3);}',
-    '.u-btn{min-height:var(--u-hit-min,24px);min-width:var(--u-hit-min,24px);padding:0 .7em;border-radius:1.1em;',
+    '.u-btn{min-height:var(--u-hit-min);min-width:var(--u-hit-min);padding:0 .7em;border-radius:1.1em;',
     '  border:1px solid var(--u-bd);background:var(--u-panel);color:var(--u-tx);',
     '  font-size:.78em;pointer-events:auto;}',
     '.u-btn:active{background:var(--u-panel2);}',
@@ -215,7 +215,7 @@ function ensureStyle() {
     /* ★ 261116 任务#6：宽屏右侧栏。
        ⚠ 详情区与控件区**必须分开**：卡片渲染是 `d.innerHTML=''` 重建的，
          和控件共用一个容器 → 每次出卡片都会把工具条与 chips 一起抹掉。 */
-    '.u-side{position:absolute;right:0;top:0;bottom:0;width:var(--u-side-w,360px);display:none;',
+    '.u-side{position:absolute;right:0;top:0;bottom:0;width:var(--u-side-w);display:none;',
     '  flex-direction:column;pointer-events:auto;z-index:3;',
     '  background-color:var(--u-panel-solid);background-image:var(--u-panel);',
     '  border-left:1px solid var(--u-bd);box-shadow:-2px 0 10px rgba(0,0,0,.32);',
@@ -272,7 +272,7 @@ function ensureStyle() {
     /* ★ 261119 UI 彻底统一：分类标签挂在恒深色地图面板上，用专用恒亮令牌
        --u-flabel-fg（#9fb0c8，深底 8.59）；原来跟随主题的 tx2/tx3 在浅色档
        落到 #5a6b80/#5f6b7a 配深底仅 3.47/3.49。 */
-    '.u-flabel{flex:0 0 auto;font-size:.72em;color:var(--u-flabel-fg,#9fb0c8);padding-right:.2em;}',
+    '.u-flabel{flex:0 0 auto;font-size:.72em;color:var(--u-flabel-fg);padding-right:.2em;}',
     /* flex:1 1 auto（不是 0 1 auto）：让 chips 吃下这一行的剩余宽度并自己横滑，
        否则 basis=auto=内容宽 → 撑破父容器。 */
     '.u-chips{flex:1 1 auto;min-width:0;display:flex;gap:.25em;overflow-x:auto;',
@@ -280,7 +280,7 @@ function ensureStyle() {
     '.u-chips::-webkit-scrollbar{display:none;}',
     /* ★ 261118 UI 体检：命中区读 --u-hit-min（#ui 上定义，24px/触屏 44px）。
        原 height:1.9em 在偏小档只有 ~22px；fallback 24px 防变量未注入时塌回旧值。 */
-    '.u-chip{flex:0 0 auto;display:flex;align-items:center;gap:.25em;min-height:var(--u-hit-min,24px);',
+    '.u-chip{flex:0 0 auto;display:flex;align-items:center;gap:.25em;min-height:var(--u-hit-min);',
     '  padding:0 .5em;border-radius:.95em;border:1px solid var(--u-bd);',
     '  background:var(--u-panel);color:var(--u-tx2);font-size:.72em;',
     '  -webkit-tap-highlight-color:transparent;}',
@@ -294,7 +294,7 @@ function ensureStyle() {
     /* 「全选 / 全清」（261008 只有全清，261120 补全选）：与 chip 同一套视觉重量。
        ⚠ 各自在"无事可做"时进 disabled —— 否则按钮看着能点、点了没反应，
          用户会以为坏了。判据见 syncClearBtn()，取自状态而不是点击次数。 */
-    '.u-clear,.u-all{flex:0 0 auto;min-height:var(--u-hit-min,24px);padding:0 .55em;border-radius:.95em;',
+    '.u-clear,.u-all{flex:0 0 auto;min-height:var(--u-hit-min);padding:0 .55em;border-radius:.95em;',
     '  border:1px solid var(--u-bd);background:var(--u-panel);color:var(--u-tx2);',
     '  font-size:.72em;-webkit-tap-highlight-color:transparent;}',
     '.u-clear:active,.u-all:active{background:var(--u-panel2);}',
@@ -511,36 +511,43 @@ function ensureStyle() {
   document.head.appendChild(s);
 }
 
-/** 把当前主题的颜色写进 CSS 变量（换主题时只改变量、不重建 DOM）。 */
+/** 把当前主题的颜色写进 CSS 变量（换主题时只改变量、不重建 DOM）。
+ *  变量同时写到 `#ui` 与 html 根元素：进度条等挂在 body 下的层也要读到；
+ *  默认值只来自 MAP_PALETTE（app/theme_palette.py），这里不再手抄任何颜色字面量。 */
 function paintVars() {
   if (!_root) return;
   const t = (window.MP_MAP_THEME || {});
   const p = (t[(_st && _st.currentTheme && _st.currentTheme())] || t.dark) || {};
   const g = p.geo || {}, o = p.other || {};
-  const set = (k, v) => _root.style.setProperty(k, v);
-  set('--u-panel', p.tipBg || 'rgba(13,20,32,.96)');
-  set('--u-panel-solid', solidOf(p.tipBg || 'rgba(13,20,32,.96)'));
-  set('--u-panel2', p.panel2 || '#16202f');
-  set('--u-bd', o.border || '#3a4a63');
-  set('--u-bd2', o.emphasis || '#5c6c88');
-  set('--u-tx', p.tx || '#e8eef7');
-  set('--u-tx2', p.tx2 || '#9fb0c8');
-  set('--u-tx3', p.tx3 || '#7e93af');  // fallback 取深底达标值；实际值按主题由 MAP_PALETTE 注入
-  set('--u-flabel-fg', p.flabelFg || '#9fb0c8');  // 分类标签恒亮（所在地图面板恒深）
-  set('--u-accent', p.accent || '#4a9eff');
-  /* ★ 261118 底层统一：选中态字色随主题（dark 深字 / light+sepia 白字），
-     来源 MAP_PALETTE['onAccent']（与全站 --on-accent 同值同义）。
-     原先 hud.js 写死 #0b1119：浅底蓝上 4.05、sepia 深棕上仅 2.79，皆不达 AA。 */
-  set('--u-on-accent', p.onAccent || '#0b1119');
-  set('--u-geo', g.area || '#1d2a44');
+  const html = document.documentElement;
+  const set = (k, v) => {
+    if (v == null || v === '') return;
+    _root.style.setProperty(k, v);
+    html.style.setProperty(k, v);
+  };
+  set('--u-panel', p.tipBg);
+  set('--u-panel-solid', solidOf(p.tipBg));
+  set('--u-panel2', p.panel2);
+  set('--u-bd', o.border);
+  set('--u-bd2', o.emphasis);
+  set('--u-tx', p.tx);
+  set('--u-tx2', p.tx2);
+  set('--u-tx3', p.tx3);
+  set('--u-flabel-fg', p.flabelFg);  // 分类标签恒亮（所在地图面板恒深）
+  set('--u-accent', p.accent);
+  /* ★ 261118 底层统一：选中态字色随主题（dark 深字 / light 白字），
+     来源 MAP_PALETTE['onAccent']（与全站 --on-accent 同值同义）。 */
+  set('--u-on-accent', p.onAccent);
+  set('--u-geo', g.area);
   /* 警示色（点位小卡的「⚠ 口径提示」与汇总档徽标）。同源 MP_MAP_THEME[主题].warn*，
      与老页 --warn / --warnBorder / --warnFill 是同一批值（源头仍只在 app/theme_palette.py）。 */
-  set('--u-warn', p.warn || '#fbbf24');
-  set('--u-warnBd', p.warnBorder || 'rgba(245,158,11,.35)');
-  set('--u-warnFill', p.warnFill || 'rgba(245,158,11,.08)');
+  set('--u-warn', p.warn);
+  set('--u-warnBd', p.warnBorder);
+  set('--u-warnFill', p.warnFill);
+  set('--u-neg', p.neg);
   /* 穿透股权条里「缩进那一层」（母平台→上市平台）的颜色。老页用 --violet2，
      同源 MP_MAP_THEME[主题].violet2（源头仍是 app/theme_palette.py）。 */
-  set('--u-violet2', p.violet2 || '#8b6fd4');
+  set('--u-violet2', p.violet2);
 }
 
 /** rgba(...) → 同色不透明版。取不到就原样返回（宁可半透明也不要颜色错乱）。 */
@@ -917,8 +924,10 @@ function openAssetDetail(sel, opener) {
   body.scrollTop = 0;
   loadResearch(sel.which, sel.id).then(record => {
     if (!body.isConnected) return;
-    if (record) renderResearch(body, record, {companyUrl: code =>
-      new URL('../../个股研究/stock.html?code=' + encodeURIComponent(code), location.href).href});
+    if (record) renderResearch(body, record, {companyUrl: code => {
+      const layer = (store.compOf && store.compOf(code)?.layer) || sel.which || 'hard';
+      return new URL('../../个股研究/stock.html?' + new URLSearchParams({ code, layer }), location.href).href;
+    }});
     else body.textContent = '此资产的投研资料待整理。';
   }).catch(() => { if (body.isConnected) body.textContent = '资产资料读取失败，请返回后重试。'; });
   return true;

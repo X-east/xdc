@@ -1,23 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="assets/web/mpw.2d05dcf33a.css">
+<link id="mpw-theme-css" rel="stylesheet" href="assets/web/mpw.f9ef92ecc6.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -29,14 +14,14 @@
 <title>研究门户</title>
 <style>
   :root{
-    --bg:#0b1119; --bg2:#121b29; --card:#16213a; --line:#22304a;
-    --tx:#e8eef7; --tx2:#9fb0c5; --tx3:#64748b; --accent:#4a9eff; --stock:#2dd4a7;
+    --bg:#0c0f14; --bg2:#11161f; --card:#151b24; --line:#252f3e;
+    --tx:#e6ebf2; --tx2:#9ba7b8; --tx3:#78869a; --accent:#5b9cf6; --stock:#2dd4a7;
     --inv:#a78bfa; --quan:#f59e0b; --newb:#f472b6; --topic:#22d3ee; --live:#ff7a6b;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    background:radial-gradient(1200px 600px at 50% -10%,#16223a,#0b1119);
+    font-family:var(--mp-font,"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI",sans-serif);
+    background:var(--bg);
     color:var(--tx); min-height:100vh; padding:18px 20px 48px;
   }
   /* 门户模块 */
@@ -51,34 +36,24 @@
   .grid{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
   .grid.g3{grid-template-columns:repeat(3,1fr);}
   .card{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;
     display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;
-    transition:.18s;position:relative;overflow:hidden;
+    transition:border-color .16s,transform .16s,box-shadow .16s;position:relative;overflow:hidden;
+    box-shadow:0 1px 2px rgba(24,28,34,.04);
   }
-  .card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.35);}
-  /* ☠️ 卡片配色别再用 .stk —— .stk 是下面「个股按钮」的基类（display:block / nowrap /
-     居中对齐 / padding:9px 6px），同时挂 .card.stk 会被它整段覆盖，卡片塌成一行居中文本。
-     261115 实测：主界面「行业与个股」卡就这么塌的，改用 .topic 后恢复。 */
-  .card.inv:hover{border-color:var(--inv);}
-  .card.quan:hover{border-color:var(--quan);}
-  .card.newb:hover{border-color:var(--newb);}
-  .card.topic:hover{border-color:var(--topic);}
-  .card.live:hover{border-color:var(--live);}
-  .card .ic{font-size:26px;}
-  .card h2{font-size:20px;}
+  .card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 22px rgba(24,28,34,.1);}
+  .card .ic{width:36px;height:36px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:18px;}
+  .card .ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+  .card h2{font-size:17px;font-weight:650;letter-spacing:-.01em;}
   .card .desc{color:var(--tx2);font-size:13px;line-height:1.7;flex:1;}
   /* 关键计数：首页一眼看到核心数字 */
   .stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;}
   .stats span{
-    font-size:11px;color:var(--tx2);background:var(--ov06);
+    font-size:11.5px;color:var(--tx2);background:var(--ov06);font-variant-numeric:tabular-nums;
     border:1px solid var(--line);padding:2px 8px;border-radius:20px;
   }
-  .card .go{color:var(--accent);font-size:13px;font-weight:700;margin-top:6px;}
-  .card.inv .go{color:var(--inv);}
-  .card.quan .go{color:var(--quan);}
-  .card.newb .go{color:var(--newb);}
-  .card.topic .go{color:var(--topic);}
-  .card.live .go{color:var(--live);}
+  .card .go{color:var(--accent);font-size:12.5px;font-weight:650;margin-top:4px;}
   .tag{position:absolute;top:14px;right:16px;font-size:11px;color:var(--tx3);border:1px solid var(--line);padding:2px 8px;border-radius:20px;}
   .card.inv .tag{color:var(--inv);border-color:rgba(167,139,250,.35);}
   .card.quan .tag{color:var(--quan);border-color:rgba(245,158,11,.35);}
@@ -141,8 +116,8 @@
   .tabs a{padding:0 .5em;border-radius:6px;font-size:calc(.92rem*var(--mp-fs,1));
     color:var(--tx2);text-decoration:none;white-space:nowrap;transition:.15s;
     display:inline-flex;align-items:center;min-height:26px;}
-  .tabs a:hover{background:var(--ov06);color:var(--accent);text-decoration:none;}
-  .tabs a[aria-current]{background:rgba(74,158,255,.14);color:var(--accent);font-weight:600;}
+  .tabs a:hover{background:var(--ov06);color:var(--mp-nav-accent,var(--accent));text-decoration:none;}
+  .tabs a[aria-current]{background:color-mix(in srgb,var(--mp-nav-accent,var(--accent)) 12%,transparent);color:var(--mp-nav-accent,var(--accent));font-weight:600;}
   /* 261120：顶栏右端的设置槽（子页用 nav_kit 的 .mp-nav-set，这里补同款）。
      槽本身不吃点击区域以外的东西，按钮搬进来后由 .mp-cfgb.in-nav 改成静态定位。 */
   .mp-nav-set{flex:0 0 auto;display:flex;align-items:center;margin-left:auto;}
@@ -163,11 +138,8 @@
   .hub .card.is-empty{opacity:.62;cursor:default;}
   .hub .card.is-empty:hover{border-color:var(--line);transform:none;box-shadow:none;}
   .hub .card.is-empty .go{color:var(--tx3);}
-  /* 图标行高写死：emoji 的字形高度随字体回退而变（🗺️ 35px / 📈 34px），不固定会让
-     下一行标题跟着抖 1–2px，六张卡看起来就没对齐。显式指定彩色 emoji 字体栈：不指定时
-     📈 会被 Segoe UI Symbol 抢走、渲染成黑白小方框（font-variant-emoji 在旧版 Edge 无效）。 */
-  .hub .card .ic{height:32px;line-height:32px;
-    font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;}
+  .hub .card .ic{height:36px;line-height:1;}
+  .ind-meta{font-size:12px;color:var(--tx3);font-variant-numeric:tabular-nums;}
   .hub-strip{grid-column:1/-1;display:flex;align-items:center;gap:12px;
     background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 18px;
     text-decoration:none;color:var(--tx2);font-size:12.5px;transition:.15s;}
@@ -179,8 +151,8 @@
   @media(max-width:600px){.hub-strip{flex-wrap:wrap;}.hub-strip .hs-n{margin-left:0;}}
   @media(max-width:600px){.app-nav-in{gap:10px;}.brand{display:none;}}
 </style>
-<script id="mpw-core" src="assets/web/mpw.11f968a346.js"></script>
-</head>
+<script id="mpw-core" src="assets/web/mpw.5156b5eab8.js"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b5ec7"></head>
 <body>
 <header class="app-nav">
     <div class="app-nav-in">
@@ -191,8 +163,7 @@
         <!-- PORTAL-TABS:START -->
         <a href="资产地图/新版/index.html">资产地图</a>
         <a href="#/research">行业与个股</a>
-        <a href="#/investors">投资者研究</a>
-        <a href="#/quan">量化统计</a>
+        <a href="投资者研究/online/index.html">投资者研究</a>
         <a href="量化研究/新股新债/index.html">新股新债</a>
         <a href="直播专区/index.html">直播专区</a>
         <a href="我的/index.html">我的</a>
@@ -214,37 +185,37 @@
     <div class="grid g3 hub">
       <!-- PORTAL-HUB:START -->
       <a class="card" href="资产地图/新版/index.html">
-        <div class="ic">🗺️</div>
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z"/><path d="M9 3v15M15 6v15"/></svg></div>
         <h2>资产地图</h2>
         <div class="desc">硬资产与电力资产分层查看：按矿种或电源类型筛选，搜索资产与公司，点点位看详情。</div>
         <div class="go">打开 →</div>
       </a>
       <a class="card topic" href="#/research">
-        <div class="ic">📈</div>
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></div>
         <h2>行业与个股</h2>
         <div class="desc">行业综合观点、按人整理与公司对照；个股按行业分组，搜公司名或代码直达。</div>
         <div class="go">进入 →</div>
       </a>
-      <a class="card inv" href="#/investors">
-        <div class="ic">👤</div>
+      <a class="card inv" href="投资者研究/online/index.html">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 20c0-2.5-1.8-4.6-4.3-5.3"/></svg></div>
         <h2>投资者研究</h2>
-        <div class="desc">按姓名、风格或关注行业查找投资者档案与来源链接。</div>
-        <div class="go">进入 →</div>
+        <div class="desc">570 位投资者档案：按姓名、层级、风格或关注行业查找研究记录与来源链接。</div>
+        <div class="go">打开 →</div>
       </a>
       <div class="card quan is-empty">
-        <div class="ic">📊</div>
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><rect x="7" y="11" width="3" height="5" rx=".5"/><rect x="12" y="8" width="3" height="8" rx=".5"/><rect x="17" y="5" width="3" height="11" rx=".5"/></svg></div>
         <h2>量化统计</h2>
         <div class="desc">独立量化专题尚未发布。</div>
         <div class="go">尚未开放</div>
       </div>
       <a class="card newb" href="量化研究/新股新债/index.html">
-        <div class="ic">🆕</div>
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
         <h2>新股新债</h2>
         <div class="desc">发行与上市后表现的统计研究，含可转债首日定价与 T+20 冲高幅度。</div>
         <div class="go">打开 →</div>
       </a>
       <a class="card live" href="直播专区/index.html">
-        <div class="ic">🎙️</div>
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></div>
         <h2>直播专区</h2>
         <div class="desc">老木匠直播文字稿，按场次查阅 B 站原声版与雪球 AI 整理版。</div>
         <div class="go">打开 →</div>
@@ -284,18 +255,27 @@
         <div class="sec-h"><h2 class="sec-t" id="industryHeading">行业研究</h2></div>
         <a class="card topic" href="行业研究/#/aluminum/aspects">
           <h3>铝行业</h3>
+          <span class="ind-meta">34 家公司 · 5 核心变量 · 4 议题</span>
         </a>
         <a class="card topic" href="行业研究/#/copper/aspects">
           <h3>铜行业</h3>
+          <span class="ind-meta">19 家公司 · 4 议题</span>
         </a>
         <a class="card topic" href="行业研究/#/gold/aspects">
           <h3>黄金行业</h3>
+          <span class="ind-meta">6 家公司 · 4 议题</span>
         </a>
         <a class="card topic" href="行业研究/#/shipping/views">
           <h3>集运</h3>
+          <span class="ind-meta">4 议题 · 按人整理</span>
         </a>
         <a class="card topic" href="行业研究/#/baijiu/views">
           <h3>白酒</h3>
+          <span class="ind-meta">5 议题 · 48 份整理</span>
+        </a>
+        <a class="card topic" href="行业研究/#/chemical/companies">
+          <h3>化工行业</h3>
+          <span class="ind-meta">6 家公司 · 财务对照 · 观点待补</span>
         </a>
       </section>
       <!-- WEB-INDUSTRY:END -->
@@ -533,9 +513,8 @@
 <div class="mp-cfg" id="mpCfg">
 <h4>背景</h4>
 <div class="mp-row" data-g="theme">
-<button type="button" data-v="dark"><span class="sw" style="background:#0b1119"></span><span class="lbl" style="color:var(--tx2)">深色</span></button>
-<button type="button" data-v="light"><span class="sw" style="background:#f5f6f8"></span><span class="lbl" style="color:var(--tx2)">白色</span></button>
-<button type="button" data-v="sepia"><span class="sw" style="background:#f3e9d2"></span><span class="lbl" style="color:var(--lbl-sepia)">护眼黄</span></button>
+<button type="button" data-v="dark"><span class="sw" style="background:#0c0f14"></span><span class="lbl" style="color:var(--tx2)">深色</span></button>
+<button type="button" data-v="light"><span class="sw" style="background:#f6f5f1"></span><span class="lbl" style="color:var(--tx2)">浅色</span></button>
 </div>
 <h4 class="grp">编辑模式（改内容）</h4>
 <div class="mp-row" data-g="edit">
@@ -644,5 +623,5 @@ if(nat){var N2=window.MoneyNative,CP=window.__mpCaps;
  if(maintenanceButton&&!(CP&&CP.openMaintenance))maintenanceButton.hidden=true;
  if(!ok)nat.style.display='none';}
 sync();})();</script>
-<!-- MPW:END --></body>
+<!-- MPW:END --><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}</script></body>
 </html>

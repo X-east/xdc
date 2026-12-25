@@ -1,8 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.2d05dcf33a.css">
+<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.f9ef92ecc6.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
+
+
+
+
+
 
 
 
@@ -95,7 +101,7 @@
    数值与条的实际高度在物理上不可能不一致。字号仍单独写，只管文字大小。
    ⚠ 唯一的例外是 --mp-fs 极小时 min-height:28px 触底，此时实际高度取 28px ——
    真实使用档位（0.8~1.5）都远高于它，不会碰到。 */
-:root{--mp-nav-h:calc(2.392rem*var(--mp-fs,1));}
+:root{--mp-nav-h:calc(2.392rem*var(--mp-fs, 1.0));}
 /* 固定头的标准配套：页内锚点跳转要避开条，否则目标行落在条底下看不见。
    261116 加 —— 条在流里时没这个问题（条会跟着滚走），改成 fixed 之后必须有。 */
 html{scroll-padding-top:var(--mp-nav-h,0);}
@@ -119,10 +125,11 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
      横向滚动容器会把所在行撑高近一倍。改为「永不换行 + 同级入口自己横向滑」。 */
   height:var(--mp-nav-h);min-height:28px;box-sizing:border-box;overflow:hidden;
   padding:.3em 1em;
-  background:var(--card,#141b26);
-  border-bottom:1px solid var(--line,#243352);
-  font-size:calc(.92rem*var(--mp-fs,1));line-height:1.5;
-  color:var(--tx2,var(--sub,var(--tx,currentColor)));}
+  background:var(--header-bg, rgba(12,15,20,.88));
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line, #252f3e);
+  font-size:calc(.92rem*var(--mp-fs, 1.0));line-height:1.5;
+  color:var(--tx2,var(--sub,var(--tx, #e6ebf2)));}
 /* 让位块：条脱离文档流之后，内容必须由它推下去，否则整页被压住一个条高。
    用**空块**而不是 `body{padding-top}`：body 的 padding 是各页自己的排版财产
    （左右留白也写在同一条简写里），覆盖它等于替人家改版式；空块只吃纵向、
@@ -130,11 +137,11 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
 .mp-nav-gap{height:var(--mp-nav-h);flex:0 0 auto;pointer-events:none;}
 /* min-height 用 px 是有意的：命中区下限不该随「字号档位」一起缩小，
    否则选「小」档时本条的链接会掉到 22px（260922 体检 P2⑥ 实测）。 */
-.mp-nav a{color:var(--accent,var(--blue,currentColor));text-decoration:none;white-space:nowrap;
+.mp-nav a{color:var(--mp-nav-accent,var(--accent,var(--blue, #7fb2ff)));text-decoration:none;white-space:nowrap;
   display:inline-flex;align-items:center;min-height:26px;padding:0 .15em;border-radius:6px;}
 .mp-nav a:hover{text-decoration:underline;}
 .mp-nav a.mp-nav-home{font-weight:600;flex:0 0 auto;}
-.mp-nav .mp-nav-sep{color:var(--line,currentColor);opacity:.9;flex:0 0 auto;}
+.mp-nav .mp-nav-sep{color:var(--line, #252f3e);opacity:.9;flex:0 0 auto;}
 /* 模块 tab 段（261120）：与门户 `.tabs` **取同一份注册表**（web_sections.tab_list），
    条目/顺序/字号/激活色一致，只是 DOM 形态不同（门户是文档流表头，本页条是 fixed）。
    10 个 tab 在 1024~1280 下装得下；更窄时自己横滑，绝不换行、绝不改条高
@@ -142,11 +149,11 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
 .mp-nav .mp-nav-tabs{display:flex;align-items:center;gap:.1em;flex:0 1 auto;min-width:0;
   overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;}
 .mp-nav .mp-nav-tabs::-webkit-scrollbar{display:none;}
-.mp-nav .mp-nav-tabs a{padding:0 .5em;color:var(--tx2,var(--sub,var(--tx,currentColor)));}
-.mp-nav .mp-nav-tabs a:hover{color:var(--accent,var(--blue,currentColor));text-decoration:none;}
-/* 当前页所属那一栏：与门户 `.tabs a[aria-current]` 同值（rgba(74,158,255,.14) + accent）。 */
-.mp-nav .mp-nav-tabs a[aria-current]{background:rgba(74,158,255,.14);
-  color:var(--accent,var(--blue,#4a9eff));font-weight:600;}
+.mp-nav .mp-nav-tabs a{padding:0 .5em;color:var(--tx2,var(--sub,var(--tx, #e6ebf2)));}
+.mp-nav .mp-nav-tabs a:hover{color:var(--mp-nav-accent,var(--accent,var(--blue, #7fb2ff)));text-decoration:none;}
+/* 当前页所属那一栏：与门户 `.tabs a[aria-current]` 同值，锁定全局顶栏主色。 */
+.mp-nav .mp-nav-tabs a[aria-current]{background:color-mix(in srgb,var(--mp-nav-accent,var(--accent, #5b9cf6)) 12%,transparent);
+  color:var(--mp-nav-accent,var(--accent,var(--blue, #7fb2ff)));font-weight:600;}
 /* 设置入口的落脚点：门户与子页都留这个槽，`#mpCfgBtn` 由 CFG_SCRIPT 运行时搬进来
    （搬过来才叫"设置进顶部栏"；搬不动时它退回右上角浮层，见 build_content.cfg_ui）。 */
 .mp-nav .mp-nav-set{flex:0 0 auto;display:flex;align-items:center;margin-left:.2em;}
@@ -169,25 +176,25 @@ html{scroll-padding-top:var(--mp-nav-h,0);}
   flex:0 1 auto;min-width:0;margin-left:auto;overflow-x:auto;overscroll-behavior-x:contain;
   scrollbar-width:none;}
 .mp-nav .mp-nav-crumb::-webkit-scrollbar{display:none;}
-.mp-nav .mp-nav-crumb i{font-style:normal;color:var(--line,currentColor);opacity:.9;}
-.mp-nav .mp-nav-crumb b{font-weight:500;color:var(--tx,var(--ink,currentColor));}
+.mp-nav .mp-nav-crumb i{font-style:normal;color:var(--line, #252f3e);opacity:.9;}
+.mp-nav .mp-nav-crumb b{font-weight:500;color:var(--tx,var(--ink, #e6ebf2));}
 /* 同级入口可能多达 9 个：可收缩 + 自身横向滚动，永不带高整条 */
 /* ⚠ 261120：auto 边距从 sib 挪到 crumb —— 模块 tab 之后要靠右的是"面包屑 + 同级入口"，
    两个 auto 会平分剩余空间、把面包屑甩到条中间。 */
 .mp-nav .mp-nav-sib{display:flex;align-items:center;gap:.7em;white-space:nowrap;
   flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}
 .mp-nav .mp-nav-sib::-webkit-scrollbar{display:none;}
-.mp-nav .mp-nav-sib a{color:var(--tx2,var(--sub,var(--tx,currentColor)));}
-.mp-nav .mp-nav-sib a:hover{color:var(--accent,var(--blue,currentColor));}
+.mp-nav .mp-nav-sib a{color:var(--tx2,var(--sub,var(--tx, #e6ebf2)));}
+.mp-nav .mp-nav-sib a:hover{color:var(--accent,var(--blue, #7fb2ff));}
 /* App 内右上角有固定的「⋯」设置按钮（32×32 + 8px 边距）：给整条让出右侧空间，
    否则宽屏下同级入口会钻到按钮底下（260922 体检 P0① 的同类问题，这里按构造避开）。 */
 html.mp-app .mp-nav{padding-right:52px;}
 /* mp-nav:end */</style>
-<script id="mpw-core" src="../../assets/web/mpw.11f968a346.js"></script>
+<script id="mpw-core" src="../../assets/web/mpw.5156b5eab8.js"></script>
 </head>
 <body>
 <!-- NAV:START -->
-<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="../../资产地图/新版/index.html">资产地图</a><a href="../../index.html#/research">行业与个股</a><a href="../../index.html#/investors">投资者研究</a><a href="../../index.html#/quan">量化统计</a><a href="index.html" aria-current="page">新股新债</a><a href="../../直播专区/index.html">直播专区</a><a href="../../我的/index.html">我的</a></nav><span class="mp-nav-crumb"><a href="../index.html">量化统计</a><i>›</i><b>新股新债</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
+<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="../../资产地图/新版/index.html">资产地图</a><a href="../../index.html#/research">行业与个股</a><a href="../../投资者研究/online/index.html">投资者研究</a><a href="index.html" aria-current="page">新股新债</a><a href="../../直播专区/index.html">直播专区</a><a href="../../我的/index.html">我的</a></nav><span class="mp-nav-crumb"><a href="../index.html">量化统计</a><i>›</i><b>新股新债</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
 <div class="mp-nav-gap" aria-hidden="true"></div>
 <!-- NAV:END -->
 
@@ -208,29 +215,14 @@ html.mp-app .mp-nav{padding-right:52px;}
     </a>
   <!-- CARDS:END -->
     </div>
-
-    <div class="sec">
-      <h2>新增一个研究条目</h2>
-      <p>与投资者研究同一套结构（一个条目 = 一个 data JSON = 一张卡片 = 一个独立页面）：</p>
-      <ol>
-        <li>复制 <code>可转债上市表现.src.html</code> → <code>&lt;主题&gt;.src.html</code>，
-            复制一份 <code>data/可转债上市表现.json</code> → <code>data/&lt;主题&gt;.json</code> 并改内容；</li>
-        <li>在 <code>build.py</code> 的 <code>PAGES</code> 里加一项；</li>
-        <li>跑 <code>python build.py</code> 生成页面，再在仓库根跑
-            <code>python app/build_module_index.py</code> 刷新本页与门户首页卡片。</li>
-      </ol>
-      <div class="note">新股新债条目建议固定包含：样本定义与剔除规则、统计口径（T+n、基准价）、
-        样本量与显著性、控制变量、结论与局限。样本少或结论不显著就写不显著，不要挑区间凑结论。</div>
-    </div>
   </div>
 <!-- MPW:START -->
 <button class="mp-cfgb" id="mpCfgBtn" type="button" aria-label="设置"><span class="cfg-word">设置</span><span class="cfg-dots">⋯</span></button>
 <div class="mp-cfg" id="mpCfg">
 <h4>背景</h4>
 <div class="mp-row" data-g="theme">
-<button type="button" data-v="dark"><span class="sw" style="background:#0b1119"></span><span class="lbl" style="color:var(--tx2)">深色</span></button>
-<button type="button" data-v="light"><span class="sw" style="background:#f5f6f8"></span><span class="lbl" style="color:var(--tx2)">白色</span></button>
-<button type="button" data-v="sepia"><span class="sw" style="background:#f3e9d2"></span><span class="lbl" style="color:var(--lbl-sepia)">护眼黄</span></button>
+<button type="button" data-v="dark"><span class="sw" style="background:#0c0f14"></span><span class="lbl" style="color:var(--tx2)">深色</span></button>
+<button type="button" data-v="light"><span class="sw" style="background:#f6f5f1"></span><span class="lbl" style="color:var(--tx2)">浅色</span></button>
 </div>
 <h4 class="grp">编辑模式（改内容）</h4>
 <div class="mp-row" data-g="edit">

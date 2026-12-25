@@ -5,16 +5,16 @@
 
    ★ 一数一源（本模块存在的全部理由）：
      地图配色的**唯一真相源**是 `app/theme_palette.py` 的 `MAP_PALETTE`，
-     它被构建期注入成 `window.MP_MAP_THEME = {dark:{角色:色}, light:{...}, sepia:{...}}`。
+     它被构建期注入成 `window.MP_MAP_THEME = {dark:{角色:色}, light:{...}}`。
      ⛔ **不许在 JS 里再写一份颜色字面量** —— 那是旧页面反复踩过的坑
         （「下拉 7 套 / 页面条 7 套」同源问题）。本模块只做「读 + 缺档回落」。
 
    ★ 主题的 DOM 表现（260929 定，别当 bug 修）：
      深色 = **没有** `data-theme` 属性（`:root` 本身就是深色默认值），
-     浅色/暖色才由 `html[data-theme="..."]` 覆盖。所以「取不到属性」时默认 dark 是对的。 */
+     浅色才由 `html[data-theme="..."]` 覆盖。所以「取不到属性」时默认 dark 是对的。 */
 
 /** 站点支持的主题（顺序与 theme_palette.py 一致）。 */
-export const THEMES = ['dark', 'light', 'sepia'];
+export const THEMES = ['dark', 'light'];
 
 /**
  * 地图要不要**跟随壳的主题**（默认：跟随）。

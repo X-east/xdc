@@ -16,10 +16,10 @@
      三档 LOD 的语义（粗/中/细）保留，只把阈值口径从「可见跨度」换成「引擎 zoom」。
 */
 
-import { tileUrlTemplate } from './base.js';
+import { pmtilesTileTemplate } from './base.js';
 
-/** 瓦片 URL 模板（唯一口径，含字面量 {z}/{x}/{y}，见 base.js 的说明）。 */
-export const TILE_TEMPLATE = tileUrlTemplate('{z}/{x}/{y}.pbf');
+/** 瓦片 URL 模板（唯一口径：PMTiles v3 协议模板，含字面量 {z}/{x}/{y}）。 */
+export const TILE_TEMPLATE = pmtilesTileTemplate();
 
 /** 底图 vector source 的 id（单一 source 装 countries/borders/prov）。 */
 export const BASE_SRC = 'mp-base';

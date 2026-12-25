@@ -1,0 +1,8 @@
+{
+  "name": "个人投资研究终端",
+  "short_name": "投研终端",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#1b5ec7"
+}

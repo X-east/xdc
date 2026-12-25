@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.f9ef92ecc6.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<title>投资者研究</title>
+<script src="echarts.min.js"></script>
+<style>:root{--bg:#0c0f14; --card:#151b24; --line:#252f3e; --tx:#e6ebf2; --tx2:#9ba7b8; --tx3:#78869a; --accent:#5b9cf6; --up:#ff6b6b; --down:#3fb950;}/* mp-nav:start */
+/* ── 全站页面条（mp-nav）：← 门户 + 面包屑 + 同级入口 ────────────────
+   唯一实现。配色只用主题令牌并给兜底链，因此三套主题、地图深色画布、
+   以及自带浅色令牌的手写研报页（中远海控 / 京东方系列）都成立。
+   兜底链为什么是「令牌 A → 令牌 B → currentColor」：全站标准令牌是
+   --tx/--tx2（投资者页、直播页、量化页、地图页），但那几张手写研报页
+   用的是 --ink/--sub，且不定义 --tx/--tx2 —— 只写暗色兜底会让面包屑
+   当前页与同级入口在它的白底上糊成一片（260922 实测，见处理报告）。
+   字号用 rem 锚定根字号、不继承所在页 body 字号（原写 .92em，条高会跟着
+   各页 body 的 font-size 变：我的页 body 14px → 条 33px，其余页 16px → 38px，
+   同一条界面出现两种厚度，261116 截图对比抓到）。乘 --mp-fs 保留 App 字号
+   档位联动（无该变量时回落 1，离线单开就是定尺）。右侧留白由 App 注入层的
+   html.mp-app 开关，离线单开不留白。 */
+/* ★ 条高作为**变量**公布，并且**条自己也读它** —— 这是唯一真相源。
+   页面要用「条下沿」定位时（地图页的 #map / #ui 从条下面开始，否则绝对定位的容器
+   会把条盖住）读同一个 `--mp-nav-h`。
+   ⚠ 为什么不让 height 用 em 自算、变量再抄一份结果：那样两处会**静默漂移**
+   （改了 em 忘改变量 → 地图让位错位，且没有任何报错）。现在 height 就是变量，
+   数值与条的实际高度在物理上不可能不一致。字号仍单独写，只管文字大小。
+   ⚠ 唯一的例外是 --mp-fs 极小时 min-height:28px 触底，此时实际高度取 28px ——
+   真实使用档位（0.8~1.5）都远高于它，不会碰到。 */
+:root{--mp-nav-h:calc(2.392rem*var(--mp-fs, 1.0));}
+/* 固定头的标准配套：页内锚点跳转要避开条，否则目标行落在条底下看不见。
+   261116 加 —— 条在流里时没这个问题（条会跟着滚走），改成 fixed 之后必须有。 */
+html{scroll-padding-top:var(--mp-nav-h,0);}
+.mp-nav{position:fixed;top:0;left:0;right:0;
+  /* ★★ 为什么要 fixed：条在文档流里时，**任何页面自己的 body padding 都会推它**
+     （我的页被缩进 16px + 下压 20px、量化页 top:36 left:20），于是"全站统一"变成
+     "逐页手工对齐"，新加页面照样踩，而且只有肉眼比截图才看得出来（261116）。
+     fixed 之后条相对视口定位，页面 padding 再怎么改都动不了它，宽度也不受 body 左右留白影响。
+     ⚠ z-index 取 55：高过地图浮层（45）、页面自己的吸顶控件（6/20/40），
+       低于底部模块栏（60）、就地编辑栏（70）与 App 的「⋯」（1000/1001）——
+       260922 那次 `z-index:99990` 把设置按钮压死的教训，就是别把自己放到 App 界面层之上。 */
+  z-index:55;
+  display:flex;align-items:center;gap:.55em;flex-wrap:nowrap;
+  flex:0 0 auto;                     /* 地图页 body 是 flex 列，别被压扁 */
+  /* 单行定高（≈38px，全站同一厚度）：**高度必须与所在页 body 字号无关**，
+     否则「我的」（body 14px）是 33px、其余页（16px）是 38px，同一条界面两种
+     厚度（261116 实测）。font-size 用 rem 锚根字号、不继承 body；height 直接读
+     `--mp-nav-h`（见上方说明：让条高与"别人以为的条高"在物理上不可能不一致）。
+     此前用 flex-wrap:wrap + 同级入口自动换行，390px 下 6 张手写研报页被撑到
+     66~88px（同级入口多达 9 个），是其它页的 2~2.6 倍；且同级入口那个
+     横向滚动容器会把所在行撑高近一倍。改为「永不换行 + 同级入口自己横向滑」。 */
+  height:var(--mp-nav-h);min-height:28px;box-sizing:border-box;overflow:hidden;
+  padding:.3em 1em;
+  background:var(--header-bg, rgba(12,15,20,.88));
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line, #252f3e);
+  font-size:calc(.92rem*var(--mp-fs, 1.0));line-height:1.5;
+  color:var(--tx2,var(--sub,var(--tx, #e6ebf2)));}
+/* 让位块：条脱离文档流之后，内容必须由它推下去，否则整页被压住一个条高。
+   用**空块**而不是 `body{padding-top}`：body 的 padding 是各页自己的排版财产
+   （左右留白也写在同一条简写里），覆盖它等于替人家改版式；空块只吃纵向、
+   不碰任何既有样式，而且各页原有 padding 照样生效 —— 内容的绝对位置与改造前完全一致。 */
+.mp-nav-gap{height:var(--mp-nav-h);flex:0 0 auto;pointer-events:none;}
+/* min-height 用 px 是有意的：命中区下限不该随「字号档位」一起缩小，
+   否则选「小」档时本条的链接会掉到 22px（260922 体检 P2⑥ 实测）。 */
+.mp-nav a{color:var(--mp-nav-accent,var(--accent,var(--blue, #7fb2ff)));text-decoration:none;white-space:nowrap;
+  display:inline-flex;align-items:center;min-height:26px;padding:0 .15em;border-radius:6px;}
+.mp-nav a:hover{text-decoration:underline;}
+.mp-nav a.mp-nav-home{font-weight:600;flex:0 0 auto;}
+.mp-nav .mp-nav-sep{color:var(--line, #252f3e);opacity:.9;flex:0 0 auto;}
+/* 模块 tab 段（261120）：与门户 `.tabs` **取同一份注册表**（web_sections.tab_list），
+   条目/顺序/字号/激活色一致，只是 DOM 形态不同（门户是文档流表头，本页条是 fixed）。
+   10 个 tab 在 1024~1280 下装得下；更窄时自己横滑，绝不换行、绝不改条高
+   —— 条高一旦按页变，地图页/吸顶控件的让位就会错位（--mp-nav-h 是全局唯一真相源）。 */
+.mp-nav .mp-nav-tabs{display:flex;align-items:center;gap:.1em;flex:0 1 auto;min-width:0;
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;}
+.mp-nav .mp-nav-tabs::-webkit-scrollbar{display:none;}
+.mp-nav .mp-nav-tabs a{padding:0 .5em;color:var(--tx2,var(--sub,var(--tx, #e6ebf2)));}
+.mp-nav .mp-nav-tabs a:hover{color:var(--mp-nav-accent,var(--accent,var(--blue, #7fb2ff)));text-decoration:none;}
+/* 当前页所属那一栏：与门户 `.tabs a[aria-current]` 同值，锁定全局顶栏主色。 */
+.mp-nav .mp-nav-tabs a[aria-current]{background:color-mix(in srgb,var(--mp-nav-accent,var(--accent, #5b9cf6)) 12%,transparent);
+  color:var(--mp-nav-accent,var(--accent,var(--blue, #7fb2ff)));font-weight:600;}
+/* 设置入口的落脚点：门户与子页都留这个槽，`#mpCfgBtn` 由 CFG_SCRIPT 运行时搬进来
+   （搬过来才叫"设置进顶部栏"；搬不动时它退回右上角浮层，见 build_content.cfg_ui）。 */
+.mp-nav .mp-nav-set{flex:0 0 auto;display:flex;align-items:center;margin-left:.2em;}
+/* ★ 261121：删掉了原先的 `html.mp-app .mp-nav-tabs{display:none}`。
+   原意是"App 内底部模块栏已是模块入口，顶部再来一排是重复导航"，但 `mp-app`
+   这个类**并不是"仅在 App"的可靠标志**：个股页走 `assemble_app_shell()`（App 外壳
+   的唯一装配实现），web 版 `个股研究/stock.html` 与内容包里那份是同一份字节，
+   于是浏览器里打开的个股页也带 `mp-app` —— 实测整排模块 tab 被**静默隐藏**
+   （261121 dump：tabsFound=true 但 getBoundingClientRect 全 0、display:none）。
+   既然"顶部栏全站统一"是明确产品口径，就不该留这个例外：App 内容包同样显示这排
+   tab（宽度不够时 `.mp-nav-tabs` 自己横滑，条高恒等于 `--mp-nav-h`，不会撑高）。
+   真的要在 App 内区分，得靠构建期新增专用类（如打包时给 `<html>` 加 `mp-in-app`），
+   不能用 `mp-app` 兼职 —— 那是"本产物装配过 App 外壳"的意思，不是"正在 App 内运行"。 */
+/* 面包屑：可收缩 + 自身横向滚动（与同级入口同一套做法）。
+   原先写 `flex:0 0 auto`（不收缩、也不滚动）——本意是「末段是当前页自己，截掉就没信息」，
+   但条本身 `overflow:hidden`，于是窄屏 + 长标题 + 特大/超大字号时整段被**静默裁掉**，
+   且没有任何办法看到（260922-10 实测：可转债页 390px 视口下 crumb 宽 493px，右侧超出 235px）。
+   改成与 .mp-nav-sib 一致：能缩、缩不下就自己横滑，既不撑高条、也不丢内容。 */
+.mp-nav .mp-nav-crumb{display:flex;align-items:center;gap:.4em;white-space:nowrap;
+  flex:0 1 auto;min-width:0;margin-left:auto;overflow-x:auto;overscroll-behavior-x:contain;
+  scrollbar-width:none;}
+.mp-nav .mp-nav-crumb::-webkit-scrollbar{display:none;}
+.mp-nav .mp-nav-crumb i{font-style:normal;color:var(--line, #252f3e);opacity:.9;}
+.mp-nav .mp-nav-crumb b{font-weight:500;color:var(--tx,var(--ink, #e6ebf2));}
+/* 同级入口可能多达 9 个：可收缩 + 自身横向滚动，永不带高整条 */
+/* ⚠ 261120：auto 边距从 sib 挪到 crumb —— 模块 tab 之后要靠右的是"面包屑 + 同级入口"，
+   两个 auto 会平分剩余空间、把面包屑甩到条中间。 */
+.mp-nav .mp-nav-sib{display:flex;align-items:center;gap:.7em;white-space:nowrap;
+  flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}
+.mp-nav .mp-nav-sib::-webkit-scrollbar{display:none;}
+.mp-nav .mp-nav-sib a{color:var(--tx2,var(--sub,var(--tx, #e6ebf2)));}
+.mp-nav .mp-nav-sib a:hover{color:var(--accent,var(--blue, #7fb2ff));}
+/* App 内右上角有固定的「⋯」设置按钮（32×32 + 8px 边距）：给整条让出右侧空间，
+   否则宽屏下同级入口会钻到按钮底下（260922 体检 P0① 的同类问题，这里按构造避开）。 */
+html.mp-app .mp-nav{padding-right:52px;}
+/* mp-nav:end */</style>
+<link rel="stylesheet" href="inv_shell.css">
+<script id="mpw-core" src="../../assets/web/mpw.5156b5eab8.js"></script>
+
+<!-- static-site: 无后端，隐藏写回仓库按钮 -->
+<style>#mpEditPush{display:none !important}</style>
+</head>
+<body>
+<!-- NAV:START -->
+<div class="mp-nav"><a class="mp-nav-home" href="../../index.html">← 研究门户</a><span class="mp-nav-sep">|</span><nav class="mp-nav-tabs" aria-label="模块导航"><a href="../../资产地图/新版/index.html">资产地图</a><a href="../../index.html#/research">行业与个股</a><a href="index.html" aria-current="page">投资者研究</a><a href="../../量化研究/新股新债/index.html">新股新债</a><a href="../../直播专区/index.html">直播专区</a><a href="../../我的/index.html">我的</a></nav><span class="mp-nav-crumb"><a href="index.html">投资者研究</a><i>›</i><b>investor</b></span><span class="mp-nav-set" id="mpNavSet"></span></div>
+<div class="mp-nav-gap" aria-hidden="true"></div>
+<!-- NAV:END -->
+
+<div class="wrap" id="invApp"><div class="inv-shell-state">正在加载投资者档案…</div></div>
+<script>window.__EDIT__={"module":"inv"};</script>
+<style>
+  .mp-edit-bar{position:fixed;left:0;right:0;top:0;z-index:70;
+    display:none;gap:8px;align-items:center;padding:7px 10px;
+    background:var(--card, #151b24);border-bottom:1px solid var(--accent, #5b9cf6);
+    font-size:calc(13px*var(--mp-fs, 1.0));flex-wrap:wrap;}
+  html.mp-editing .mp-edit-bar{display:flex;}
+  html.mp-editing .mp-edit-bar~*{padding-top:46px;}
+  .mp-edit-bar button{padding:6px 11px;border-radius:8px;font-size:calc(12.5px*var(--mp-fs, 1.0));
+    font-family:inherit;cursor:pointer;border:1px solid var(--line, #252f3e);
+    background:transparent;color:var(--tx2, #9ba7b8);}
+  .mp-edit-bar button.pri{border-color:var(--accent, #5b9cf6);
+    background:rgba(34,211,238,.12);color:var(--accent, #5b9cf6);font-weight:600;}
+  .mp-edit-bar .mp-edit-n{margin-left:auto;color:var(--tx3, #78869a);font-size:calc(11.5px*var(--mp-fs, 1.0));}
+  [data-edit][contenteditable="true"]{outline:1px dashed rgba(34,211,238,.55);
+    outline-offset:2px;border-radius:3px;cursor:text;}
+  .mp-edit-tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
+    background:var(--card, #151b24);border:1px solid var(--accent, #5b9cf6);
+    color:var(--tx, #e6ebf2);padding:8px 14px;border-radius:10px;font-size:calc(12.5px*var(--mp-fs, 1.0));
+    opacity:0;transition:.2s;pointer-events:none;z-index:99;max-width:88%;}
+  .mp-edit-tip.on{opacity:1;}
+  /* 常驻入口。以前只能从「⋯」设置里开编辑模式，而编辑工具条本身要编辑模式
+     打开才显示 —— 等于把开关锁在门里。这里给页面上一个永远看得见的按钮。
+     bottom 让开底部模块栏；编辑模式打开后由工具条接管，本按钮隐藏。 */
+  .mp-edit-fab{position:fixed;right:14px;bottom:64px;z-index:69;
+    display:none;align-items:center;gap:6px;padding:9px 14px;border-radius:22px;
+    border:1px solid var(--accent, #5b9cf6);background:var(--card, #151b24);
+    color:var(--accent, #5b9cf6);font:inherit;font-size:calc(12.5px*var(--mp-fs, 1.0));
+    font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.28);}
+  html.mp-has-edit:not(.mp-editing) .mp-edit-fab{display:inline-flex;}
+  .mp-edit-fab:hover{filter:brightness(1.12);}
+</style>
+<script id="mp-edit-kit-js">(function(){
+var CFG = window.__EDIT__ || {};
+var LSKEY='mp:edit', bar=null, tip=null, fab=null, T=null, dataFn=null, uiBuilt=false;
+var state={module:CFG.module||'', name:CFG.name||'', src:CFG.src||'', lsKey:CFG.lsKey||'', original:CFG.original||null};
+
+/* 每个可编辑元素进入编辑态时的初始文本（按元素存，不再按路径 —— 行级改写同路径多元素） */
+function textOf(el){return (el.innerText||el.textContent||'').trim();}
+function snapshot(){els().forEach(function(el){el.__mpInit=textOf(el);});}
+
+function dkey(){return state.lsKey || ('mp:edit:'+state.module+':'+state.name);}
+function diffs(){try{return JSON.parse(localStorage.getItem(dkey())||'{}')||{};}catch(e){return {};}}
+function saveDiff(d){try{
+  if(d&&Object.keys(d).length)localStorage.setItem(dkey(),JSON.stringify(d));
+  else localStorage.removeItem(dkey());
+}catch(e){}}
+function on(){try{var v=localStorage.getItem(LSKEY); return v==='on'||v==='1';}catch(e){return false;}}
+
+/* 点分路径 → JSON Pointer（RFC 6901），~ 与 / 要转义 */
+function ptr(dot){return '/'+dot.split('.').map(function(t){
+  return t.replace(/~/g,'~0').replace(/\//g,'~1');}).join('/');}
+function seg(p){return typeof p==='string'?p.split('.'):p;}
+function getPath(o,p){var ks=seg(p),v=o;for(var i=0;i<ks.length;i++){
+  if(v==null)return undefined;v=v[ks[i]];}return v;}
+function setPath(o,p,val){var ks=seg(p),v=o;for(var i=0;i<ks.length-1;i++){
+  if(v[ks[i]]==null)v[ks[i]]={};v=v[ks[i]];}v[ks[ks.length-1]]=val;}
+
+/* 数字型字段：把「12.5%」解析成数字，空/未公开存 null（照投资者页同口径） */
+function coerce(path,txt,old){
+  if(!/\.(r|nav|roe|gm|npm|eps|rev|np|yoy|pe|pb)$/.test(path))return txt;
+  var n=parseFloat(String(txt).replace(/[%,]/g,''));
+  if(txt===''||txt==='未公开')return null;
+  return isNaN(n)?old:n;
+}
+
+/* 解析 data-edit → 源数据里的真实路径（数组元素用 data-rec 稳定标识，不用下标） */
+function resolve(el){
+  var p=el.getAttribute('data-edit');
+  if(!p||p==='name')return null;
+  var rec=el.getAttribute('data-rec');
+  if(rec&&CFG.list){
+    var arr=getPath(state.original,CFG.list);
+    if(!arr)return null;
+    var f=CFG.recField||'date', idx=-1;
+    for(var i=0;i<arr.length;i++){
+      var v=arr[i]&&arr[i][f];
+      if(String(v)===String(rec)){idx=i;break;}
+    }
+    if(idx<0)return null;
+    return CFG.list+'.'+idx+'.'+p;
+  }
+  return p;
+}
+function els(){return [].slice.call(document.querySelectorAll('[data-edit]'));}
+
+function say(s,ms){if(!tip)return;tip.textContent=s;tip.classList.add('on');
+  clearTimeout(T);T=setTimeout(function(){tip.classList.remove('on');},ms||2600);}
+
+function paint(active){
+  document.documentElement.classList.toggle('mp-editing',!!active);
+  els().forEach(function(el){
+    if(active && !pushToRepo.busy){ if(resolve(el)) el.setAttribute('contenteditable','true'); }
+    else{el.removeAttribute('contenteditable');}
+  });
+  if(bar)[].forEach.call(bar.querySelectorAll('button'),function(b){b.disabled=!!pushToRepo.busy;});
+  var b=document.getElementById('mpEditOn'); if(b)b.className=active?'pri':'';
+  var n=Object.keys(diffs()).length, c=document.getElementById('mpEditN');
+  if(c)c.textContent=n?(n+' 处未导出'):'';
+  paintFab();
+}
+function paintFab(){
+  if(!fab)return;
+  var n=Object.keys(diffs()).length;
+  fab.textContent=n?('✎ '+n+' 处未导出 · 点此继续'):'✎ 写点东西';
+}
+function setOn(active){
+  try{localStorage.setItem(LSKEY,active?'on':'off');}catch(e){}
+  if(active) snapshot();                 /* 进编辑模式即快照原文（占位文案不会被当真实值） */
+  paint(active);
+  say(active?'编辑模式已开：点正文任意带虚线框处即可改':'编辑模式已关');
+  window.dispatchEvent(new Event('mp-edit-toggle'));
+}
+
+/* 只把「相对快照真的改过」的元素纳入比对：
+   - 未触碰的元素（含占位文案 / 重载后未应用本机改动的静态页）跳过，已存的 diff 原样保留；
+   - 触碰过的字段与 original 比对，改回原值则从 diff 删除。 */
+function collect(){
+  var out=diffs(), groups={}, order=[];
+  delete out.name;
+  els().forEach(function(el){
+    var p=resolve(el); if(!p)return;
+    var txt=textOf(el);
+    if(el.__mpInit===undefined){el.__mpInit=txt;return;}
+    if(el.__mpInit===txt)return;
+    if(!groups[p]){groups[p]={lines:{}};order.push(p);}
+    var ln=el.getAttribute('data-ln');
+    if(ln!=null)groups[p].lines[+ln]=txt; else groups[p].whole=txt;
+  });
+  order.forEach(function(p){
+    var e=groups[p], orig=getPath(state.original,p), nv;
+    if(e.whole!=null){
+      nv=coerce(p,e.whole,orig);
+    }else{
+      if(typeof orig!=='string')return;
+      var ls=orig.split('\n'), touched=false;
+      for(var k in e.lines){
+        var i=+k; if(i<0||i>=ls.length)continue;
+        var pm=(ls[i]||'').match(/^(\s*(?:#{1,6}\s+|\d+\.\s+|[-*]\s+))/);
+        ls[i]=(pm?pm[1]:'')+e.lines[k]; touched=true;
+      }
+      if(!touched)return;
+      nv=ls.join('\n');
+    }
+    if(String(orig)===String(nv)){delete out[p];return;}
+    if(orig===undefined&&(nv===''||nv==null))return;
+    out[p]=nv;
+  });
+  saveDiff(out);
+  return Object.keys(out).length;
+}
+
+function buildDoc(){
+  var d=diffs(), paths=Object.keys(d).filter(function(p){return p!=='name';});
+  if(!paths.length)return null;
+  var base={}, patch=[];
+  paths.forEach(function(p){
+    base[ptr(p)]=getPath(state.original,p);
+    patch.push({op:'replace',path:ptr(p),value:d[p]});
+  });
+  return {v:1,module:state.module||'',name:state.name||'',base:base,patch:patch};
+}
+
+function exportDoc(){
+  collect();
+  var doc=buildDoc();
+  if(!doc){say('没有改动可导出');return;}
+  var text=JSON.stringify(doc,null,2);
+  if(window.__mpCaps&&window.__mpCaps.saveJson&&window.MoneyNative){
+    MoneyNative.saveJson(state.src||'edit.json',text);
+    return;
+  }
+  if(document.documentElement.classList.contains('mp-in-app')&&window.MoneyNative){
+    say('此版本还不能保存文件，请更新 App 后再导出。');return;
+  }
+  var blob=new Blob([text],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(state.src||'edit.json');
+  a.click();
+  say('已请求下载 '+doc.patch.length+' 处改动，请在浏览器下载列表查看。',6500);
+}
+
+/* ── 写回源文件（FSA，页面提供 CFG 数据取回函数时才显示）────────────── */
+var fileHandle=null, IDB_NAME='mp-edit', IDB_STORE='handles';
+function canFSA(){return typeof window.showSaveFilePicker==='function';}
+function idbOpen(){return new Promise(function(res,rej){
+  var r=indexedDB.open(IDB_NAME,1);
+  r.onupgradeneeded=function(){r.result.createObjectStore(IDB_STORE);};
+  r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);};
+});}
+function idbGet(k){return idbOpen().then(function(db){return new Promise(function(res){
+  var q=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(k);
+  q.onsuccess=function(){res(q.result||null);}; q.onerror=function(){res(null);};
+});}).catch(function(){return null;});}
+function idbSet(k,v){return idbOpen().then(function(db){
+  db.transaction(IDB_STORE,'readwrite').objectStore(IDB_STORE).put(v,k);
+}).catch(function(){});}
+function writeKey(){return state.src||((state.name||'edit')+'.json');}
+function updateWriteBtn(){
+  var b=document.getElementById('mpEditWrite'); if(!b)return;
+  if(!dataFn||!canFSA()){b.style.display='none';return;}
+  b.style.display='';
+  b.textContent=fileHandle?'写回文件 ✓':'写回文件';
+}
+function ensureHandle(){
+  if(fileHandle)return Promise.resolve(fileHandle);
+  return window.showSaveFilePicker({suggestedName:writeKey(),
+    types:[{description:'JSON 数据文件',accept:{'application/json':['.json']}}]}).then(function(h){
+      fileHandle=h; idbSet(writeKey(),h); updateWriteBtn(); return h;
+  });
+}
+function writeBack(){
+  if(!dataFn){say('本页不支持写回文件');return;}
+  var mline=function(s){say(s,6000);};
+  if(!canFSA()){mline('当前浏览器不支持直接写文件，请改用「导出改动」+ apply_export.py');return;}
+  ensureHandle().then(function(h){
+    var opt={mode:'readwrite'};
+    return h.queryPermission(opt).catch(function(){return 'prompt';}).then(function(perm){
+      if(perm==='granted')return perm;
+      return h.requestPermission(opt).catch(function(){return 'denied';});
+    }).then(function(perm){
+      if(perm!=='granted'){mline('未获得写入权限：请在弹窗中点「允许」，或改用「导出改动」');return null;}
+      return h.getFile();
+    }).then(function(file){
+      if(!file)return null;
+      return file.text().then(function(txt){
+        var disk=null; try{disk=JSON.parse(txt);}catch(e){disk=null;}
+        var cur=dataFn(), orig=state.original;
+        if(disk&&JSON.stringify(disk)===JSON.stringify(cur)){mline('磁盘上的文件已包含这些改动，无需重复写入');return null;}
+        if(!disk||JSON.stringify(disk)!==JSON.stringify(orig)){
+          mline('磁盘上的文件已与页面加载时不一致（被其它途径改过），整份写回会覆盖那些改动；请改用「导出改动」+ apply_export.py（字段级三方合并）');
+          return null;
+        }
+        return h.createWritable().then(function(w){
+          return w.write(JSON.stringify(cur,null,2)+(txt.indexOf('\r\n')>=0?'\r\n':'\n'))
+            .then(function(){return w.close();});
+        }).then(function(){
+          mline('已写入 '+h.name+' —— 源数据已更新；本地副本保留到下次重建页面后自动消失');
+        });
+      });
+    });
+  }).catch(function(e){
+    if(e&&e.name==='AbortError')mline('已取消：未选择文件');
+    else mline('写入失败：'+(e&&e.message?e.message:e));
+  });
+}
+
+/* 网页端专用：改动直接写回仓库（需要 serve.py 的 /api/apply） */
+function pushToRepo(){
+  if(pushToRepo.busy)return;
+  collect();
+  var doc=buildDoc();
+  if(!doc){say('没有改动');return;}
+  pushToRepo.busy=true;
+  paint(on());
+  say('正在存到仓库…',60000);
+  fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fetch'},
+                      body:JSON.stringify(doc)})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j&&j.ok){
+        var remaining=diffs();
+        doc.patch.forEach(function(o){
+          var dot=o.path.replace(/^\/+/, '').split('/').map(function(t){
+            return t.replace(/~1/g,'/').replace(/~0/g,'~');}).join('.');
+          if(JSON.stringify(remaining[dot])===JSON.stringify(o.value))delete remaining[dot];
+        });
+        saveDiff(remaining); say(j.msg,5000); location.reload();
+      }else{ say('写入失败：'+((j&&j.msg)||'未知错误'),6000); }
+    })
+    .catch(function(){ say('连接中断，结果未确认；本机改动已保留，可重试',6000); })
+    .finally(function(){pushToRepo.busy=false;paint(on());});
+}
+
+function save(){
+  var n=collect();
+  var total=Object.keys(diffs()).length;
+  say(total?('已保存 '+total+' 处改动到本机'):'没有改动');
+  paint(on());
+  document.dispatchEvent(new CustomEvent('mp-edit-saved',{detail:{saved:n,total:total}}));
+  return total;
+}
+
+function reset(){
+  var d=diffs(), n=Object.keys(d).length;
+  if(!n){say('本机没有改动');return;}
+  saveDiff({});
+  els().forEach(function(el){
+    var p=resolve(el);
+    if(p){var v=getPath(state.original,p);
+      if(v!=null)el.textContent=String(v);}
+  });
+  say('已清空本机 '+n+' 处改动');
+  document.dispatchEvent(new Event('mp-edit-reset'));
+  paint(on());
+}
+
+/* 清掉「源已追上本机」的陈旧差异（与投资者页原 stale 清理同口径） */
+function cleanupStale(){
+  var d=diffs(), changed=false;
+  for(var p in d){
+    if(p==='name'||String(getPath(state.original,p))===String(d[p])){delete d[p];changed=true;}
+  }
+  if(changed)saveDiff(d);
+  return d;
+}
+
+/* 页面启动时把本机改动叠回源数据（投资者页在 render 之前调用） */
+function applyTo(obj, original){
+  if(original)state.original=original;
+  if(!state.original)state.original=CFG.original||{};
+  cleanupStale();
+  var d=diffs();
+  for(var p in d){
+    if(p==='name')continue;
+    try{setPath(obj,p,d[p]);}catch(e){}
+  }
+  return obj;
+}
+
+function refresh(){snapshot();paint(on());updateWriteBtn();}
+
+function createUI(){
+  if(uiBuilt)return; uiBuilt=true;
+  var LOCAL_WRITE=['127.0.0.1','localhost','[::1]'].indexOf(location.hostname)>=0;
+  bar=document.createElement('div');bar.className='mp-edit-bar';bar.id='mpEditBar';
+  bar.innerHTML=
+    '<button class="pri" id="mpEditOn">编辑模式</button>'+
+    '<button id="mpEditSave">保存本机</button>'+
+    '<button id="mpEditExport">导出改动</button>'+
+    '<button id="mpEditWrite" style="display:none">写回文件</button>'+
+    (LOCAL_WRITE?'<button class="pri" id="mpEditPush">存到仓库</button>':'')+
+    '<button id="mpEditClear">清空本机改动</button>'+
+    '<span class="mp-edit-n" id="mpEditN"></span>';
+  document.body.appendChild(bar);
+  tip=document.createElement('div');tip.className='mp-edit-tip';document.body.appendChild(tip);
+  fab=document.createElement('button');fab.type='button';fab.className='mp-edit-fab';fab.id='mpEditFab';
+  fab.title='在这页写点东西。改动只存这台设备；点工具条「导出改动」把文件传到电脑，'
+           +'跑 apply_export.py 并重新出包后，才会进仓库和 App。';
+  fab.onclick=function(){setOn(true);};
+  document.body.appendChild(fab);
+  document.getElementById('mpEditOn').onclick=function(){setOn(!on());};
+  document.getElementById('mpEditSave').onclick=save;
+  document.getElementById('mpEditExport').onclick=exportDoc;
+  document.getElementById('mpEditWrite').onclick=writeBack;
+  var pb=document.getElementById('mpEditPush'); if(pb)pb.onclick=pushToRepo;
+  document.getElementById('mpEditClear').onclick=reset;
+  document.addEventListener('input',function(e){
+    if(!on())return;
+    var el=e.target&&e.target.closest?e.target.closest('[data-edit]'):null;
+    if(el){var d=diffs(); var c=document.getElementById('mpEditN');
+      if(c)c.textContent=Object.keys(d).length?Object.keys(d).length+' 处未导出':'';}
+  });
+  window.addEventListener('mp-edit-set',function(e){
+    var want=!!(e.detail&&e.detail.on);
+    try{localStorage.setItem(LSKEY,want?'on':'off');}catch(err){}
+    if(want)snapshot();
+    paint(want);
+    say(want?'编辑模式已开：点正文虚线框处即可改':'编辑模式已关');
+  });
+  window.addEventListener('mp-edit-open',function(){setOn(true);});
+}
+
+function boot(){
+  if(uiBuilt)return;
+  document.documentElement.classList.add('mp-has-edit');
+  createUI();
+  updateWriteBtn();
+  idbGet(writeKey()).then(function(h){if(h){fileHandle=h;updateWriteBtn();}});
+}
+
+function init(cfg){
+  if(cfg){
+    ['module','name','src','lsKey'].forEach(function(k){if(cfg[k]!=null)state[k]=cfg[k];});
+    if(cfg.original)state.original=cfg.original;
+    if(cfg.data)dataFn=cfg.data;
+    else if(typeof cfg.data==='object'&&cfg.data!==null)dataFn=null;
+  }
+  if(!state.original)state.original=CFG.original||null;
+  if(!dataFn&&state.dataFn)dataFn=state.dataFn;
+  boot();
+  refresh();
+}
+
+window.MPEdit={
+  init:init,
+  applyTo:applyTo,
+  setData:function(fn){dataFn=fn;updateWriteBtn();},
+  refresh:refresh,
+  snapshot:snapshot,
+  isOn:on,
+  setOn:setOn,
+  save:save,
+  exportDoc:exportDoc,
+  writeBack:writeBack,
+  reset:reset,
+  diffs:diffs,
+  setDiff:function(p,v){var d=diffs();d[p]=v;saveDiff(d);paint(on());},
+  changedCount:function(){return Object.keys(diffs()).length;}
+};
+
+/* 静态页（__EDIT__ 内联了 original）脚本执行时自动启动；动态页（投资者）由 inv_page.js 调 MPEdit.init */
+if(CFG&&(CFG.original||CFG.module)){
+  boot();
+  snapshot();
+  paint(on());
+}
+})();</script>
+<script src="inv_shell.js"></script>
+<!-- MPW:START -->
+<button class="mp-cfgb" id="mpCfgBtn" type="button" aria-label="设置"><span class="cfg-word">设置</span><span class="cfg-dots">⋯</span></button>
+<div class="mp-cfg" id="mpCfg">
+<h4>背景</h4>
+<div class="mp-row" data-g="theme">
+<button type="button" data-v="dark"><span class="sw" style="background:#0c0f14"></span><span class="lbl" style="color:var(--tx2)">深色</span></button>
+<button type="button" data-v="light"><span class="sw" style="background:#f6f5f1"></span><span class="lbl" style="color:var(--tx2)">浅色</span></button>
+</div>
+<h4 class="grp">编辑模式（改内容）</h4>
+<div class="mp-row" data-g="edit">
+<button type="button" data-v="off">关</button><button type="button" data-v="on">开</button>
+</div>
+</div>
+<script id="mpw-cfg-js">(function(){
+var btn=document.getElementById('mpCfgBtn'),box=document.getElementById('mpCfg');
+if(!btn||!box)return;
+/* 取值语义的唯一实现在注入层（CFG_CORE_JS，<head> 里先执行）：拿不到就说明产物混了版本，
+   宁可整面板不画，也不自己另写一套（那正是本文件曾经三份副本互相跑偏的来源）。 */
+if(!window.__mpCfg)return;
+/* 本页被别的文档用 iframe 嵌入时（门户 <iframe class="inv-frame"> 内嵌投资者索引页），
+   外层已有同一套设置，内层再画一颗会与它逐像素重合 → 点到的永远是外层那颗，表现为
+   「内层设置面板永远打不开，宽屏下肉眼可见两个 ⋯」（260922 体检 P0②）。
+   故内层不显示；设置由外层面板统一改，经 mp:cfg 广播回内层生效（见 MP_BRIDGE_JS）。 */
+try{if(window.self!==window.top){btn.style.display='none';box.style.display='none';return;}}catch(e){}
+/* ★ 261121 设置进顶部栏：把 ⋯ 搬进条的设置槽 `.mp-nav-set`（由 nav_kit.bar_html 输出，
+   全站每页都有，门户与子页同一个位置）。用户口径：「设置不应该浮于上面，而是应当在
+   顶部栏里，在所有的地方都是这样」。
+   槽不存在（老产物 / 该页没有条）时留在右上角浮层 —— 搬动是**增强**，不是前提，
+   所以没条的老页行为与从前完全一致，不会出现"设置没了"。
+   ⚠ 位置必须在这个 iframe 判断**之后**：内层页要把按钮藏起来，先藏再搬等于在条里
+     塞一个空槽（外观上是条末尾莫名多 26px 空白）。
+   ⚠ `.in-nav` 是显式标（样式见 theme_palette 的 `.mp-cfgb.in-nav`），而"在条里就不 fixed"
+     另由 `.mp-nav .mp-cfgb` 兜住：两套判据任一成立都不会浮回右上角。 */
+function placeSettings(){
+  var navSet=document.getElementById('mpNavSet');
+  if(navSet&&navSet.getClientRects().length){navSet.appendChild(btn);btn.classList.add('in-nav');}
+}
+placeSettings();
+document.addEventListener('mp:navready',placeSettings);
+/* 取值语义（读值 / 落盘 / 生效 / 比较）全部来自注入层的唯一实现 window.__mpCfg
+   （见本文件的 CFG_CORE_JS）：本脚本只管「界面」——按注册表画按钮、标出当前档、
+   把点击转成 __mpCfg.store + apply。面板里不再自己判空、自己 setItem、自己设 data-theme，
+   那些正是它当初与启动脚本、跨文档桥分成三份之后各自跑偏的地方。
+   设置注册表（config.SETTINGS）：本脚本不认识任何具体键名，只按 kind 分派。
+   新增一个可保存的设置项 = 注册表加一条 + cfg_ui 里生成按钮，这里与页面都不用改。 */
+var C=window.__mpCfg,S=C.S;
+function val(k){return C.val(k)}
+function store(k,v){C.store(k,v)}
+function apply(k,v){C.apply(k,v)}
+function snapshot(){return C.snapshot()}
+function mark(k){var n=box.querySelectorAll('[data-g="'+k+'"] button'),i;
+for(i=0;i<n.length;i++)n[i].className=(C.eqv(n[i].getAttribute('data-v'),val(k)))?'on':'';}
+function broadcast(){try{var f=document.querySelectorAll('iframe'),i,w;
+ for(i=0;i<f.length;i++){w=f[i].contentWindow;if(!w)continue;
+  try{w.postMessage({mp:'cfg',cfg:snapshot()},'*');}catch(e){}}}catch(e){}}
+function sync(){var k;for(k in S)mark(k);}
+function set(k,v){store(k,v);apply(k,v);mark(k);broadcast();}
+/* 保存设置：把当前生效值按注册表逐项落盘（等于默认值的项顺手删键，避免把默认值固化）。
+   有原生 Toast 就弹个准信，没有则就地改按钮文字。
+   桥能力一律查 back_kit 的 window.__mpCaps（A3），**不再数 apiVersion**。 */
+function saveAll(){var k;for(k in S)store(k,val(k));
+try{if(window.__mpCaps&&__mpCaps.toast&&window.MoneyNative){MoneyNative.toast('设置已保存');return;}}catch(e){}
+var b=box.querySelector('.mp-row[data-g="nat"] button[data-v="save"]');
+if(b){var t=b.textContent;b.textContent='已保存';setTimeout(function(){b.textContent=t;},1200);}}
+/* 长按「⋯」→ 原生维护菜单（导入更新包 / 重置为内置资料）：破坏性操作不进日常面板 */
+function maintenance(){try{if(window.__mpCaps&&__mpCaps.openMaintenance&&window.MoneyNative)
+ MoneyNative.openMaintenance();}catch(e){}}
+function close(){box.classList.remove('on');btn.classList.remove('on');}
+box.addEventListener('click',function(e){
+var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
+var g=b.parentNode.getAttribute('data-g'),v=b.getAttribute('data-v');
+if(g==='nat'){var N=window.MoneyNative,CP=window.__mpCaps;if(!N)return;
+if(v==='save'){saveAll();return;}                 /* 保存后不关面板，便于看反馈 */
+if(v==='maintenance'){close();maintenance();return;}
+if(v==='reload'&&(!CP||CP.reload)){try{N.reload();}catch(e){}}
+close();return;}
+if(S[g])set(g,v);});
+var lp=null,lpDone=false;
+btn.addEventListener('touchstart',function(){lpDone=false;clearTimeout(lp);
+lp=setTimeout(function(){lpDone=true;maintenance();},600);});
+btn.addEventListener('touchend',function(){clearTimeout(lp);});
+btn.addEventListener('touchcancel',function(){clearTimeout(lp);});
+btn.addEventListener('touchmove',function(){clearTimeout(lp);});
+btn.addEventListener('click',function(e){e.stopPropagation();
+if(lpDone){lpDone=false;return;}                  /* 长按已呼出维护菜单，别再顺手开关面板 */
+var on=box.classList.toggle('on');btn.classList.toggle('on',on);});
+document.addEventListener('click',function(e){
+if(!box.classList.contains('on'))return;
+if(box.contains(e.target)||btn.contains(e.target))return;close();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+/* 登记到全站返回栈（app/back_kit.py）：返回键 / Esc 都要能先退掉设置面板。
+   顺序 170 —— 它浮在右上、点空白即收，比地图那些整屏浮层轻。 */
+(function(){var f=window.__mpBackReg;
+ if(f){f('mpCfg',170,function(){return box.classList.contains('on');},close);return;}
+ (window.__mpBackQ=window.__mpBackQ||[]).push(['mpCfg',170,
+   function(){return box.classList.contains('on');},close]);})();
+var nat=box.querySelector('.mp-nat');
+if(nat){var N2=window.MoneyNative,CP=window.__mpCaps;
+ /* 这组按钮只需要 reload / toast 两个能力：按清单显示，别靠 available() 布尔盲猜；
+    老壳没有清单（capabilities 未暴露）时退回 available()，与从前行为一致。 */
+ var ok=!!(CP&&(CP.reload||CP.toast));
+ if(!ok){try{ok=!!(N2&&N2.available&&N2.available());}catch(e){ok=false;}}
+ window.__mpApi=0;try{window.__mpApi=(N2&&N2.apiVersion)?N2.apiVersion():0;}catch(e){}
+ var maintenanceButton=nat.querySelector('[data-v="maintenance"]');
+ if(maintenanceButton&&!(CP&&CP.openMaintenance))maintenanceButton.hidden=true;
+ if(!ok)nat.style.display='none';}
+sync();})();</script>
+<!-- MPW:END --></body>
+</html>

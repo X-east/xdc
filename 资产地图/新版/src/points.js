@@ -27,7 +27,7 @@ import { SPAN_CEIL, SPAN_MIN, zoomForSpan } from './camera.js';
 /** 点位数据文件（`资产地图/build_points_geojson.py` 生成）。
  *  ⚠ 路径走 base.distUrl —— 相对**模块**而不是相对页面（个股页在子目录下，
  *    写死 'dist/' 会 404 且不报错，见 base.js 文件头）。 */
-import { distUrl, tileUrlTemplate } from './base.js';
+import { distUrl, pmtilesTileTemplate } from './base.js';
 import { isLayerOn } from './store.js';
 /* PT_FILE：搜索缓存与探针基准仍读 geojson（渲染不读它，见 sources.js 文件头）。 */
 export const PT_FILE = {
@@ -315,7 +315,7 @@ export function isOv(v) { return v === true || String(v) === '1'; }
 export function pointSource(which) {
   return {
     type: 'vector',
-    tiles: [tileUrlTemplate('{z}/{x}/{y}.pbf')],
+    tiles: [pmtilesTileTemplate()],
     maxzoom: 5,
     minzoom: 0,
     promoteId: 'id',

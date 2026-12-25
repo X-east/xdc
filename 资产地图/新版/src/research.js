@@ -19,6 +19,19 @@ export function loadResearch(which, id) {
 }
 
 const number = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 12});
+// 261203：按量级自动选单位，统一留一位小数。亿吨 / 万吨 / 吨三档，
+// 源数据始终是吨，换算只发生在显示层，不动已核过的数字。
+// 小于 1 吨的保留有效数字（永平铜矿伴生金 0.229 吨），避免被抹成 0。
+const _tonnes1 = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 1});
+const _tonnesSmall = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 3});
+function fmtTonnes(value) {
+  if (value == null) return '—';
+  const abs = Math.abs(value);
+  if (abs < 1) return _tonnesSmall.format(value) + ' 吨';
+  if (abs >= 1e8) return _tonnes1.format(value / 1e8) + ' 亿吨';
+  if (abs >= 1e4) return _tonnes1.format(value / 1e4) + ' 万吨';
+  return _tonnes1.format(value) + ' 吨';
+}
 
 function addRow(list, label, value) {
   const row = el('div', 'ar-metric');
@@ -96,7 +109,7 @@ export function installResearchStyle() {
     .ar-focus-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
     .ar-focus-period{display:flex;align-items:center;flex-wrap:wrap;gap:.4em;margin:.45em 0}
     .ar-focus-period select{min-height:44px;max-width:100%;font:inherit;color:inherit;
-      background:var(--u-bg,var(--bg));border:1px solid var(--u-bd,var(--line));border-radius:.3em;padding:.2em .4em}
+      background:var(--bg);border:1px solid var(--u-bd,var(--line));border-radius:.3em;padding:.2em .4em}
     .ar-focus table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
     .ar-focus table caption{text-align:start;color:var(--u-tx2,var(--tx2));font-size:.85em}
     .ar-focus table :is(th,td){padding:.45em .22em;border-bottom:1px solid var(--u-bd,var(--line));text-align:end}
@@ -140,13 +153,13 @@ function metalTable(section, heading, unit, columns) {
   return body;
 }
 
-function fillMetalTable(body, rows) {
+function fillTable(body, rows) {
   body.replaceChildren();
   for (const [product, ...values] of rows) {
     const row = el('tr');
     const label = el('th', null, product);
     label.scope = 'row';
-    row.append(label, ...values.map(value => el('td', null, value == null ? '—' : number.format(value))));
+    row.append(label, ...values.map(value => el('td', null, value)));
     body.appendChild(row);
   }
 }
@@ -157,21 +170,52 @@ function renderPriorityDetail(host, record, {preview, onCompany, companyUrl}) {
   const {resources = [], operations = [], economics} = detail;
   const reports = new Map();
   for (const row of record.output) {
-    if (row.measure !== '产量' || row.unit !== '吨') continue;
+    if (!['产量', '销量'].includes(row.measure) || row.unit !== '吨') continue;
     if (!reports.has(row.period)) reports.set(row.period, []);
     reports.get(row.period).push(row);
   }
-  const firstPeriod = reports.keys().next().value;
-  const mainMetal = resources.find(row => row.product === primary);
-  const latest = reports.get(firstPeriod)?.find(row => row.product === primary);
+  // 默认报告期取最新，不按数据插入顺序（部分资产旧期在前）。
+  const firstPeriod = [...reports.keys()].sort((a, b) => {
+    const ra = reports.get(a)[0]?.periodRank ?? 0;
+    const rb = reports.get(b)[0]?.periodRank ?? 0;
+    return rb - ra;
+  })[0];
+  // 明细用精确品名（钨（WO₃）／锂精矿／白钨精矿），首屏主品种是简名，
+  // 统一按导出层给出的 productGroup 匹配，避免首屏显示「—」。
+  const group = detail.primaryGroup || primary;
+  const inGroup = row => row.product === primary || row.productGroup === group;
+  const mainMetal = resources.find(inGroup);
+  // 首屏产量优先取单矿/项目口径；只有合计口径时保留数值但必须带口径标注。
+  const periodRows = reports.get(firstPeriod) || [];
+  const mainRow = (rows, measure) => {
+    const matching = rows.filter(row => row.measure === measure && inGroup(row));
+    return matching.find(row => !row.scope && !/合计|集团|公司口径/.test(row.basis || '')) || matching[0];
+  };
+  const latest = mainRow(periodRows, '产量');
   const tonnes = (value, approximate = false) =>
-    value == null ? '—' : (approximate ? '约 ' : '') + number.format(value) + ' 吨';
+    value == null ? '—' : (approximate ? '约 ' : '') + fmtTonnes(value);
+  // scope 由导出层判定，前端只读：产量看 row.scope，资源量看 detail.resourceScope。
+  const scopeTag = scope => scope ? ' · ' + scope : '';
+  const withScope = (value, scope, approximate = false) =>
+    tonnes(value, approximate) + (value == null ? '' : scopeTag(scope));
+  const resourceScope = row => row?.resourcesScope ?? detail.resourceScope;
+  const reserveScope = row => row?.reservesScope ?? detail.resourceScope;
+  const geologyKpi = (value, scope, approximate) => withScope(value, [
+    mainMetal?.quantityForm === '金属量' ? '' : mainMetal?.quantityForm,
+    scope,
+  ].filter(Boolean).join(' · '), approximate);
+  // 日处理量同样按量级选单位（44,000 吨/日 → 4.4 万吨/日），
+  // 只把后缀换成「/日」，换算仍走 fmtTonnes。
   const formatRate = row => row.rate == null ? '' :
-    tonnes(row.rate, row.approximate) + (row.ratePeriod || '/日');
+    (row.approximate ? '约 ' : '') + fmtTonnes(row.rate) + (row.ratePeriod || '/日');
   if (preview) {
     const overview = el('dl', 'ar-metrics');
-    if (latest) addRow(overview, primary + '产量', tonnes(latest.value) + ' · ' + firstPeriod);
-    if (mainMetal?.resources != null) addRow(overview, primary + '资源量', tonnes(mainMetal.resources));
+    if (latest) addRow(overview, primary + '产量', withScope(latest.value, latest.scope) + ' · ' + firstPeriod);
+    const latestSales = mainRow(periodRows, '销量');
+    if (!latest && latestSales) addRow(overview, primary + '销量',
+      withScope(latestSales.value, latestSales.scope) + ' · ' + firstPeriod);
+    if (mainMetal?.resources != null) addRow(overview, primary + '资源量',
+      geologyKpi(mainMetal.resources, resourceScope(mainMetal), detail.resourceApproximate));
     if (overview.childElementCount) host.appendChild(overview);
     return;
   }
@@ -182,8 +226,8 @@ function renderPriorityDetail(host, record, {preview, onCompany, companyUrl}) {
   const metrics = el('dl', 'ar-focus-kpis');
   const output = addRow(metrics, primary + '产量', '').lastElementChild;
   const sales = addRow(metrics, primary + '销量', '').lastElementChild;
-  addRow(metrics, primary + '资源量', tonnes(mainMetal?.resources, detail.resourceApproximate));
-  addRow(metrics, primary + '储量', tonnes(mainMetal?.reserves, detail.reserveApproximate));
+  addRow(metrics, primary + '资源量', geologyKpi(mainMetal?.resources, resourceScope(mainMetal), detail.resourceApproximate));
+  addRow(metrics, primary + '储量', geologyKpi(mainMetal?.reserves, reserveScope(mainMetal), detail.reserveApproximate));
   const asOf = el('p', 'ar-asof');
   content.append(metrics, asOf);
 
@@ -199,8 +243,9 @@ function renderPriorityDetail(host, record, {preview, onCompany, companyUrl}) {
     if (economics.basis) content.appendChild(el('p', 'ar-asof', economics.basis));
   }
   if (record.equity.length) {
-    content.append(el('h3', null, '权益'), listOf(record.equity.map(row =>
-      row.name + ' ' + (row.share == null ? '比例待核' : row.share + '%'))));
+    content.append(el('h3', null, '权益与运营关系'), listOf(record.equity.map(row =>
+      [row.name + (row.share == null ? '' : ' ' + row.share + '%'),
+        row.basis || (row.share == null ? '比例待核' : '')].filter(Boolean).join(' · '))));
     if (detail.equityNote) content.appendChild(el('p', 'ar-asof', detail.equityNote));
   }
   if (operations.length || record.events.length) {
@@ -242,12 +287,16 @@ function renderPriorityDetail(host, record, {preview, onCompany, companyUrl}) {
     function renderPeriod() {
       const period = periodPicker.value;
       const rows = reports.get(period);
-      const main = rows.find(row => row.product === primary);
-      output.textContent = tonnes(main?.value);
-      sales.textContent = tonnes(main?.sales);
+      const main = mainRow(rows, '产量');
+      const sold = mainRow(rows, '销量');
+      output.textContent = withScope(main?.value, main?.scope);
+      sales.textContent = main?.sales == null ? withScope(sold?.value, sold?.scope)
+        : withScope(main.sales, main.salesScope || main.scope);
       asOf.textContent = ['产销 · ' + period,
         detail.resourceDate && '资源与储量 · ' + detail.resourceDate].filter(Boolean).join('　');
-      fillMetalTable(productionBody, rows.map(row => [row.product, row.value, row.sales]));
+      fillTable(productionBody, rows.map(row => row.measure === '销量'
+        ? [row.product, '—', withScope(row.value, row.scope)]
+        : [row.product, tonnes(row.value), row.salesScope ? withScope(row.sales, row.salesScope) : tonnes(row.sales)]));
       const evidence = [...new Set(rows.map(row =>
         [row.scope, row.basis].filter(Boolean).join(' · ')))].filter(Boolean);
       basis.replaceChildren();
@@ -256,6 +305,7 @@ function renderPriorityDetail(host, record, {preview, onCompany, companyUrl}) {
         appendEvidence(basis, line);
       });
     }
+    periodPicker.value = firstPeriod;
     periodPicker.addEventListener('change', renderPeriod);
     renderPeriod();
   } else {
@@ -264,13 +314,33 @@ function renderPriorityDetail(host, record, {preview, onCompany, companyUrl}) {
   }
   if (detail.productionNote || !reports.size)
     production.appendChild(el('p', null, detail.productionNote || '矿山实际产销量待核。'));
+  const mining = record.output.filter(row => row.measure === '采矿量');
+  if (mining.length) {
+    production.appendChild(el('h3', null, '采矿活动'));
+    const miningBody = metalTable(production, '采矿活动', '', ['期间', '采矿量', '口径']);
+    fillTable(miningBody, mining.map(row => [
+      row.period, number.format(row.value) + ' ' + row.unit,
+      [row.scope, row.basis].filter(Boolean).join(' · '),
+    ]));
+  }
   tables.appendChild(production);
   if (resources.length) {
     geology.appendChild(el('h3', null, '分品种资源量与储量'));
-    const resourceBody = metalTable(geology, '分品种资源量与储量', '金属量 · 单位：吨',
-      ['品种', '资源量', '储量']);
-    fillMetalTable(resourceBody, resources.map(row => [row.product, row.resources, row.reserves]));
+    const hasInferred = resources.some(row => row.inferred != null);
+    const resourceBody = metalTable(geology, '分品种资源量与储量', '按量级显示亿吨、万吨或吨',
+      hasInferred ? ['品种', '资源量', '推断资源量', '储量'] : ['品种', '资源量', '储量']);
+    const geologyCell = (value, row, scope, approximate) =>
+      withScope(value, [row.quantityForm, scope].filter(Boolean).join(' · '), approximate);
+    fillTable(resourceBody, resources.map(row => [
+      row.product,
+      geologyCell(row.resources, row, resourceScope(row), detail.resourceApproximate),
+      ...(hasInferred ? [geologyCell(row.inferred, row, resourceScope(row), detail.resourceApproximate)] : []),
+      geologyCell(row.reserves, row, reserveScope(row), detail.reserveApproximate),
+    ]));
     if (detail.resourceNote) geology.appendChild(el('p', 'ar-asof', detail.resourceNote));
+    tables.appendChild(geology);
+  } else if (detail.resourceNote) {
+    geology.append(el('h3', null, '资源量与储量'), el('p', 'ar-asof', detail.resourceNote));
     tables.appendChild(geology);
   }
   content.appendChild(tables);
@@ -313,11 +383,15 @@ export function renderResearch(host, record, {preview = false, onCompany, compan
         if (latest.has(key)) continue;
         latest.add(key);
       }
-      const suffix = [row.unit, row.scope].filter(Boolean).join(' · ');
+      // 只有以「吨」为原始单位的行才按量级换算；万吨/百万吨等原单位已自带量级，
+      // 再换算会出现「17.8 万吨 · 万吨」这种重复。
+      const isTon = row.unit === '吨';
+      const suffix = [isTon ? '' : row.unit, row.scope].filter(Boolean).join(' · ');
       const label = row.measure;
       const title = [row.period, row.product].filter(Boolean).join(' ');
       const key = title ? label + ' · ' + title : label;
-      addRow(list, key, [number.format(row.value), suffix].filter(Boolean).join(' '));
+      const value = isTon ? fmtTonnes(row.value) : number.format(row.value);
+      addRow(list, key, [value, suffix].filter(Boolean).join(' '));
     }
     const metrics = [...data.metrics].sort((a,b) =>
       (priority.includes(a.label) ? priority.indexOf(a.label) : priority.length) -

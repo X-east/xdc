@@ -639,7 +639,7 @@ export async function boot(opt) {
   if (!r.ok) {
     // 引擎起不来（多半是 WebGL 不可用）——把原因摆在页面上，不要静默白屏
     if (showProgress) progress.fail('地图引擎启动失败');
-    el.innerHTML = '<div style="padding:16px;font:13px/1.6 sans-serif;color:#e8eef7">'
+    el.innerHTML = '<div style="padding:16px;font:13px/1.6 sans-serif;color:#e6ebf2">'
       + '地图引擎启动失败：' + (r.error || '未知原因') + '</div>';
     return { ok: false, error: r.error };
   }
@@ -681,7 +681,7 @@ export async function boot(opt) {
   } catch (e) {
     console.error('[map2] 地图数据加载失败', e);
     if (showProgress) progress.fail('地图数据加载失败');
-    el.innerHTML = '<div style="padding:16px;font:13px/1.6 sans-serif;color:#e8eef7">'
+    el.innerHTML = '<div style="padding:16px;font:13px/1.6 sans-serif;color:#e6ebf2">'
       + '地图数据加载失败：' + (e && e.message ? e.message : String(e))
       + '<br><span style="font-size:11px;opacity:.75">检查 dist/ 数据文件是否齐全，或刷新重试。</span></div>';
     window.__mp2stage = 'data-load-failed';

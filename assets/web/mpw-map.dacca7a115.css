@@ -1,0 +1,295 @@
+/* 字号倍率：默认 1.0（标准），由右上角设置的「字体大小」改写 documentElement 上的同名变量 */
+:root{--mp-fs:1.0;
+  /* C（em/rem 字号）：根字号带倍率，rem/em 链随档位等比缩放（px 仍由 scale_fonts 改写）。
+     默认 16px*1=16px（标准），与 FS_DEFAULT 同步。改默认倍率只改 FS_DEFAULT 一处。 */
+  font-size:calc(16px*var(--mp-fs,1));
+  /* 派生令牌：统一源页写死的深色表面，切主题时随 html[data-theme] 一起变（深色默认值=源页原值，视觉不变） */
+  --header-bg:rgba(12,15,20,.88);
+  --line-soft:rgba(37,47,62,.55);
+  --ov06:rgba(255,255,255,.06);--ov03:rgba(255,255,255,.03);--ov02:rgba(255,255,255,.02);
+  --bg-grad:none;
+  /* 投资者页输入框等表面底色（派生令牌：深色=源页原值，切主题随 html[data-theme] 变） */
+  --inv-input:#10151d;
+  --card:#151b24;
+  --on-accent:#0c0f14;
+  --tx3:#78869a;--pending:#ae922d;--warn:#e5a93c;
+  --tx:#e6ebf2;--tx2:#9ba7b8;--accent:#5b9cf6;--mp-nav-accent:#5b9cf6;--mp-nav-accent:#5b9cf6;
+  --ink:#e6ebf2;--sub:#b6c4d8;--muted:#9ba7b8;--blue:#7fb2ff;
+  --red:#ff8a80;--green:#6ee7a8;--gold:#f5c542;--amber:#fbbf24;
+  --precious:#f59e0b;--nonfer:#38bdf8;--ferrous:#94a3b8;--newene:#10b981;
+  --coal:#a78bfa;--oilgas:#ff5781;--enchem:#fb923c;--chem:#22d3ee;
+  --hydro:#3896ff;--nuclear:#f59e0b;--thermal:#ff5c5c;--pumped:#a78bfa;
+  --ac-weak:rgba(91,156,246,.12);--ac-mid:rgba(91,156,246,.22);
+  --ac-strong:rgba(91,156,246,.35);--ac-line:rgba(91,156,246,.5);
+  /* 字体栈单一真相源（F2）：全站 UI 与等宽数字字体由 --mp-font / --mp-mono 一处定义 */
+  --mp-font:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI",sans-serif;
+  --mp-mono:"JetBrains Mono","Cascadia Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+html[data-theme="light"]{--bg:#f6f5f1;--bg2:#ffffff;--card:#ffffff;--line:#e3e0d6;
+  --panel:#efede6;--panel2:#ffffff;--line2:#d2cec2;
+  --tx:#181c22;--tx2:#525c6a;--tx3:#646e7c;--accent:#1b5ec7;--mp-nav-accent:#1b5ec7;--mp-nav-accent:#1b5ec7;
+  --card2:#efede6;--up:#b82925;--down:#0f7b3f;
+  --gold:#915d06;--green:#1b7842;--red:#be382b;--amber:#a94e08;
+  --muted:#525c6a;--sub:#5e6673;--cyan:#127281;--pending:#7c611a;--warn:#985404;
+  --stock:#0e8a68;--inv:#6346cc;--quan:#a66800;--newb:#b81856;--topic:#0e6f8a;
+  --live:#c93d24;
+  --ink:#181c22;--blue:#1b5ec7;
+  --header-bg:rgba(246,245,241,.9);--line-soft:rgba(227,224,214,.75);
+  --ov06:rgba(24,28,34,.045);--ov03:rgba(24,28,34,.025);--ov02:rgba(24,28,34,.016);
+  --bg-grad:none;
+  --inv-input:#ffffff;
+  --ac-weak:rgba(27,94,199,.1);--ac-mid:rgba(27,94,199,.18);
+  --ac-strong:rgba(27,94,199,.28);--ac-line:rgba(27,94,199,.45);
+  --on-accent:#ffffff;
+  --bg0:#efede6;
+  --bg1:#eae7de;
+  --panel3:#e8e5dc;
+  --gradTop:#f2f0ea;
+  --gradBot:#ece9e1;
+  --surfA:#efede6;
+  --surfB:#f2f0ea;
+  --surfC:#f2f0ea;
+  --navLine:#e3e0d6;
+  --surfD:#f2f0ea;
+  --surfE:#f2f0ea;
+  --surfF:#f2f0ea;
+  --surfG:#f2f0ea;
+  --surfH:#f2f0ea;
+  --surfI:#ebe8df;
+  --surfJ:#ebe8df;
+  --surfK:#ebe8df;
+  --surfL:#f2f0ea;
+  --bdC:#d2cec2;
+  --bdB:#d2cec2;
+  --bdA:#d2cec2;
+  --bdH:#d2cec2;
+  --bdD:#d2cec2;
+  --bdE:#d2cec2;
+  --bdF:#d2cec2;
+  --bdG:#d2cec2;
+  --bd:#d2cec2;
+  --bg3:#ebe8df;
+  --tx2b:#525c6a;
+  --tx2c:#525c6a;
+  --tx2d:#525c6a;
+  --tx2e:#525c6a;
+  --link:#1b5ec7;
+  --linkLt:#1b5ec7;
+  --acB:#1b5ec7;
+  --acC:#1b5ec7;
+  --pos:#b82925;
+  --neg:#0f7b3f;
+  --violet2:#6346cc;
+  --violetLt:#9d86e8;
+  --viB:#6346cc;
+  --viC:#6346cc;
+  --viD:#6346cc;
+  --viE:#6346cc;
+  --viF:#6346cc;
+  --shade:rgba(24,28,34,.1);
+  --thermalEnd:#d62839;
+  --amberDk:#b37400;
+  --pos22:#b8292522;
+  --blue33:#1b5ec733;
+  --blue88:#1b5ec788;
+  --te88:#d6283988;
+  --pre06:#b374000d;
+  --pre13:#b3740022;
+  --pre33:#b3740055;
+}
+/* 切主题时 body 用各自渐变令牌（深色默认也走令牌，保证三段主题解耦一致）。
+   实体底色单独给 background-color=--bg，与原生状态栏报色同源：只写渐变的话
+   computed backgroundColor 是透明，主题守卫读不到底色，THEME_BAR 与 CSS 会各改一半而不自知。 */
+html[data-theme] .stats span{background:rgba(0,0,0,.045);}
+html[data-theme] .note{background:rgba(0,0,0,.02);}
+html[data-theme] .card:hover,html[data-theme] .sk:hover{box-shadow:0 10px 26px rgba(0,0,0,.1);}
+/* 详情页的吸顶目录给右上角设置按钮让位（祖先选择器抬高优先级，不受注入位置影响） */
+html body .inv-toc{padding-right:40px;}
+/* ── 右上角「⋯」设置 ── */
+/* z-index 取 1000/1001：设置按钮是 App 的**全局界面层**，必须盖过页面自己的吸顶导航。
+   取值依据（260922 实测各页 chrome 的最高层）：
+   - 页面自带 chrome 最高 200（地图页抽屉/图例）、投资者页吸顶目录 45 —— 1000 稳在其上；
+   - 页面条（nav_kit）是正常流内元素、不给 z-index，按构造不会与之冲突；
+   - 再往上就是 echarts 内部 tooltip 的 9999999（库自己管理，别去抢）。
+   此前是 95/96，被 inject_portal_nav 注入的 #wb-nav（z-index:99990）完全压死，
+   表现为「京东方A与TCL科技-可视化网页版」上按钮点不中（260922 体检 P0①）；
+   该条已随 nav_kit 统一删除，这里只要保证不为页面 chrome 所盖即可。 */
+/* ── 设置面板 / 设置按钮 / 底部模块栏（注入层，260930 需求#7 起**跟随字号档位**）──
+   用户要求：「字体大小的设置影响范围是全局，也要包括设置本身」。
+   这几条原先写死 px（11.5 / 12 / 13 / 17），因为它们由 enhance_pages() 在
+   scale_fonts() **之后**注入 —— 构建期改写够不着，就一直不参与缩放
+   （build_content.py 里那句「面板自己的 px 不该被缩放」是本次之前的口径，已作废）。
+
+   本段由 enhance_pages() 注入、顺序在 scale_fonts() **之后**，构建期改写够不着，
+   所以这里必须**自己**写 calc(Npx*var(--mp-fs,1))，不能指望被自动改写。
+   改动本段时请勿把它挪到 scale_fonts() 之前：前移会让这些 calc 被 px 改写二次加工。
+   （261006-110 R4 之前另有一条「本段含 --mp-fs 会命中幂等判据」的理由，R4 把判据换成
+   根标签上的显式 mark 后已作废 —— 见 build_content.MP_SCALED_ATTR / _html_tag_has_attr。
+   注意：本注释**故意不写字面属性名**，免得又给「全文搜 mark 名」的旧判据喂料。） */
+.mp-cfgb{position:fixed;top:8px;right:8px;z-index:1000;width:32px;height:32px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx2);
+  font-family:inherit;font-size:calc(17px*var(--mp-fs,1));line-height:1;cursor:pointer;opacity:.72;
+  box-shadow:0 2px 10px rgba(0,0,0,.18);}
+/* ★ 261121「设置进顶部栏」：上面那条 fixed 定位现在只是**兜底**（App 内无全站条时
+   仍在右上角显示 ⋯ 图标，保留长按原生维护菜单的习惯）。
+   CFG_SCRIPT 把按钮搬进条的设置槽 `.mp-nav-set` 后，加 `.in-nav`：
+   外观整个换成**和模块 tab 同级别的文字入口** —— 显示「设置」、去掉方块边框/阴影、
+   字号色值全部对齐 `.mp-nav .mp-nav-tabs a`，不再是一个突出的孤立图标。
+   两套选择器都留：`.mp-nav .mp-cfgb` 管"在条里"这个事实，`.mp-cfgb.in-nav` 是脚本
+   主动打的标，任一命中即可（搬动失败时也不会退回方块）。 */
+.mp-cfgb .cfg-word{display:none;}
+.mp-cfgb .cfg-dots{display:inline;}
+.mp-nav .mp-cfgb .cfg-word,.mp-cfgb.in-nav .cfg-word{display:inline;}
+.mp-nav .mp-cfgb .cfg-dots,.mp-cfgb.in-nav .cfg-dots{display:none;}
+.mp-nav .mp-cfgb,.mp-cfgb.in-nav{position:static;top:auto;right:auto;
+  width:auto;height:auto;min-width:0;padding:0 .5em;
+  border:0;border-radius:6px;background:transparent;box-shadow:none;opacity:1;
+  display:inline-flex;align-items:center;min-height:26px;
+  font-family:inherit;font-size:calc(.92rem*var(--mp-fs,1));line-height:1.5;
+  color:var(--tx2,var(--sub,var(--tx,currentColor)));}
+.mp-nav .mp-cfgb:hover,.mp-cfgb.in-nav:hover{color:var(--mp-nav-accent,var(--accent,var(--blue,#1b5ec7)));text-decoration:underline;}
+.mp-nav .mp-cfgb.on,.mp-cfgb.in-nav.on{background:color-mix(in srgb,var(--mp-nav-accent,var(--accent,#1b5ec7)) 12%,transparent);color:var(--mp-nav-accent,var(--accent,var(--blue,#1b5ec7)));font-weight:600;}
+.mp-cfgb:active,.mp-cfgb.on{color:var(--accent);}
+/* 面板从**条的下沿**弹出（不是写死 46px）：按钮搬进条后，46px 会盖住条底边、
+   在字号档位调大（条变高）时还会压住条本身。right 仍贴 8px —— 条内的 ⋯ 就在右侧。 */
+.mp-cfg{position:fixed;top:calc(var(--mp-nav-h,38px) + 8px);right:8px;z-index:1001;width:238px;display:none;
+  background:var(--card);border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 14px 34px rgba(0,0,0,.28);padding:13px;
+  /* 设置项会随注册表增长（背景/字号/入口开关…），小屏改字号后更容易顶出屏幕 → 限高可滚。
+     ★ 261121：限高同样改成跟条高走（原写 `100vh - 58px` 是按 top:46px 手算的常量，
+       条高随字号档位变时会算错：大档位 → 面板底部被切掉一截且滚不到）。 */
+  max-height:calc(100vh - var(--mp-nav-h,38px) - 20px);overflow:auto;overscroll-behavior:contain;}
+.mp-cfg.on{display:block;}
+/* 「编辑模式」这组只在**有编辑能力的页面**显示（那个 class 由编辑内核注入时挂上），
+   免得普通内容页出现一个点了没反应的开关。规则必须放这里（设置层）而不是编辑内核 ——
+   后者只注入「声明了源快照」的页，放它那儿就管不到普通页，门户会照样露出这组。
+   ⚠ 本注释**故意不出现**编辑内核的声明标记名：本文件注入全站，若注释里提到它，
+     按标记名做判据的注入器会把每页都误判成「有编辑能力」。 */
+html:not(.mp-has-edit) .mp-cfg [data-g="edit"]{display:none;}
+.mp-cfg h4{font-size:calc(11.5px*var(--mp-fs,1));font-weight:700;color:var(--tx3);letter-spacing:.5px;margin:0 0 7px;}
+.mp-cfg h4.grp{margin-top:13px;}
+.mp-cfg .mp-row{display:flex;gap:5px;}
+.mp-cfg .mp-row button{flex:1 1 0;background:transparent;border:1px solid var(--line);
+  color:var(--tx2);border-radius:8px;padding:6px 0;cursor:pointer;font-family:inherit;
+  font-size:calc(12px*var(--mp-fs,1));white-space:nowrap;}
+.mp-cfg .mp-row button.on{border-color:var(--mp-nav-accent,var(--accent));color:var(--mp-nav-accent,var(--accent));font-weight:700;
+  background:color-mix(in srgb,var(--mp-nav-accent,var(--accent)) 10%,transparent);}
+.mp-cfg .mp-row.fs button{font-size:calc(13px*var(--mp-fs,1));}
+.mp-cfg .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;
+  vertical-align:-1px;border:1px solid rgba(127,127,127,.5);}
+.mp-bb{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;
+  background:var(--bg2);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);}
+.mp-bb button{flex:1 1 0;background:transparent;border:0;color:var(--tx3);
+  font-family:inherit;font-size:calc(11.5px*var(--mp-fs,1));padding:8px 2px 9px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mp-bb button i{font-size:calc(17px*var(--mp-fs,1));font-style:normal;line-height:1;}
+.mp-bb button.on{color:var(--accent);font-weight:600;}
+/* 底栏自身变高（字号档位调大）时正文要跟着让位：76px 是「默认档」下的底栏高度，
+   故同样按倍率走，否则「大」档下底栏会压住最后一行内容。 */
+html.mp-has-bb body{padding-bottom:calc(76px*var(--mp-fs,1));}
+/* 底栏是 position:fixed 的浮层，上面那条 padding-bottom 只能让**文档流**让位，
+   管不到同样 fixed 的页面内浮动按钮（研报页的「回到顶部」.totop 是 right:18px;bottom:18px）
+   —— 它会正好被底栏压住。这里把已知的浮动按钮统一抬到底栏之上。 */
+html.mp-has-bb .totop,html.mp-has-bb .backtop,html.mp-has-bb .back-to-top{
+  bottom:calc(88px*var(--mp-fs,1) + env(safe-area-inset-bottom,0px))!important;}
+@media(min-width:900px){.mp-bb{max-width:680px;margin:0 auto;border-radius:14px 14px 0 0;
+  border-left:1px solid var(--line);border-right:1px solid var(--line);}}
+/* 资源/电源大类色（260922-12 从 MAP_CHROME_CSS 上移到全局层）：地图 DOM 侧（图例底色、
+   分类左边框、底栏 #foot 的计数文字）与个股页的矿区清单分组点都读这些变量，
+   原先 light 都没覆盖 → 浅底上仍是深色主题的亮色（实测 1.95~2.96，读不清）。
+   这组深色值在浅色页底 #e9eef4 上 ≥4.6，浅色页共用这一份
+   （同一语义不写两份，日后改也只改这里）。取值由 tools/_pick_cate_colors.py 求同色相最亮达标档。
+   画布配色走 MAP_PALETTE（JS，那里的浅色值是给画布标记点挑的，不保证文字反差），不读这几个变量。
+   深色主题不带 data-theme，不匹配本选择器；两张图各自 style.css 的 :root 里定义的那几个
+     沿用原值（渲染逐值不变），没定义的由 app.js 写 var(--k, 深色字面量) 的兜底顶住。
+   12 个键 = 两张图类别集合的并集：硬资产 8 个（多 enchem）+ 电力 4 个（hydro/nuclear/thermal/pumped）。
+   nuclear 与 precious、pumped 与 coal 的深色原值本来就相同（源页写的就是同一个色），
+   故这里取值也相同 —— 不是笔误。 */
+html[data-theme]{--precious:#8e5c06;--nonfer:#206e90;--ferrous:#5f6876;--newene:#0a7653;
+  --coal:#6e5ca5;--oilgas:#be3149;--chem:#126e7c;--enchem:#975824;
+  --hydro:#235ddd;--nuclear:#8e5c06;--thermal:#ba3535;--pumped:#6e5ca5;}
+
+/* 本样式表**只装地图页独有的 DOM chrome**（图例/右上按钮/tooltip/聚焦条）。
+   260922-12 瘦身：原先这里还有 ~130 行 light 的通用表面令牌（--bg0 / --surfA… / --bd 系列
+   与 --link 等）以及 12 个资源大类色 —— 那批已整体上移到 THEME_CSS（见该常量 light 段注释），
+   因为它不只地图页用得上：个股研究页直接复用地图 style.css，缺了这些令牌就落回深色原值。
+   留在这里的 --mp-chrome-bg / --mp-tip-bg 只被下面三条规则读，确实是地图页专属，故不上移。
+   写注释时**绝不能出现星号加斜杠**（注释提前闭合）：260923 实测，注释里写「--bd星号斜杠」
+   会让紧随其后的 html[data-theme="light"]{…} 被当成无效选择器整块丢弃 —— 症状极怪：
+   深色正常、**唯独浅色主题那一块翻不过来**（app_ui_check 的 chrome 底色三项里挂掉亮色一项）。
+   文件末尾的 assert_css_sane() 会拦住这类注释。 */
+html[data-theme="light"]{
+  --mp-chrome-bg:rgba(255,255,255,.95);
+  --mp-tip-bg:rgba(255,255,255,.97);
+}
+/* 地图 DOM chrome 的底色：图例 / 右上按钮 / tooltip / 聚焦条原在 style.css 里把底写死成深色，
+   文字色却走 --tx/--tx2 令牌 —— 浅色主题下字翻成深色而底仍深，深底深字直接不可读（看着就是黑块）。
+   改由令牌控制；深色主题不给这两个令牌，靠 fallback 保持原值（深色渲染逐值不变）。 */
+#legend,.nbtn{background:var(--mp-chrome-bg,rgba(15,21,32,.93))}
+#tip{background:var(--mp-tip-bg,rgba(13,20,32,.97))}
+#focusBar{background:var(--mp-chrome-bg,rgba(20,32,52,.96))}
+
+
+/* ── 全站响应式基类：一份规则管所有网页端页面 ─────────────────────
+   审计方式：app/tests/_responsive_audit.mjs 逐页在 390/768/1104/1440 量
+   documentElement.scrollWidth 与关键容器实际列数，结果见当日工作日志。 */
+/* 媒体对象不得撑破所在页：地图/研报里的大图、画布、内嵌页统一限宽。 */
+img,svg,video,canvas,iframe{max-width:100%;}
+/* 地图侧栏收起时是 translateX(100%) 滑到视口外；#ui 不裁剪会让整个文档
+   多出 550px 横向滚动（1104 视口实测 scrollWidth=1654）。这里在 UI 根裁剪，
+   不影响地图画布本身（画布是 #ui 的兄弟节点）。 */
+#ui,.u-root{overflow:hidden;}
+/* 宽表由 TABLE_WRAP_JS 包一层 .mp-table-scroll；table 自身保持 display:table，
+   否则 thead/tbody 会各自计算列宽而错位（261121 合成页实测 th 123 / td 170）。 */
+.mp-table-scroll{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+@media(max-width:760px){
+  .mp-table-scroll table{min-width:max-content;}
+  /* 侧栏宽度由 ui.js  inline 写死 550px；手机上必须让位给地图本体。 */
+  .u-side{--u-side-w:min(550px,calc(100vw - 24px))!important;}
+}
+
+:root{color-scheme:dark;}
+html[data-theme]{color-scheme:light;}
+html .mp-nav,.app-nav{background:var(--header-bg);overflow:visible;}
+html .app-nav .brand{display:inline-flex;color:var(--mp-nav-accent);}
+html :is(.mp-nav-tabs,.app-nav .tabs) a:hover,
+html :is(.mp-nav-tabs,.app-nav .tabs) a[aria-current],
+html :is(.mp-nav,.app-nav) .mp-nav-set .mp-cfgb:is(:hover,.on){
+  color:var(--mp-nav-accent);background:color-mix(in srgb,var(--mp-nav-accent) 14%,transparent);
+  text-decoration:none;}
+html .mp-nav .mp-nav-crumb:not(:has(a)),
+html .mp-nav .mp-nav-crumb b,html .mp-nav .mp-nav-crumb i:last-of-type:has(+b){display:none;}
+html .mp-nav a.mp-nav-home{color:var(--mp-nav-accent);}
+html :is(.mp-nav,.app-nav) :focus-visible{outline:2px solid var(--mp-nav-accent);outline-offset:-2px;}
+html :is(.mp-nav-tabs,.app-nav .tabs){overflow:visible;flex-wrap:wrap;}
+html .app-nav,html .mp-nav:has(>.mp-nav-tabs){height:auto;min-height:var(--mp-nav-h,38px);}
+html .mp-nav .mp-nav-tabs{flex:0 1 auto;}
+html :is(.mp-nav-tabs,.app-nav .tabs)>.mp-industry-source{display:none;}
+.mp-industry-trigger{
+  display:inline-flex;align-items:center;gap:.35em;min-height:26px;padding:0 .5em;
+  border:0;border-radius:6px;background:transparent;color:var(--tx2,var(--tx));
+  font:inherit;font-size:calc(.92rem*var(--mp-fs,1));white-space:nowrap;cursor:pointer;
+}
+.mp-industry-trigger:is(:hover,[aria-expanded="true"]),
+.mp-industry-trigger.mp-industry-current{
+  color:var(--mp-nav-accent);background:color-mix(in srgb,var(--mp-nav-accent) 14%,transparent);
+}
+.mp-industry-trigger.mp-industry-current{font-weight:600;}
+.mp-industry-panel{
+  position:fixed;inset:auto;margin:0;width:min(15rem,calc(100vw - 16px));
+  max-height:calc(100dvh - 7rem);overflow:auto;padding:.35rem;
+  border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+.mp-industry-panel:popover-open{display:grid;gap:2px;}
+html :is(.mp-nav-tabs,.app-nav .tabs) .mp-industry-panel a{
+  display:flex;min-height:36px;padding:0 .65em;color:var(--tx);
+}
+.mp-industry-status{padding:.3em .65em;font-size:.85em;color:var(--tx2);}
+@media(max-width:930px){
+  html .mp-nav:has(>.mp-nav-tabs),html .app-nav .app-nav-in{flex-wrap:wrap;gap:.25em .6em;}
+  html :is(.mp-nav-tabs,.app-nav .tabs){order:2;flex:1 0 100%;}
+  html .mp-nav .mp-nav-crumb,html .mp-nav .mp-nav-sib{order:3;}
+  html :is(.mp-nav,.app-nav) .mp-nav-set{margin-inline-start:auto;}
+}

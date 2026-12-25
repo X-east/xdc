@@ -1,14 +1,14 @@
 :root{
-  --bg:#0a0e17; --bg2:#0f1520; --panel:#131b28; --panel2:#182233;
-  --line:#243044; --line2:#2f3d54;
-  --tx:#e8eef7; --tx2:#9fb0c8; --tx3:#64748b;
-  --accent:#4a9eff;
+  --bg:#0c0f14; --bg2:#11161f; --panel:#11161f; --panel2:#151b24;
+  --line:#252f3e; --line2:#313e52;
+  --tx:#e6ebf2; --tx2:#9ba7b8; --tx3:#78869a;
+  --accent:#5b9cf6;
   --precious:#f59e0b; --nonfer:#38bdf8; --ferrous:#94a3b8;
   --newene:#10b981; --coal:#a78bfa; --oilgas:#f43f5e; --chem:#22d3ee;
-  --panel:#0e1725;
-  --panel2:#182233;
-  --bg:#0a0f17;
-  --accent:#4a9eff;
+  --panel:#11161f;
+  --panel2:#151b24;
+  --bg:#0c0f14;
+  --accent:#5b9cf6;
   --coal:#a78bfa;
   --precious:#f59e0b;
   --ferrous:#94a3b8;
@@ -48,9 +48,9 @@
   --linkLt:#7cc0ff;
   --acB:#3d8ae8;
   --acC:#2f6fd0;
-  --warn:#fbbf24;
-  --pos:#34d399;
-  --neg:#f87171;
+  --warn:#e5a93c;
+  --pos:#ff6b6b;
+  --neg:#3fb950;
   --violet2:#8b6fd4;
   --violetLt:#c4b5fd;
   --viB:#4b3a7a;
@@ -183,8 +183,8 @@ body{
 .kv .v.na{color:var(--tx3);font-style:italic}
 .kv .v.hl{color:var(--warn)}
 /* 全屏档案的分组标题：小卡只给关键数，完整字段在这里按用途分段 */
-.sec-t{margin:16px 0 7px;padding-top:11px;border-top:1px solid var(--line,#2f3d54);
-  font-size:.86em;font-weight:600;color:var(--accent,#4a9eff);letter-spacing:.3px}
+.sec-t{margin:16px 0 7px;padding-top:11px;border-top:1px solid var(--line);
+  font-size:.86em;font-weight:600;color:var(--accent);letter-spacing:.3px}
 .sec-t:first-child{margin-top:0;padding-top:0;border-top:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 12px}

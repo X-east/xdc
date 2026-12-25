@@ -12,6 +12,7 @@
    ⚠ 引擎实例**不对外暴露**（不返回 map 对象）：一旦别人能拿到实例，
      解耦就退化成了"约定"，迟早有人绕过本模块直接调它。 */
 import * as ML from '../vendor/maplibre/6.11.2/maplibre-gl.mjs';
+import { Protocol as PMTilesProtocol } from '../vendor/pmtiles/4.5.0/pmtiles.mjs';
 /* 缩放上下限要按「可见跨度」口径换算（zoom ↔ span），口径只在 camera.js 一处。
    ⚠ camera.js 是纯函数（不 import engine.js），不成环。
    ★ 261117 阶段1：删掉经度钳制后不再需要 spanForZoom（那是钳制专用）。 */
@@ -23,6 +24,11 @@ const MapCtor = ML.Map;
 if (typeof MapCtor !== 'function') {
   throw new Error('engine.js: 未从 maplibre-gl.mjs 取到 Map 构造器（导出名变了？）');
 }
+
+/* 注册 PMTiles 自定义协议（Phase 4b：全图瓦片收敛为单文件 tiles/assets.pmtiles，
+   由 serve.py / probe_kit / run_all 提供 HTTP Range 206）。仅在此模块注册一次。 */
+const _pmtilesProtocol = new PMTilesProtocol();
+ML.addProtocol('pmtiles', _pmtilesProtocol.tile);
 
 /* 引擎默认参数置顶。改行为改这里，不要在调用点各写一份。 */
 

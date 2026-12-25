@@ -425,7 +425,7 @@ function ensureStyle() {
        视觉像"这一行的名字"（透明底、无边框），但可点 —— 关掉整层点。
        原来它在 ⚙ 浮层里，既盖住 chips 又与行首标签重复，用户完全不知道那是啥。 */
     '.h-lb{flex:0 0 auto;display:inline-flex;align-items:center;gap:.25em;',
-    '  min-height:var(--u-hit-min,24px);padding:0 .45em;',
+    '  min-height:var(--u-hit-min);padding:0 .45em;',
     '  border-radius:.95em;border:1px solid transparent;background:transparent;',
     '  color:var(--u-tx2);font-size:.72em;-webkit-tap-highlight-color:transparent;}',
     '.h-lb:hover{background:var(--u-panel2);}',
@@ -438,9 +438,9 @@ function ensureStyle() {
     '  background:var(--u-panel);border:1px solid var(--u-bd);}',
     /* ★ 261118 UI 体检：命中区读 --u-hit-min（#ui 上定义，24px/触屏 44px；见 ui.js）。
        原 height:1.6em 在偏小档只有 ~18px；fallback 24px 防 hud 独立加载时变量缺失。 */
-    '.h-sg{min-height:var(--u-hit-min,24px);padding:0 .5em;border:0;border-radius:.7em;background:transparent;',
+    '.h-sg{min-height:var(--u-hit-min);padding:0 .5em;border:0;border-radius:.7em;background:transparent;',
     '  color:var(--u-tx3);font-size:.72em;-webkit-tap-highlight-color:transparent;}',
-    '.h-sg.on{background:var(--u-accent);color:var(--u-on-accent,#0b1119);}',
+    '.h-sg.on{background:var(--u-accent);color:var(--u-on-accent);}',
     /* 统计行 */
     '.h-stat{font-size:.68em;color:var(--u-tx3);line-height:1.5;}',
     '.h-stat b{color:var(--u-tx2);font-weight:500;font-size:1.15em;}',
@@ -479,7 +479,7 @@ function ensureStyle() {
     '.h-nbox h4{font-size:.98em;color:var(--u-tx);margin:1.1em 0 .3em;}',
     '.h-nbox details{margin:.5em 0;}',
     '.h-nbox summary{cursor:pointer;padding:.35em .5em;border-radius:.4em;background:var(--u-panel2);',
-    '  color:var(--u-tx2);font-size:.88em;min-height:var(--u-hit-min,24px);}',
+    '  color:var(--u-tx2);font-size:.88em;min-height:var(--u-hit-min);}',
     '.h-nbox summary:focus-visible{outline:2px solid var(--u-accent);}',
     '.h-nbox p,.h-nbox ul{margin:.4em 0;}',
     '.h-nbox ul{padding-left:1.1em;}',

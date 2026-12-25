@@ -23,8 +23,8 @@ let _pct = null;
 let _state = 'hidden';   // hidden | showing | done | fail
 let _hideTimer = null;
 
-/* 样式只注入一次。配色跟随全局主题令牌（地图页三主题均为深色画布），
-   每个令牌都带深色兜底值 —— 即使主题脚本尚未就绪也有正确视觉。 */
+/* 样式只注入一次。配色跟随全局主题令牌（由 ui.js 的 paintVars 写到根元素，
+   这里不手抄兜底色；进度条挂在 body 下也能读到 :root 上的 --u-*）。 */
 function css() {
   if (document.getElementById('mpLoadCss')) return;
   const s = document.createElement('style');
@@ -32,22 +32,22 @@ function css() {
   s.textContent = [
     '#' + ID + '{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9000;',
     '  width:min(320px,72vw);padding:14px 16px 13px;border-radius:12px;pointer-events:none;',
-    '  background:var(--u-panel-solid,rgba(16,24,38,.94));',
-    '  border:1px solid var(--u-bd,rgba(120,150,190,.28));',
-    '  box-shadow:0 8px 28px rgba(0,0,0,.45);color:var(--u-tx,#e8eef7);',
+    '  background:var(--u-panel-solid);',
+    '  border:1px solid var(--u-bd);',
+    '  box-shadow:0 8px 28px rgba(0,0,0,.45);color:var(--u-tx);',
     '  font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;',
     '  opacity:0;transition:opacity .25s ease,transform .25s ease;}',
     '#' + ID + '.on{opacity:1;}',
     '#' + ID + '.out{opacity:0;transform:translateX(-50%) translateY(-8px);}',
     '#' + ID + ' .mp-load-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px;}',
     '#' + ID + ' .mp-load-t{font-weight:600;font-size:12.5px;}',
-    '#' + ID + ' .mp-load-n{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--u-tx2,#9fb0c5);}',
+    '#' + ID + ' .mp-load-n{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--u-tx2);}',
     '#' + ID + ' .mp-load-track{height:5px;border-radius:3px;overflow:hidden;',
-    '  background:var(--u-bd,rgba(120,150,190,.22));}',
+    '  background:var(--u-bd);}',
     '#' + ID + ' .mp-load-bar{height:100%;width:0;border-radius:3px;',
-    '  background:var(--u-accent,#7aa2ff);transition:width .2s ease;}',
-    '#' + ID + ' .mp-load-sub{margin-top:7px;font-size:11px;color:var(--u-tx3,#7f92aa);min-height:1em;}',
-    '#' + ID + '.fail .mp-load-bar{background:var(--u-neg,#ff6b6b);}',
+    '  background:var(--u-accent);transition:width .2s ease;}',
+    '#' + ID + ' .mp-load-sub{margin-top:7px;font-size:11px;color:var(--u-tx3);min-height:1em;}',
+    '#' + ID + '.fail .mp-load-bar{background:var(--u-neg);}',
     '@media (prefers-reduced-motion:reduce){#' + ID + '{transition:none;}#' + ID + ' .mp-load-bar{transition:none;}}',
   ].join('');
   document.head.appendChild(s);

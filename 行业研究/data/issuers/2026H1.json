@@ -22,6 +22,11 @@
         "operatingCash": 262.63,
         "capex": 35.46
       },
+      "derived": {
+        "netMargin": 9.47,
+        "cashRatio": 2.21,
+        "freeCashFlow": 227.17
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh601600&layer=hard"
     },
@@ -45,6 +50,11 @@
         "operatingCash": 221.49,
         "capex": 37.01
       },
+      "derived": {
+        "netMargin": 19.67,
+        "cashRatio": 1.29,
+        "freeCashFlow": 184.48
+      },
       "legacyUrl": "/个股研究/stock.html?code=hk01378&layer=hard"
     },
     "002379": {
@@ -66,6 +76,11 @@
         "netProfit": 156.45,
         "operatingCash": 187.01,
         "capex": 20.76
+      },
+      "derived": {
+        "netMargin": 18.09,
+        "cashRatio": 1.2,
+        "freeCashFlow": 166.25
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz002379&layer=hard"
@@ -90,6 +105,11 @@
         "operatingCash": 83.77,
         "capex": 2.06
       },
+      "derived": {
+        "netMargin": 21.97,
+        "cashRatio": 1.09,
+        "freeCashFlow": 81.71
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz000807&layer=hard"
     },
@@ -111,6 +131,11 @@
         "netProfit": 47.81,
         "operatingCash": 72.0,
         "capex": 2.44
+      },
+      "derived": {
+        "netMargin": 19.29,
+        "cashRatio": 1.51,
+        "freeCashFlow": 69.56
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz000933&layer=hard"
@@ -134,6 +159,11 @@
         "operatingCash": 40.15,
         "capex": 4.64
       },
+      "derived": {
+        "netMargin": 23.85,
+        "cashRatio": 0.96,
+        "freeCashFlow": 35.51
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz002532&layer=hard"
     },
@@ -155,6 +185,11 @@
         "netProfit": 52.93,
         "operatingCash": 83.94,
         "capex": 16.58
+      },
+      "derived": {
+        "netMargin": 22.13,
+        "cashRatio": 1.59,
+        "freeCashFlow": 67.36
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz002128&layer=hard"
@@ -178,6 +213,11 @@
         "operatingCash": 21.11,
         "capex": 19.87
       },
+      "derived": {
+        "netMargin": 12.1,
+        "cashRatio": 0.94,
+        "freeCashFlow": 1.24
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh600219&layer=hard"
     },
@@ -200,6 +240,11 @@
         "operatingCash": 10.14,
         "capex": 7.06
       },
+      "derived": {
+        "netMargin": 13.19,
+        "cashRatio": 0.54,
+        "freeCashFlow": 3.08
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh600595&layer=hard"
     },
@@ -221,6 +266,11 @@
         "netProfit": 12.3,
         "operatingCash": 11.65,
         "capex": 0.16
+      },
+      "derived": {
+        "netMargin": 29.65,
+        "cashRatio": 0.95,
+        "freeCashFlow": 11.49
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz000612&layer=hard"
@@ -246,6 +296,11 @@
         "operatingCash": 1.36,
         "capex": 1.17
       },
+      "derived": {
+        "netMargin": 15.18,
+        "cashRatio": 2.16,
+        "freeCashFlow": 0.19
+      },
       "legacyUrl": null
     },
     "600361": {
@@ -266,6 +321,11 @@
         "netProfit": 4.78,
         "operatingCash": 9.15,
         "capex": 4.95
+      },
+      "derived": {
+        "netMargin": 1.1,
+        "cashRatio": 1.91,
+        "freeCashFlow": 4.2
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -288,6 +348,11 @@
         "netProfit": 14.07,
         "operatingCash": 5.81,
         "capex": 3.52
+      },
+      "derived": {
+        "netMargin": 6.66,
+        "cashRatio": 0.41,
+        "freeCashFlow": 2.29
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -312,6 +377,11 @@
         "operatingCash": 1.19,
         "capex": 7.36
       },
+      "derived": {
+        "netMargin": 1.76,
+        "cashRatio": 0.7,
+        "freeCashFlow": -6.17
+      },
       "legacyUrl": null
     },
     "601702": {
@@ -332,6 +402,11 @@
         "netProfit": 5.57,
         "operatingCash": 0.65,
         "capex": 2.97
+      },
+      "derived": {
+        "netMargin": 8.68,
+        "cashRatio": 0.12,
+        "freeCashFlow": -2.32
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -359,6 +434,11 @@
         "operatingCash": -4.65,
         "capex": 0.49
       },
+      "derived": {
+        "netMargin": 0.54,
+        "cashRatio": -18.6,
+        "freeCashFlow": -5.14
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -380,6 +460,11 @@
         "netProfit": 5.23,
         "operatingCash": 4.53,
         "capex": 14.0
+      },
+      "derived": {
+        "netMargin": 12.8,
+        "cashRatio": 0.87,
+        "freeCashFlow": -9.47
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -403,6 +488,11 @@
         "operatingCash": 1.3,
         "capex": 1.15
       },
+      "derived": {
+        "netMargin": 11.16,
+        "cashRatio": 0.52,
+        "freeCashFlow": 0.15
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -424,6 +514,11 @@
         "netProfit": 1.95,
         "operatingCash": -9.75,
         "capex": 1.76
+      },
+      "derived": {
+        "netMargin": 2.31,
+        "cashRatio": -5.0,
+        "freeCashFlow": -11.51
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -447,6 +542,11 @@
         "operatingCash": -3.22,
         "capex": 0.59
       },
+      "derived": {
+        "netMargin": 5.58,
+        "cashRatio": -1.43,
+        "freeCashFlow": -3.81
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -468,6 +568,11 @@
         "netProfit": -0.33,
         "operatingCash": -0.56,
         "capex": 0.02
+      },
+      "derived": {
+        "netMargin": -28.45,
+        "cashRatio": null,
+        "freeCashFlow": -0.58
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -491,6 +596,11 @@
         "operatingCash": -0.43,
         "capex": 2.39
       },
+      "derived": {
+        "netMargin": 1.72,
+        "cashRatio": -0.54,
+        "freeCashFlow": -2.82
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -512,6 +622,11 @@
         "netProfit": -0.02,
         "operatingCash": -1.61,
         "capex": 0.24
+      },
+      "derived": {
+        "netMargin": -0.21,
+        "cashRatio": null,
+        "freeCashFlow": -1.85
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -535,6 +650,11 @@
         "operatingCash": 3.81,
         "capex": 1.48
       },
+      "derived": {
+        "netMargin": 3.7,
+        "cashRatio": 4.33,
+        "freeCashFlow": 2.33
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -556,6 +676,11 @@
         "netProfit": 0.81,
         "operatingCash": -1.6,
         "capex": 2.31
+      },
+      "derived": {
+        "netMargin": 1.95,
+        "cashRatio": -1.98,
+        "freeCashFlow": -3.91
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -579,6 +704,11 @@
         "operatingCash": -4.44,
         "capex": 4.1
       },
+      "derived": {
+        "netMargin": -1.14,
+        "cashRatio": null,
+        "freeCashFlow": -8.54
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -600,6 +730,11 @@
         "netProfit": 0.58,
         "operatingCash": -2.19,
         "capex": 2.0
+      },
+      "derived": {
+        "netMargin": 1.55,
+        "cashRatio": -3.78,
+        "freeCashFlow": -4.19
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -623,6 +758,11 @@
         "operatingCash": 0.09,
         "capex": 1.47
       },
+      "derived": {
+        "netMargin": -6.63,
+        "cashRatio": null,
+        "freeCashFlow": -1.38
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -644,6 +784,11 @@
         "netProfit": 0.89,
         "operatingCash": -4.79,
         "capex": 1.06
+      },
+      "derived": {
+        "netMargin": 2.08,
+        "cashRatio": -5.38,
+        "freeCashFlow": -5.85
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -667,6 +812,11 @@
         "operatingCash": -0.37,
         "capex": 1.81
       },
+      "derived": {
+        "netMargin": 7.67,
+        "cashRatio": -0.36,
+        "freeCashFlow": -2.18
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -688,6 +838,11 @@
         "netProfit": 5.14,
         "operatingCash": 3.36,
         "capex": 0.64
+      },
+      "derived": {
+        "netMargin": 9.84,
+        "cashRatio": 0.65,
+        "freeCashFlow": 2.72
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -711,6 +866,11 @@
         "operatingCash": 7.41,
         "capex": 1.74
       },
+      "derived": {
+        "netMargin": 3.1,
+        "cashRatio": 1.54,
+        "freeCashFlow": 5.67
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -733,6 +893,11 @@
         "operatingCash": 0.48,
         "capex": 0.74
       },
+      "derived": {
+        "netMargin": 3.18,
+        "cashRatio": 1.37,
+        "freeCashFlow": -0.26
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -754,6 +919,11 @@
         "netProfit": 0.8,
         "operatingCash": -3.73,
         "capex": 2.21
+      },
+      "derived": {
+        "netMargin": 2.68,
+        "cashRatio": -4.66,
+        "freeCashFlow": -5.94
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -778,6 +948,11 @@
         "operatingCash": 554.72,
         "capex": 129.43
       },
+      "derived": {
+        "netMargin": 20.17,
+        "cashRatio": 1.42,
+        "freeCashFlow": 425.29
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh601899&layer=hard"
     },
@@ -801,6 +976,11 @@
         "operatingCash": 163.34,
         "capex": 48.59
       },
+      "derived": {
+        "netMargin": 11.94,
+        "cashRatio": 1.01,
+        "freeCashFlow": 114.75
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh603993&layer=hard"
     },
@@ -822,6 +1002,11 @@
         "netProfit": 41.69,
         "operatingCash": 83.49,
         "capex": 100.32
+      },
+      "derived": {
+        "netMargin": 10.57,
+        "cashRatio": 2.0,
+        "freeCashFlow": -16.83
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh601168&layer=hard"
@@ -846,6 +1031,11 @@
         "operatingCash": 58.14,
         "capex": 23.07
       },
+      "derived": {
+        "netMargin": 2.81,
+        "cashRatio": 0.67,
+        "freeCashFlow": 35.07
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh600362&layer=hard"
     },
@@ -867,6 +1057,11 @@
         "netProfit": 29.93,
         "operatingCash": 0.54,
         "capex": 44.06
+      },
+      "derived": {
+        "netMargin": 2.46,
+        "cashRatio": 0.02,
+        "freeCashFlow": -43.52
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz000630&layer=hard"
@@ -891,6 +1086,11 @@
         "operatingCash": 9.84,
         "capex": 0.88
       },
+      "derived": {
+        "netMargin": 176.17,
+        "cashRatio": 0.27,
+        "freeCashFlow": 8.96
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz000408&layer=hard"
     },
@@ -912,6 +1112,11 @@
         "netProfit": 16.14,
         "operatingCash": 13.7,
         "capex": 9.38
+      },
+      "derived": {
+        "netMargin": 21.12,
+        "cashRatio": 0.85,
+        "freeCashFlow": 4.32
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -935,6 +1140,11 @@
         "operatingCash": 10.75,
         "capex": 5.1
       },
+      "derived": {
+        "netMargin": 6.44,
+        "cashRatio": 0.77,
+        "freeCashFlow": 5.65
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -956,6 +1166,11 @@
         "netProfit": 0.8,
         "operatingCash": -40.05,
         "capex": 6.36
+      },
+      "derived": {
+        "netMargin": 0.17,
+        "cashRatio": -50.06,
+        "freeCashFlow": -46.41
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh601212&layer=hard"
@@ -980,6 +1195,11 @@
         "operatingCash": 22.34,
         "capex": 5.54
       },
+      "derived": {
+        "netMargin": 19.76,
+        "cashRatio": 2.49,
+        "freeCashFlow": 16.8
+      },
       "legacyUrl": "/个股研究/stock.html?code=hk01208&layer=hard"
     },
     "01258": {
@@ -1002,6 +1222,11 @@
         "operatingCash": 10.43,
         "capex": 1.06
       },
+      "derived": {
+        "netMargin": 19.2,
+        "cashRatio": 2.4,
+        "freeCashFlow": 9.37
+      },
       "legacyUrl": "/个股研究/stock.html?code=hk01258&layer=hard"
     },
     "000878": {
@@ -1022,6 +1247,11 @@
         "netProfit": 18.97,
         "operatingCash": -34.23,
         "capex": 7.78
+      },
+      "derived": {
+        "netMargin": 1.7,
+        "cashRatio": -1.8,
+        "freeCashFlow": -42.01
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz000878&layer=hard"
@@ -1045,6 +1275,11 @@
         "operatingCash": -19.83,
         "capex": 2.46
       },
+      "derived": {
+        "netMargin": 0.76,
+        "cashRatio": -6.52,
+        "freeCashFlow": -22.29
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -1066,6 +1301,11 @@
         "netProfit": 6.41,
         "operatingCash": -72.79,
         "capex": 8.62
+      },
+      "derived": {
+        "netMargin": 1.31,
+        "cashRatio": -11.36,
+        "freeCashFlow": -81.41
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -1089,6 +1329,11 @@
         "operatingCash": -2.49,
         "capex": 0.1
       },
+      "derived": {
+        "netMargin": 0.14,
+        "cashRatio": -62.25,
+        "freeCashFlow": -2.59
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -1110,6 +1355,11 @@
         "netProfit": 1.17,
         "operatingCash": -0.99,
         "capex": 0.12
+      },
+      "derived": {
+        "netMargin": 4.75,
+        "cashRatio": -0.85,
+        "freeCashFlow": -1.11
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -1133,6 +1383,11 @@
         "operatingCash": 6.33,
         "capex": 1.26
       },
+      "derived": {
+        "netMargin": 10.77,
+        "cashRatio": 2.81,
+        "freeCashFlow": 5.07
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -1155,6 +1410,11 @@
         "operatingCash": -49.75,
         "capex": 4.33
       },
+      "derived": {
+        "netMargin": 0.56,
+        "cashRatio": -11.26,
+        "freeCashFlow": -54.08
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
     },
@@ -1176,6 +1436,11 @@
         "netProfit": 0.62,
         "operatingCash": -4.84,
         "capex": 0.23
+      },
+      "derived": {
+        "netMargin": 0.74,
+        "cashRatio": -7.81,
+        "freeCashFlow": -5.07
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": null
@@ -1200,6 +1465,11 @@
         "operatingCash": 77.71,
         "capex": 58.7
       },
+      "derived": {
+        "netMargin": 6.61,
+        "cashRatio": 2.19,
+        "freeCashFlow": 19.01
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh600547&layer=hard"
     },
@@ -1222,6 +1492,11 @@
         "operatingCash": 16.41,
         "capex": 13.29
       },
+      "derived": {
+        "netMargin": 10.14,
+        "cashRatio": 0.38,
+        "freeCashFlow": 3.12
+      },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sh600489&layer=hard"
     },
@@ -1243,6 +1518,11 @@
         "netProfit": 9.57,
         "operatingCash": -1.06,
         "capex": 2.2
+      },
+      "derived": {
+        "netMargin": 2.99,
+        "cashRatio": -0.11,
+        "freeCashFlow": -3.26
       },
       "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
       "legacyUrl": "/个股研究/stock.html?code=sz002155&layer=hard"
@@ -1267,6 +1547,11 @@
         "operatingCash": 49.32,
         "capex": 14.22
       },
+      "derived": {
+        "netMargin": 17.49,
+        "cashRatio": 3.13,
+        "freeCashFlow": 35.1
+      },
       "legacyUrl": "/个股研究/stock.html?code=hk01818&layer=hard"
     },
     "02259": {
@@ -1290,7 +1575,174 @@
         "operatingCash": 17.98,
         "capex": 3.65
       },
+      "derived": {
+        "netMargin": 36.39,
+        "cashRatio": 1.24,
+        "freeCashFlow": 14.33
+      },
       "legacyUrl": "/个股研究/stock.html?code=hk02259&layer=hard"
+    },
+    "600309": {
+      "id": "600309",
+      "name": "万华化学",
+      "securities": [
+        "600309"
+      ],
+      "currency": "CNY",
+      "references": [
+        {
+          "label": "2026 年半年度报告",
+          "url": "https://pdf.dfcfw.com/pdf/H2_AN202608241828365962_1.pdf"
+        }
+      ],
+      "amounts": {
+        "revenue": 1193.16,
+        "netProfit": 100.63,
+        "operatingCash": 117.84,
+        "capex": 107.4
+      },
+      "derived": {
+        "netMargin": 8.43,
+        "cashRatio": 1.17,
+        "freeCashFlow": 10.44
+      },
+      "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "legacyUrl": null
+    },
+    "600426": {
+      "id": "600426",
+      "name": "华鲁恒升",
+      "securities": [
+        "600426"
+      ],
+      "currency": "CNY",
+      "references": [
+        {
+          "label": "2026 年半年度报告",
+          "url": "https://pdf.dfcfw.com/pdf/H2_AN202608191828154766_1.pdf"
+        }
+      ],
+      "amounts": {
+        "revenue": 171.62,
+        "netProfit": 23.53,
+        "operatingCash": 26.92,
+        "capex": 16.56
+      },
+      "derived": {
+        "netMargin": 13.71,
+        "cashRatio": 1.14,
+        "freeCashFlow": 10.36
+      },
+      "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "legacyUrl": null
+    },
+    "600989": {
+      "id": "600989",
+      "name": "宝丰能源",
+      "securities": [
+        "600989"
+      ],
+      "currency": "CNY",
+      "references": [
+        {
+          "label": "2026 年半年度报告",
+          "url": "https://pdf.dfcfw.com/pdf/H2_AN202608121827906821_1.pdf"
+        }
+      ],
+      "amounts": {
+        "revenue": 301.98,
+        "netProfit": 97.28,
+        "operatingCash": 119.64,
+        "capex": 46.03
+      },
+      "derived": {
+        "netMargin": 32.21,
+        "cashRatio": 1.23,
+        "freeCashFlow": 73.61
+      },
+      "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "legacyUrl": "/个股研究/stock.html?code=sh600989&layer=hard"
+    },
+    "002648": {
+      "id": "002648",
+      "name": "卫星化学",
+      "securities": [
+        "002648"
+      ],
+      "currency": "CNY",
+      "references": [
+        {
+          "label": "2026 年半年度报告",
+          "url": "https://pdf.dfcfw.com/pdf/H2_AN202608141827992284_1.pdf"
+        }
+      ],
+      "amounts": {
+        "revenue": 307.13,
+        "netProfit": 62.27,
+        "operatingCash": 96.29,
+        "capex": 7.27
+      },
+      "derived": {
+        "netMargin": 20.27,
+        "cashRatio": 1.55,
+        "freeCashFlow": 89.02
+      },
+      "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "legacyUrl": "/个股研究/stock.html?code=sz002648&layer=hard"
+    },
+    "002601": {
+      "id": "002601",
+      "name": "龙佰集团",
+      "securities": [
+        "002601"
+      ],
+      "currency": "CNY",
+      "references": [
+        {
+          "label": "2026 年半年度报告",
+          "url": "https://pdf.dfcfw.com/pdf/H2_AN202608260006751895_1.pdf"
+        }
+      ],
+      "amounts": {
+        "revenue": 144.22,
+        "netProfit": 8.44,
+        "operatingCash": 18.5,
+        "capex": 14.34
+      },
+      "derived": {
+        "netMargin": 5.85,
+        "cashRatio": 2.19,
+        "freeCashFlow": 4.16
+      },
+      "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "legacyUrl": null
+    },
+    "600486": {
+      "id": "600486",
+      "name": "扬农化工",
+      "securities": [
+        "600486"
+      ],
+      "currency": "CNY",
+      "references": [
+        {
+          "label": "2026 年半年度报告",
+          "url": "https://pdf.dfcfw.com/pdf/H2_AN202608241828364313_1.pdf"
+        }
+      ],
+      "amounts": {
+        "revenue": 66.06,
+        "netProfit": 7.9,
+        "operatingCash": 14.39,
+        "capex": 3.1
+      },
+      "derived": {
+        "netMargin": 11.96,
+        "cashRatio": 1.82,
+        "freeCashFlow": 11.29
+      },
+      "capexBasis": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "legacyUrl": null
     }
   }
 }

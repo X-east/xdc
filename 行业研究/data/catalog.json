@@ -5,6 +5,7 @@
       "id": "aluminum",
       "title": "铝行业",
       "period": "2026H1",
+      "portalMeta": "34 家公司 · 5 核心变量 · 4 议题",
       "landingView": "aspects",
       "views": [
         "views",
@@ -18,6 +19,7 @@
       "id": "copper",
       "title": "铜行业",
       "period": "2026H1",
+      "portalMeta": "19 家公司 · 4 议题",
       "landingView": "aspects",
       "views": [
         "views",
@@ -31,6 +33,7 @@
       "id": "gold",
       "title": "黄金行业",
       "period": "2026H1",
+      "portalMeta": "6 家公司 · 4 议题",
       "landingView": "aspects",
       "views": [
         "views",
@@ -44,6 +47,7 @@
       "id": "shipping",
       "title": "集运",
       "period": "2026H1",
+      "portalMeta": "4 议题 · 按人整理",
       "landingView": "views",
       "views": [
         "views",
@@ -54,9 +58,20 @@
       "id": "baijiu",
       "title": "白酒",
       "period": "2026H1",
+      "portalMeta": "5 议题 · 48 份整理",
       "landingView": "views",
       "views": [
         "views"
+      ]
+    },
+    {
+      "id": "chemical",
+      "title": "化工行业",
+      "period": "2026H1",
+      "portalMeta": "6 家公司 · 财务对照 · 观点待补",
+      "landingView": "companies",
+      "views": [
+        "companies"
       ]
     }
   ],
@@ -655,6 +670,66 @@
       "name": "紫金黄金国际",
       "securities": [
         "02259"
+      ]
+    },
+    {
+      "industry": "chemical",
+      "industryTitle": "化工行业",
+      "legacyUrl": null,
+      "id": "600309",
+      "name": "万华化学",
+      "securities": [
+        "600309"
+      ]
+    },
+    {
+      "industry": "chemical",
+      "industryTitle": "化工行业",
+      "legacyUrl": null,
+      "id": "600426",
+      "name": "华鲁恒升",
+      "securities": [
+        "600426"
+      ]
+    },
+    {
+      "industry": "chemical",
+      "industryTitle": "化工行业",
+      "legacyUrl": "/个股研究/stock.html?code=sh600989&layer=hard",
+      "id": "600989",
+      "name": "宝丰能源",
+      "securities": [
+        "600989"
+      ]
+    },
+    {
+      "industry": "chemical",
+      "industryTitle": "化工行业",
+      "legacyUrl": "/个股研究/stock.html?code=sz002648&layer=hard",
+      "id": "002648",
+      "name": "卫星化学",
+      "securities": [
+        "002648"
+      ]
+    },
+    {
+      "industry": "chemical",
+      "industryTitle": "化工行业",
+      "legacyUrl": null,
+      "id": "002601",
+      "name": "龙佰集团",
+      "securities": [
+        "002601"
+      ]
+    },
+    {
+      "industry": "chemical",
+      "industryTitle": "化工行业",
+      "legacyUrl": null,
+      "id": "600486",
+      "name": "扬农化工",
+      "securities": [
+        "600486"
       ]
     }
   ]

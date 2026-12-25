@@ -6,7 +6,8 @@
   "period": "2026H1",
   "intro": "按雪球用户对白酒（尤其茅台与浓香龙头）的公开观点整理，共 48 份研究笔记，来源为元宝 2026-11-14 的深度梳理。",
   "comparison": "分歧集中在三处：白酒是消费底仓还是周期股、增速中枢下移后估值锚怎么换、以及茅台与浓香龙头谁更具赔率。",
-  "periodLabel": "2026 年上半年",
+  "portalMeta": "5 议题 · 48 份整理",
+  "periodLabel": "2026H1 观点整理",
   "currencies": {
     "CNY": "人民币亿元",
     "USD": "亿美元",
@@ -419,6 +420,10 @@
   ],
   "preferences": [],
   "observations": [],
+  "appendix": [],
+  "indicators": [],
+  "falseSignals": [],
+  "evolution": [],
   "investors": [],
   "aspectGroups": [],
   "postIds": [

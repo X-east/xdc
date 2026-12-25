@@ -2,8 +2,9 @@
 """推算四方转债 — 套用「债盘子 vs 正股盘子」模型，生成可预览 HTML。
 输入：data/可转债上市表现.json（对比.散点对比）；输出：推算四方转债.html。"""
 import json, math, statistics, os, sys
+from pathlib import Path
 
-ROOT = 'D:/desktop/money/量化研究/新股新债'
+ROOT = str(Path(__file__).resolve().parent)
 # 全站页面条（← 门户 / 面包屑 / 同级入口）单一真相源 app/nav_kit.py
 sys.path.insert(0, os.path.normpath(os.path.join(ROOT, '..', '..', 'app')))
 import nav_kit

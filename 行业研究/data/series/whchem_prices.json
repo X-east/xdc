@@ -1,0 +1,499 @@
+{
+  "source": "万华化学集团股份有限公司 · 主要经营数据公告（上交所行业信息披露要求）",
+  "unit": "元/吨",
+  "basis": "market=公告原文市场均价/市场价格；list=公告挂牌价表当季3个月均值。两种口径分开存，不混用不插值",
+  "fields": {
+    "pureMDI": "纯 MDI",
+    "polyMDI": "聚合 MDI",
+    "tdi": "TDI",
+    "benzene": "纯苯（原料）"
+  },
+  "items": [
+    {
+      "date": "2017-04-15",
+      "title": "600309:万华化学2017年第一季度主要经营数据公告",
+      "quarter": "2017Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201704140506814886.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201704140506814886_1.pdf",
+      "market": {},
+      "list": {
+        "pureMDI": 23700
+      }
+    },
+    {
+      "date": "2017-08-01",
+      "title": "600309:万华化学2017年半年度主要经营数据公告",
+      "quarter": "2017Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201707310758735520.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201707310758735520_1.pdf",
+      "market": {
+        "benzene": 7100
+      },
+      "list": {
+        "pureMDI": 27867,
+        "polyMDI": 24000
+      }
+    },
+    {
+      "date": "2017-10-14",
+      "title": "600309:万华化学2017年第三季度主要经营数据公告",
+      "quarter": "2017Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201710130950270619.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201710130950270619_1.pdf",
+      "market": {
+        "benzene": 6200
+      },
+      "list": {
+        "pureMDI": 26367,
+        "polyMDI": 25167
+      }
+    },
+    {
+      "date": "2018-03-13",
+      "title": "600309:万华化学2017年主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201803121102450533.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201803121102450533_1.pdf",
+      "market": {},
+      "list": {}
+    },
+    {
+      "date": "2018-04-27",
+      "title": "600309:万华化学2018年第一季度主要经营数据公告",
+      "quarter": "2018Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201804261131519973.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201804261131519973_1.pdf",
+      "market": {},
+      "list": {
+        "pureMDI": 30233
+      }
+    },
+    {
+      "date": "2018-07-31",
+      "title": "600309:万华化学2018年半年度主要经营数据公告",
+      "quarter": "2018Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201807301171685095.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201807301171685095_1.pdf",
+      "market": {},
+      "list": {
+        "pureMDI": 23700,
+        "polyMDI": 24333
+      }
+    },
+    {
+      "date": "2018-10-19",
+      "title": "600309:万华化学2018年第三季度主要经营数据公告",
+      "quarter": "2018Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201810181216068812.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201810181216068812_1.pdf",
+      "market": {},
+      "list": {}
+    },
+    {
+      "date": "2019-04-23",
+      "title": "600309:万华化学2018年主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201904221321252446.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201904221321252446_1.pdf",
+      "market": {},
+      "list": {}
+    },
+    {
+      "date": "2019-04-27",
+      "title": "600309:万华化学2019年第一季度主要经营数据公告",
+      "quarter": "2019Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201904261323368625.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201904261323368625_1.pdf",
+      "market": {
+        "benzene": 4730
+      },
+      "list": {
+        "pureMDI": 24033
+      }
+    },
+    {
+      "date": "2019-08-21",
+      "title": "600309:万华化学2019年半年度主要经营数据公告",
+      "quarter": "2019Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201908201344725480.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201908201344725480_1.pdf",
+      "market": {
+        "benzene": 4604
+      },
+      "list": {
+        "pureMDI": 25700,
+        "polyMDI": 17600
+      }
+    },
+    {
+      "date": "2019-10-25",
+      "title": "600309:万华化学2019年三季度主要经营数据公告",
+      "quarter": "2019Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN201910241369662036.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN201910241369662036_1.pdf",
+      "market": {
+        "benzene": 5393
+      },
+      "list": {
+        "pureMDI": 20800,
+        "polyMDI": 15167
+      }
+    },
+    {
+      "date": "2020-03-31",
+      "title": "600309:万华化学2019年主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202003301377239995.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202003301377239995_1.pdf",
+      "market": {},
+      "list": {}
+    },
+    {
+      "date": "2020-04-25",
+      "title": "600309:万华化学2020年第一季度主要经营数据公告",
+      "quarter": "2020Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202004241378560863.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202004241378560863_1.pdf",
+      "market": {},
+      "list": {
+        "pureMDI": 18700
+      }
+    },
+    {
+      "date": "2020-08-20",
+      "title": "600309:万华化学2020年半年度主要经营数据公告",
+      "quarter": "2020Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202008191399600894.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202008191399600894_1.pdf",
+      "market": {},
+      "list": {
+        "pureMDI": 16333
+      }
+    },
+    {
+      "date": "2020-10-23",
+      "title": "600309:万华化学2020年三季度主要经营数据公告",
+      "quarter": "2020Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202010221423004105.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202010221423004105_1.pdf",
+      "market": {},
+      "list": {
+        "pureMDI": 17167,
+        "polyMDI": 15667
+      }
+    },
+    {
+      "date": "2021-03-16",
+      "title": "600309:万华化学2020年主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202103151472142931.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202103151472142931_1.pdf",
+      "market": {
+        "benzene": 3929
+      },
+      "list": {}
+    },
+    {
+      "date": "2021-04-10",
+      "title": "600309:万华化学2021年第一季度主要经营数据公告",
+      "quarter": "2021Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202104091483105425.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202104091483105425_1.pdf",
+      "market": {
+        "benzene": 5641
+      },
+      "list": {
+        "pureMDI": 25333
+      }
+    },
+    {
+      "date": "2021-07-30",
+      "title": "600309:万华化学2021年半年度主要经营数据公告",
+      "quarter": "2021Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202107291506824467.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202107291506824467_1.pdf",
+      "market": {
+        "benzene": 6501
+      },
+      "list": {
+        "pureMDI": 24267
+      }
+    },
+    {
+      "date": "2021-10-19",
+      "title": "600309:万华化学2021年三季度主要经营数据公告",
+      "quarter": "2021Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202110181523547911.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202110181523547911_1.pdf",
+      "market": {
+        "benzene": 8068
+      },
+      "list": {
+        "pureMDI": 23133,
+        "polyMDI": 20267
+      }
+    },
+    {
+      "date": "2022-03-15",
+      "title": "600309:万华化学2021年主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202203141552603407.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202203141552603407_1.pdf",
+      "market": {
+        "benzene": 7109
+      },
+      "list": {}
+    },
+    {
+      "date": "2022-04-26",
+      "title": "600309:万华化学2022年第一季度主要经营数据公告",
+      "quarter": "2022Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202204251561505374.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202204251561505374_1.pdf",
+      "market": {
+        "benzene": 7947
+      },
+      "list": {
+        "pureMDI": 24367,
+        "polyMDI": 22367
+      }
+    },
+    {
+      "date": "2022-07-29",
+      "title": "600309:万华化学2022年半年度主要经营数据公告",
+      "quarter": "2022Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202207281576646018.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202207281576646018_1.pdf",
+      "market": {
+        "benzene": 8461
+      },
+      "list": {}
+    },
+    {
+      "date": "2022-10-25",
+      "title": "600309:万华化学2022年三季度主要经营数据公告",
+      "quarter": "2022Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202210241579410274.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202210241579410274_1.pdf",
+      "market": {
+        "benzene": 8397
+      },
+      "list": {}
+    },
+    {
+      "date": "2023-03-21",
+      "title": "万华化学:万华化学2022年主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202303201584413622.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202303201584413622_1.pdf",
+      "market": {
+        "benzene": 8125
+      },
+      "list": {}
+    },
+    {
+      "date": "2023-04-15",
+      "title": "万华化学:万华化学2023年第一季度主要经营数据公告",
+      "quarter": "2023Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202304141585466824.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202304141585466824_1.pdf",
+      "market": {
+        "benzene": 7038
+      },
+      "list": {
+        "pureMDI": 22500,
+        "polyMDI": 18133
+      }
+    },
+    {
+      "date": "2023-07-28",
+      "title": "万华化学:万华化学2023年半年度主要经营数据公告",
+      "quarter": "2023Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202307271592728951.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202307271592728951_1.pdf",
+      "market": {
+        "benzene": 6958
+      },
+      "list": {}
+    },
+    {
+      "date": "2023-10-14",
+      "title": "万华化学:万华化学2023年三季度主要经营数据公告",
+      "quarter": "2023Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202310131601415325.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202310131601415325_1.pdf",
+      "market": {
+        "benzene": 7467
+      },
+      "list": {}
+    },
+    {
+      "date": "2024-03-19",
+      "title": "万华化学:万华化学2023年主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202403181626984142.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202403181626984142_1.pdf",
+      "market": {
+        "pureMDI": 20000,
+        "polyMDI": 16000,
+        "tdi": 16500,
+        "benzene": 7250
+      },
+      "list": {}
+    },
+    {
+      "date": "2024-04-19",
+      "title": "万华化学:万华化学2024年第一季度主要经营数据公告",
+      "quarter": "2024Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202404181630516094.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202404181630516094_1.pdf",
+      "market": {
+        "pureMDI": 21500,
+        "polyMDI": 17000,
+        "tdi": 16600
+      },
+      "list": {}
+    },
+    {
+      "date": "2024-08-13",
+      "title": "万华化学:万华化学2024年半年度主要经营数据公告",
+      "quarter": "2024Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202408121639242417.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202408121639242417_1.pdf",
+      "market": {
+        "pureMDI": 20000,
+        "polyMDI": 16500,
+        "tdi": 15200,
+        "benzene": 8652
+      },
+      "list": {}
+    },
+    {
+      "date": "2024-10-29",
+      "title": "万华化学:万华化学2024年三季度主要经营数据公告",
+      "quarter": "2024Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202410281640543002.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202410281640543002_1.pdf",
+      "market": {
+        "pureMDI": 19500,
+        "polyMDI": 17800,
+        "tdi": 13500,
+        "benzene": 8442
+      },
+      "list": {}
+    },
+    {
+      "date": "2025-04-15",
+      "title": "万华化学:万华化学2025年第一季度主要经营数据公告",
+      "quarter": "2025Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202504141656494645.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202504141656494645_1.pdf",
+      "market": {
+        "pureMDI": 19000,
+        "polyMDI": 17000,
+        "tdi": 12500,
+        "benzene": 7438
+      },
+      "list": {}
+    },
+    {
+      "date": "2025-04-15",
+      "title": "万华化学:万华化学2024年度主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202504141656494631.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202504141656494631_1.pdf",
+      "market": {
+        "pureMDI": 19000,
+        "polyMDI": 17000,
+        "tdi": 14500,
+        "benzene": 8300
+      },
+      "list": {}
+    },
+    {
+      "date": "2025-08-12",
+      "title": "万华化学:万华化学2025年半年度主要经营数据公告",
+      "quarter": "2025Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202508111725562564.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202508111725562564_1.pdf",
+      "market": {
+        "pureMDI": 18800,
+        "polyMDI": 16700,
+        "tdi": 12400,
+        "benzene": 6789
+      },
+      "list": {}
+    },
+    {
+      "date": "2025-10-25",
+      "title": "万华化学:万华化学2025年三季度主要经营数据公告",
+      "quarter": "2025Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202510241768187992.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202510241768187992_1.pdf",
+      "market": {
+        "pureMDI": 18300,
+        "polyMDI": 15200,
+        "tdi": 14700,
+        "benzene": 5905
+      },
+      "list": {}
+    },
+    {
+      "date": "2026-04-21",
+      "title": "万华化学:万华化学2025年度主要经营数据公告",
+      "quarter": null,
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202604201821348340.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202604201821348340_1.pdf",
+      "market": {
+        "pureMDI": 18500,
+        "polyMDI": 16200,
+        "tdi": 13500,
+        "benzene": 6254
+      },
+      "list": {}
+    },
+    {
+      "date": "2026-04-21",
+      "title": "万华化学:万华化学2026年一季度主要经营数据公告",
+      "quarter": "2026Q1",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202604201821348372.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202604201821348372_1.pdf",
+      "market": {
+        "pureMDI": 20000,
+        "polyMDI": 15500,
+        "tdi": 15800,
+        "benzene": 6416
+      },
+      "list": {}
+    },
+    {
+      "date": "2026-08-25",
+      "title": "万华化学:万华化学2026年半年度主要经营数据公告",
+      "quarter": "2026Q2",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202608241828365967.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202608241828365967_1.pdf",
+      "market": {
+        "pureMDI": 21600,
+        "polyMDI": 16500,
+        "tdi": 16300,
+        "benzene": 8282
+      },
+      "list": {}
+    },
+    {
+      "date": "2026-10-27",
+      "title": "万华化学:万华化学2026年三季度主要经营数据公告",
+      "quarter": "2026Q3",
+      "url": "https://data.eastmoney.com/notices/detail/600309/AN202610261830921639.html",
+      "pdf": "https://pdf.dfcfw.com/pdf/H2_AN202610261830921639_1.pdf",
+      "market": {
+        "pureMDI": 21200,
+        "polyMDI": 17000,
+        "tdi": 16800,
+        "benzene": 8358
+      },
+      "list": {}
+    }
+  ],
+  "caveat": "公司披露的季度均价（约数），非华东现货日价；未披露留空"
+}

@@ -1,0 +1,26 @@
+{
+  "source": "万华化学官网大事记 / 2024 年报 / 上交所公告 / 福州环评批复",
+  "unit": "万吨/年",
+  "basis": "节点式：只在有原始出处的年份记录产能，前端按季阶梯展开（不插值、不外推）。MDI 为设计产能合计，TDI 为已投产产能。",
+  "caveat": "节点之间可能还有其他技改增量；没有原始出处的中间年份不编造。2026Q2 的 450 万吨为年报披露的预计投产值。",
+  "sources": [
+    {"id": "history", "label": "万华化学 · 公司大事记", "url": "https://www.whchem.com/column/79/help/"},
+    {"id": "ar2024", "label": "2024 年年度报告（MDI 380 / TDI 111）", "url": "https://pdf.dfcfw.com/pdf/H2_AN202504141656494643_1.pdf"},
+    {"id": "ez2025", "label": "福建 TDI 二期 36 万吨投产公告（2025-08）", "url": "https://paper.cnstock.com/html/2025-08/19/content_2106100.htm"},
+    {"id": "eia2025", "label": "福州 MDI 80→150 万吨环评批复（2025-10）", "url": "https://www.fuzhou.gov.cn/zgfzzt/shbj/xxgk/spgs/202510/P020251011330778165541.pdf"},
+    {"id": "gf2023", "label": "广发证券化工深度（2023-07，MDI 315 / TDI 103）", "url": "https://baijiahao.baidu.com/s?id=1772406018956495251"}
+  ],
+  "nodes": [
+    {"date": "1995-12-31", "mdi": 1, "tdi": 0, "src": "history", "note": "MDI 年产量首次突破 1 万吨"},
+    {"date": "1999-12-31", "mdi": 2, "tdi": 0, "src": "history", "note": "MDI 装置生产能力 2 万吨/年"},
+    {"date": "2002-12-31", "mdi": 10, "tdi": 0, "src": "history", "note": "老装置改造后 MDI 产能 10 万吨/年"},
+    {"date": "2005-12-31", "mdi": 26, "tdi": 0, "src": "history", "note": "宁波 16 万吨/年 MDI 投产（烟台 10 + 宁波 16）"},
+    {"date": "2010-12-31", "mdi": 56, "tdi": 0, "src": "history", "note": "宁波二期 30 万吨/年投产"},
+    {"date": "2014-12-31", "mdi": 116, "tdi": 0, "src": "history", "note": "烟台 60 万吨/年异氰酸酯一体化投产"},
+    {"date": "2018-12-31", "mdi": 210, "tdi": 30, "src": "gf2023", "note": "TDI 烟台 30 万吨 2018-10 投产"},
+    {"date": "2023-12-31", "mdi": 315, "tdi": 103, "src": "gf2023", "note": "福建 TDI 25 万吨投产 + 并购巨力后 TDI 103"},
+    {"date": "2024-12-31", "mdi": 380, "tdi": 111, "src": "ar2024", "note": "年报披露 MDI 380 / TDI 111"},
+    {"date": "2025-12-31", "mdi": 380, "tdi": 147, "src": "ez2025", "note": "福建 TDI 二期 36 万吨投产，合计 147"},
+    {"date": "2026-06-30", "mdi": 450, "tdi": 147, "src": "ar2024", "note": "福建 MDI +70 万吨，达 450（年报预计 2026Q2）"}
+  ]
+}
