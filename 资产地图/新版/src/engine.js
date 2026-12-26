@@ -26,9 +26,63 @@ if (typeof MapCtor !== 'function') {
 }
 
 /* 注册 PMTiles 自定义协议（Phase 4b：全图瓦片收敛为单文件 tiles/assets.pmtiles，
-   由 serve.py / probe_kit / run_all 提供 HTTP Range 206）。仅在此模块注册一次。 */
+   由 serve.py / probe_kit / run_all 提供 HTTP Range 206）。仅在此模块注册一次。
+   mp-base / mp-pts-hard / mp-pts-power 三个 vector source 指向同一归档，
+   用同 URL 在途去重 + 有界 LRU（256 块）消除冷启动重复 Range 请求；
+   返回前一律 slice() 拷贝，避免 MapLibre Worker transfer 导致缓存缓冲区 detach。 */
 const _pmtilesProtocol = new PMTilesProtocol();
-ML.addProtocol('pmtiles', _pmtilesProtocol.tile);
+const _TILE_CACHE_MAX = 256;
+const _tileCache = new Map();
+const _tileInflight = new Map();
+
+function _cloneTileEntry(entry) {
+  if (!entry || !(entry.data instanceof Uint8Array)) return entry;
+  return { ...entry, data: entry.data.slice() };
+}
+
+function _touchTileCache(key, entry) {
+  if (_tileCache.has(key)) _tileCache.delete(key);
+  _tileCache.set(key, entry);
+  while (_tileCache.size > _TILE_CACHE_MAX) {
+    const oldest = _tileCache.keys().next().value;
+    if (oldest === undefined) break;
+    _tileCache.delete(oldest);
+  }
+}
+
+async function _cachedPmtilesTile(params, abortController) {
+  if (!params || params.type === 'json' || !(abortController instanceof AbortController)) {
+    return _pmtilesProtocol.tile(params, abortController);
+  }
+  const key = params.url;
+  const cached = _tileCache.get(key);
+  if (cached) {
+    _touchTileCache(key, cached);
+    abortController.signal.throwIfAborted();
+    return _cloneTileEntry(cached);
+  }
+  let pending = _tileInflight.get(key);
+  if (!pending) {
+    // 使用独立控制器，避免某个 source abort 时中断其它 source 正在复用的同一瓦片请求
+    const sharedAc = new AbortController();
+    pending = _pmtilesProtocol
+      .tilev4(params, sharedAc)
+      .then((res) => {
+        const stored = _cloneTileEntry(res);
+        _touchTileCache(key, stored);
+        return stored;
+      })
+      .finally(() => {
+        _tileInflight.delete(key);
+      });
+    _tileInflight.set(key, pending);
+  }
+  const entry = await pending;
+  abortController.signal.throwIfAborted();
+  return _cloneTileEntry(entry);
+}
+
+ML.addProtocol('pmtiles', _cachedPmtilesTile);
 
 /* 引擎默认参数置顶。改行为改这里，不要在调用点各写一份。 */
 
