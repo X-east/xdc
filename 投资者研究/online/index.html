@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.f9ef92ecc6.css">
+<link id="mpw-theme-css" rel="stylesheet" href="../../assets/web/mpw.95243f744e.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta charset="UTF-8">
 
@@ -66,7 +66,7 @@
   .inv-sort{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-shrink:0;}
   .inv-sort button{background:var(--card);color:var(--tx2);border:0;font-size:12.5px;
     padding:10px 13px;cursor:pointer;font-family:inherit;}
-  .inv-sort button.on{background:rgba(167,139,250,.2);color:var(--accent);font-weight:600;}
+  .inv-sort button.on{background:var(--ac-weak,rgba(167,139,250,.2));color:var(--accent);font-weight:600;}
   /* 筛选栏：四个下拉 + 清除 + 计数。
      .inv-dds 独占一行（flex-basis:100%）；宽屏四个下拉横着排一排，
      ≤760px 折成 2×2 —— 四个挤一行时每个只剩 ~70px，按钮文字会被整条截掉。
@@ -333,7 +333,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();}
 
     <div class="cards">
       <a class="pc" href="../组合大盘点/index.html" style="grid-column:1/-1;border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.06)">
-        <div class="pc-h"><span class="pc-n" style="color:#a78bfa">◈ 雪球组合大盘点</span><span class="pc-go">→</span></div>
+        <div class="pc-h"><span class="pc-n" style="color:var(--accent)">◈ 雪球组合大盘点</span><span class="pc-go">→</span></div>
         <div class="pc-t">查看已采集组合的统计和停更判定口径。</div>
       </a>
     </div>

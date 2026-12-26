@@ -1,5 +1,5 @@
 {
-  "version": "59dc6097699f312bfb49",
+  "version": "7abcc5bcc7f876c2178d",
   "schemaVersion": 5,
   "reviewedOn": "2026-12-08",
   "files": {
@@ -25,6 +25,6 @@
     "data/series/whchem_capacity.json": "1d2fd58e85a1c5d12f84a9dc0bdc280e1868789855272edb9f40cd8cd9a55716",
     "data/series/whchem_prices.json": "dfb31567e0a99c4d0b5e86fc3a93f8b552eac24e6566018f225b2c669d60ed93",
     "data/shipping.json": "5d4d35a6b492c0aeb73b21b21c61136cb7149f11e04aa93d3a0a2c36b49b95ee",
-    "index.html": "926d6d19012a8fba72888d0a02313d0caa8354b51d0b436d3aaffc9ff47b6278"
+    "index.html": "69dfed33e9915b959f3dd2241c1b3e43ca4ec708eb825331794f290952c3b54f"
   }
 }

@@ -1,11 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link id="mpw-theme-css" rel="stylesheet" href="../assets/web/mpw.f9ef92ecc6.css">
+<link id="mpw-theme-css" rel="stylesheet" href="../assets/web/mpw.95243f744e.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
-
-
 <meta charset="UTF-8">
 
 <title>老木匠直播文字稿 · 直播专区</title>
@@ -14,7 +11,7 @@
   /* 主题令牌（--bg/--card/--line/--tx*/--accent）由 theme_palette 生成注入，
      此处只留本页私有色；离线单开由文件头 :root 兜底（同样来自 theme_palette）。 */
   :root{
-    --bg2:#121b29; --ai:var(--violet,#a78bfa); --raw:#2dd4a7;
+    --bg2:#121b29; --ai:var(--violet2,#7c5ce6); --raw:#2dd4a7;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{
@@ -43,7 +40,7 @@
     background:transparent;color:var(--tx2, #9ba7b8);white-space:nowrap;}
   .seg button+button{border-left:1px solid var(--line, #252f3e);}
   .seg button.on{background:var(--accent, #5b9cf6);color:#fff;font-weight:600;}
-  .seg button.on[data-v="ai"]{background:var(--ai);}
+  .seg button.on[data-v="ai"]{background:var(--ai,var(--accent,#5b9cf6));}
   .seg button:disabled{opacity:.35;cursor:not-allowed;}
 
   /* 本场模块导航（需求：标题栏跟着内容滚动 / 点击展开 / 展开后跳转）。

@@ -87,20 +87,20 @@ html = f'''<!doctype html><html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>四方转债(113710) 上市表现推算</title>
 <style>
-*{{box-sizing:border-box}} body{{margin:0;background:#0b1119;color:#e2e8f0;
+*{{box-sizing:border-box}} body{{margin:0;background:var(--bg,#0b1119);color:var(--tx,#e2e8f0);
   font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:22px;line-height:1.6}}
-h1{{font-size:20px;margin:0 0 4px}} .sub{{color:#9fb0c5;font-size:13px;margin-bottom:16px}}
-.card{{background:#121a26;border:1px solid #233044;border-radius:10px;padding:14px 16px;margin:12px 0}}
+h1{{font-size:20px;margin:0 0 4px}} .sub{{color:var(--tx2,#9fb0c5);font-size:13px;margin-bottom:16px}}
+.card{{background:var(--card,#121a26);border:1px solid var(--line,#233044);border-radius:10px;padding:14px 16px;margin:12px 0}}
 .kpi{{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}}
-.k{{background:#16202e;border:1px solid #2a3950;border-radius:8px;padding:10px 14px;min-width:120px}}
-.k .v{{font-size:22px;font-weight:700;color:#f472b6}} .k .l{{font-size:11px;color:#9fb0c5}}
+.k{{background:var(--card2,#16202e);border:1px solid var(--line,#2a3950);border-radius:8px;padding:10px 14px;min-width:120px}}
+.k .v{{font-size:22px;font-weight:700;color:var(--accent,#f472b6)}} .k .l{{font-size:11px;color:var(--tx2,#9fb0c5)}}
 table{{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}}
-th,td{{padding:6px 8px;border-bottom:1px solid #233044;text-align:right}}
-th:first-child,td:first-child{{text-align:left}} th{{color:#9fb0c5;font-weight:600}}
-.pos{{color:#f87171}} .neg{{color:#4ade80}} .yl{{color:#facc15;font-weight:700}}
+th,td{{padding:6px 8px;border-bottom:1px solid var(--line,#233044);text-align:right}}
+th:first-child,td:first-child{{text-align:left}} th{{color:var(--tx2,#9fb0c5);font-weight:600}}
+.pos{{color:var(--up,#f87171)}} .neg{{color:var(--down,#4ade80)}} .yl{{color:var(--gold,#facc15);font-weight:700}}
 ul{{margin:6px 0;padding-left:20px;font-size:13px}} li{{margin:4px 0}}
-.tag{{display:inline-block;background:#1e293b;border:1px solid #33445a;border-radius:6px;
-  padding:2px 8px;font-size:12px;color:#cbd5e1;margin:2px 4px 2px 0}}
+.tag{{display:inline-block;background:var(--card2,#1e293b);border:1px solid var(--line,#33445a);border-radius:6px;
+  padding:2px 8px;font-size:12px;color:var(--tx2,#cbd5e1);margin:2px 4px 2px 0}}
 </style></head><body>
 <h1>四方转债（113710）上市表现推算</h1>
 <div class="sub">基于「2026 可转债上市表现」样本的债盘子 vs 正股盘子模型（n=41，尚未上市，属样本外预测）</div>
@@ -125,7 +125,7 @@ ul{{margin:6px 0;padding-left:20px;font-size:13px}} li{{margin:4px 0}}
 
 <div class="card"><h3 style="margin:0 0 8px">② 散点定位（占比 vs 冲高）</h3>
 {svg}
-<div style="font-size:12px;color:#9fb0c5;margin-top:6px">黄线 = 四方预测带；灰虚线 = 样本中位占比 {m_bili:.1f}% 与中位冲高 +{m_ch:.0f}%。
+<div style="font-size:12px;color:var(--tx2,#9fb0c5);margin-top:6px">黄线 = 四方预测带；灰虚线 = 样本中位占比 {m_bili:.1f}% 与中位冲高 +{m_ch:.0f}%。
 四方占比（{BILI_NOW:.0f}~{BILI_PEAK:.0f}%）高于样本 p75（16.5%），落在低稀缺区。</div>
 </div>
 
@@ -148,7 +148,7 @@ ul{{margin:6px 0;padding-left:20px;font-size:13px}} li{{margin:4px 0}}
 <li><b>模型解释力有限。</b>模型③ R²=0.27，单债误差大；样本仅 2026 年新债，含制度性首日封板，若上市时规则/情绪变则失效。</li>
 <li><b>结论区间：</b>中枢约 <b>+70%</b>，合理区间 <b>+55%~+80%</b>；偏谨慎看与龙建类似的 +57% 一线。</li>
 </ul></div>
-<div style="font-size:11px;color:#64748b;margin-top:10px">推算日期 2026-09-09 · 数据源：发行公告/东吴固收点评 + 本页「债盘子 vs 正股盘子」模型 · 仅供研究，非投资建议</div>
+<div style="font-size:11px;color:var(--tx3,#64748b);margin-top:10px">推算日期 2026-09-09 · 数据源：发行公告/东吴固收点评 + 本页「债盘子 vs 正股盘子」模型 · 仅供研究，非投资建议</div>
 </body></html>'''
 
 html, _bar = nav_kit.inject(html, '量化研究/新股新债/推算四方转债.html', inline=True)
