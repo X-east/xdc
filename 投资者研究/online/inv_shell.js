@@ -753,8 +753,15 @@
         years = span;
       }
       const pick = y => byY[y];
-      const AX = { axisLabel: { color: '#9fb0c5' }, axisLine: { lineStyle: { color: '#22304a' } } };
-      const SP = { splitLine: { lineStyle: { color: '#22304a' } } };
+      const isLight = document.documentElement.dataset.theme === 'light';
+      const axColor = isLight ? '#475569' : '#9fb0c5';
+      const gridColor = isLight ? '#e2e8f0' : '#22304a';
+      const haloColor = isLight ? 'rgba(255,255,255,.92)' : 'rgba(11,17,25,.92)';
+      const navColor = isLight
+        ? (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1b5ec7')
+        : accentColor;
+      const AX = { axisLabel: { color: axColor }, axisLine: { lineStyle: { color: gridColor } } };
+      const SP = { splitLine: { lineStyle: { color: gridColor } } };
       const allOpts = {
         both: {
           tooltip: {
@@ -767,21 +774,30 @@
             },
           },
           legend: {
-            data: ['收益率', '净值'], right: 8, top: 0, itemGap: 16,
-            textStyle: { color: '#9fb0c5', fontSize: 11 }, itemWidth: 14, itemHeight: 8,
+            data: ['收益率', '净值'], left: 'center', top: 2, itemGap: 18,
+            textStyle: { color: axColor, fontSize: 11 }, itemWidth: 14, itemHeight: 8,
           },
-          grid: { left: 52, right: 56, top: 32, bottom: 36 },
+          grid: { left: 52, right: 56, top: 48, bottom: 42 },
           xAxis: { type: 'category', data: years, ...AX },
           yAxis: [
-            { type: 'value', name: '收益率', nameTextStyle: { color: '#64748b', fontSize: 10 },
-              axisLabel: { color: '#9fb0c5', formatter: '{value}%' }, ...SP },
-            { type: 'log', name: '净值', nameTextStyle: { color: '#64748b', fontSize: 10 },
-              axisLabel: { color: '#9fb0c5' }, ...SP },
+            {
+              type: 'value', name: '收益率', nameTextStyle: { color: '#64748b', fontSize: 10 },
+              min: v => (v.min < 0 ? Math.floor((v.min - 15) / 10) * 10 : 0),
+              max: v => Math.ceil((v.max + 15) / 10) * 10,
+              axisLabel: { color: axColor, formatter: '{value}%' }, ...SP,
+            },
+            {
+              type: 'log', name: '净值', nameTextStyle: { color: '#64748b', fontSize: 10 },
+              max: v => (v.max > 0 ? +(v.max * 1.45).toPrecision(2) : undefined),
+              axisLabel: { color: axColor }, splitLine: { show: false },
+            },
           ],
           series: [
             {
               name: '收益率', type: 'bar', barMaxWidth: 32,
-              label: { show: true, fontSize: 10, color: '#9fb0c5',
+              labelLayout: { moveOverlap: 'shiftY' },
+              label: { show: true, fontSize: 10, color: axColor,
+                textBorderColor: haloColor, textBorderWidth: 2,
                 formatter: p => fmt(p.value).replace(/(\.\d)\d+%/, '$1%') },
               data: years.map(y => {
                 const d = pick(y);
@@ -790,20 +806,26 @@
             },
             {
               name: '净值', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 6, connectNulls: false,
-              label: { show: true, position: 'top', distance: 6, fontSize: 10, color: accentColor,
-                textBorderColor: 'rgba(11,17,25,.92)', textBorderWidth: 2,
+              labelLayout: { moveOverlap: 'shiftY' },
+              label: { show: true, position: 'top', distance: 8, fontSize: 10, color: navColor,
+                textBorderColor: haloColor, textBorderWidth: 2,
                 formatter: p => (p.value == null ? '' : fmtNav(p.value)) },
               data: years.map(y => pick(y) ? pick(y).nav : null),
-              lineStyle: { color: accentColor, width: 2 }, itemStyle: { color: accentColor },
+              lineStyle: { color: navColor, width: 2 }, itemStyle: { color: navColor },
             },
           ],
         },
         bar: {
           tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
             formatter: p => `${esc(p[0].name)}<br/>收益率 <b>${fmt(p[0].value)}</b>` },
-          grid: { left: 52, right: 24, top: 26, bottom: 36 },
+          grid: { left: 52, right: 24, top: 32, bottom: 42 },
           xAxis: { type: 'category', data: years, ...AX },
-          yAxis: { type: 'value', axisLabel: { color: '#9fb0c5', formatter: '{value}%' }, ...SP },
+          yAxis: {
+            type: 'value',
+            min: v => (v.min < 0 ? Math.floor((v.min - 15) / 10) * 10 : 0),
+            max: v => Math.ceil((v.max + 15) / 10) * 10,
+            axisLabel: { color: axColor, formatter: '{value}%' }, ...SP,
+          },
           series: [{
             type: 'bar', barMaxWidth: 38,
             data: years.map(y => { const d = pick(y); return d ? ({ value: d.r, itemStyle: barItem(d) }) : null; }),
@@ -811,15 +833,18 @@
         },
         nav: {
           tooltip: { trigger: 'axis', formatter: p => `${esc(p[0].name)}<br/>净值 <b>${fmtNav(p[0].value)}</b>` },
-          grid: { left: 52, right: 24, top: 26, bottom: 36 },
+          grid: { left: 52, right: 24, top: 32, bottom: 42 },
           xAxis: { type: 'category', data: years, boundaryGap: false, ...AX },
-          yAxis: { type: 'log', name: '净值（对数）', nameTextStyle: { color: '#64748b' },
-            axisLabel: { color: '#9fb0c5' }, ...SP },
+          yAxis: {
+            type: 'log', name: '净值（对数）', nameTextStyle: { color: '#64748b' },
+            max: v => (v.max > 0 ? +(v.max * 1.45).toPrecision(2) : undefined),
+            axisLabel: { color: axColor }, ...SP,
+          },
           series: [{
             type: 'line', smooth: true, connectNulls: false,
             data: years.map(y => pick(y) ? pick(y).nav : null),
-            lineStyle: { color: accentColor, width: 2 }, itemStyle: { color: accentColor },
-            areaStyle: { color: 'rgba(167,139,250,.16)' },
+            lineStyle: { color: navColor, width: 2 }, itemStyle: { color: navColor },
+            areaStyle: { color: isLight ? 'rgba(27,94,199,.12)' : 'rgba(167,139,250,.16)' },
           }],
         },
       };
@@ -979,6 +1004,11 @@
       if (EDIT) EDIT.refresh();
     };
     const onEditReset = () => location.reload();
+    const onThemeChange = () => {
+      drawChart();
+      if (ext && ext.redrawCharts) ext.redrawCharts();
+    };
+    document.addEventListener('mp:themechange', onThemeChange);
     document.addEventListener('mp-edit-saved', onEditSaved);
     document.addEventListener('mp-edit-reset', onEditReset);
 

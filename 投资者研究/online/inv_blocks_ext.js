@@ -485,38 +485,60 @@
       return pts;
     }
 
+    function chartPalette() {
+      const light = document.documentElement.dataset.theme === 'light';
+      return {
+        axColor: light ? '#475569' : '#9fb0c5',
+        nameColor: light ? '#64748b' : '#64748b',
+        gridColor: light ? '#e2e8f0' : '#22304a',
+        haloColor: light ? 'rgba(255,255,255,.92)' : 'rgba(11,17,25,.92)',
+        goldColor: light ? '#b45309' : '#f0b429',
+        lineColor: light ? '#d97706' : '#f0b429',
+        markLineColor: light ? '#dc2626' : '#e24b4a',
+      };
+    }
+
     function drawRetreat() {
       const el = byId('chartRetreat');
       if (!el || !window.echarts || !DATA.retreat || !DATA.retreat.market) return;
       if (!chartRetreat) chartRetreat = window.echarts.init(el);
       const m = DATA.retreat.market;
+      const pal = chartPalette();
       chartRetreat.setOption({
         tooltip: {
           trigger: 'axis',
           formatter: p => '上证 ' + esc(p[0].value[0]) + '<br/>仓位 <b>' + esc(p[0].value[1]) + '%</b>',
         },
-        grid: { left: 56, right: 28, top: 30, bottom: 40 },
+        grid: { left: 56, right: 34, top: 44, bottom: 40 },
         xAxis: {
           type: 'value', name: '上证点位', nameLocation: 'middle', nameGap: 26,
-          nameTextStyle: { color: '#64748b', fontSize: 11 },
+          nameTextStyle: { color: pal.nameColor, fontSize: 11 },
           min: m.base.from, max: m.late.to, interval: 760,
-          axisLabel: { color: '#9fb0c5' }, axisLine: { lineStyle: { color: '#22304a' } },
-          splitLine: { lineStyle: { color: '#22304a' } },
+          axisLabel: { color: pal.axColor }, axisLine: { lineStyle: { color: pal.gridColor } },
+          splitLine: { lineStyle: { color: pal.gridColor } },
         },
         yAxis: {
-          type: 'value', name: '仓位 %', nameTextStyle: { color: '#64748b', fontSize: 11 },
-          min: 0, max: 100, axisLabel: { color: '#9fb0c5' },
-          splitLine: { lineStyle: { color: '#22304a' } },
+          type: 'value', name: '仓位 %', nameTextStyle: { color: pal.nameColor, fontSize: 11 },
+          min: 0, max: 100, axisLabel: { color: pal.axColor },
+          splitLine: { lineStyle: { color: pal.gridColor } },
         },
         series: [{
           name: '仓位', type: 'line', step: 'end', symbol: 'none',
-          data: retreatSeries(), lineStyle: { color: '#f0b429', width: 2.4 },
+          data: retreatSeries(), lineStyle: { color: pal.lineColor, width: 2.4 },
           areaStyle: { color: 'rgba(240,180,41,.13)' },
           markLine: {
             symbol: 'none', silent: true,
-            label: { color: '#9fb0c5', fontSize: 10, position: 'insideEndTop' },
-            lineStyle: { color: '#e24b4a', type: 'dashed', width: 1.2 },
-            data: (m.marks || []).map(k => ({ xAxis: k.p, label: { formatter: k.label } })),
+            label: { color: pal.axColor, fontSize: 10, position: 'end', distance: 6 },
+            lineStyle: { color: pal.markLineColor, type: 'dashed', width: 1.2 },
+            data: (m.marks || []).map(k => ({
+              xAxis: k.p,
+              label: {
+                formatter: k.label,
+                position: 'end',
+                distance: 6,
+                align: k.p <= m.base.from ? 'left' : (k.p >= m.late.to ? 'right' : 'center'),
+              },
+            })),
           },
         }],
       }, true);
@@ -530,6 +552,7 @@
     function mainOpts() {
       const yrs = DATA.main.years || [];
       const years = yrs.map(d => String(d.y));
+      const pal = chartPalette();
       const bars = yrs.map(d => ({
         value: d.r,
         label: { position: d.r >= 0 ? 'top' : 'bottom' },
@@ -537,18 +560,21 @@
       }));
       const navSeries = {
         name: '净值', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 6, connectNulls: false,
+        labelLayout: { moveOverlap: 'shiftY' },
         label: {
-          show: true, position: 'top', distance: 6, fontSize: 10, color: '#f0b429',
-          textBorderColor: 'rgba(11,17,25,.92)', textBorderWidth: 2,
+          show: true, position: 'top', distance: 8, fontSize: 10, color: pal.goldColor,
+          textBorderColor: pal.haloColor, textBorderWidth: 2,
           formatter: p => (p.value == null ? '' : fmtNav(p.value)),
         },
         data: yrs.map(d => d.nav),
-        lineStyle: { color: '#f0b429', width: 2 }, itemStyle: { color: '#f0b429' },
+        lineStyle: { color: pal.lineColor, width: 2 }, itemStyle: { color: pal.lineColor },
       };
       const barSeries = {
         name: '收益率', type: 'bar', barMaxWidth: 34, data: bars,
+        labelLayout: { moveOverlap: 'shiftY' },
         label: {
-          show: true, fontSize: 10, color: '#9fb0c5',
+          show: true, fontSize: 10, color: pal.axColor,
+          textBorderColor: pal.haloColor, textBorderWidth: 2,
           formatter: p => fmt(p.value).replace(/(\.\d)\d+%/, '$1%'),
         },
       };
@@ -560,14 +586,23 @@
               + (p[1] && p[1].value != null ? '<br/>净值 <b>' + esc(fmtNav(p[1].value)) + '</b>' : ''),
           },
           legend: {
-            data: ['收益率', '净值'], right: 8, top: 0, itemGap: 16,
-            textStyle: { color: '#9fb0c5', fontSize: 11 }, itemWidth: 14, itemHeight: 8,
+            data: ['收益率', '净值'], left: 'center', top: 2, itemGap: 18,
+            textStyle: { color: pal.axColor, fontSize: 11 }, itemWidth: 14, itemHeight: 8,
           },
-          grid: { left: 52, right: 56, top: 32, bottom: 36 },
-          xAxis: { type: 'category', data: years, axisLabel: { color: '#9fb0c5' }, axisLine: { lineStyle: { color: '#22304a' } } },
+          grid: { left: 52, right: 56, top: 48, bottom: 42 },
+          xAxis: { type: 'category', data: years, axisLabel: { color: pal.axColor }, axisLine: { lineStyle: { color: pal.gridColor } } },
           yAxis: [
-            { type: 'value', name: '收益率', nameTextStyle: { color: '#64748b', fontSize: 10 }, axisLabel: { color: '#9fb0c5', formatter: '{value}%' }, splitLine: { lineStyle: { color: '#22304a' } } },
-            { type: 'log', name: '净值', nameTextStyle: { color: '#64748b', fontSize: 10 }, axisLabel: { color: '#9fb0c5' }, splitLine: { show: false } },
+            {
+              type: 'value', name: '收益率', nameTextStyle: { color: pal.nameColor, fontSize: 10 },
+              min: v => (v.min < 0 ? Math.floor((v.min - 15) / 10) * 10 : 0),
+              max: v => Math.ceil((v.max + 15) / 10) * 10,
+              axisLabel: { color: pal.axColor, formatter: '{value}%' }, splitLine: { lineStyle: { color: pal.gridColor } },
+            },
+            {
+              type: 'log', name: '净值', nameTextStyle: { color: pal.nameColor, fontSize: 10 },
+              max: v => (v.max > 0 ? Math.ceil(v.max * 1.45) : undefined),
+              axisLabel: { color: pal.axColor }, splitLine: { show: false },
+            },
           ],
           series: [barSeries, navSeries],
         },
@@ -576,9 +611,14 @@
             trigger: 'axis', axisPointer: { type: 'shadow' },
             formatter: p => esc(p[0].name) + '<br/>收益率 <b>' + esc(fmt(p[0].value)) + '</b>',
           },
-          grid: { left: 52, right: 24, top: 26, bottom: 36 },
-          xAxis: { type: 'category', data: years, axisLabel: { color: '#9fb0c5' }, axisLine: { lineStyle: { color: '#22304a' } } },
-          yAxis: { type: 'value', axisLabel: { color: '#9fb0c5', formatter: '{value}%' }, splitLine: { lineStyle: { color: '#22304a' } } },
+          grid: { left: 52, right: 24, top: 32, bottom: 42 },
+          xAxis: { type: 'category', data: years, axisLabel: { color: pal.axColor }, axisLine: { lineStyle: { color: pal.gridColor } } },
+          yAxis: {
+            type: 'value',
+            min: v => (v.min < 0 ? Math.floor((v.min - 15) / 10) * 10 : 0),
+            max: v => Math.ceil((v.max + 15) / 10) * 10,
+            axisLabel: { color: pal.axColor, formatter: '{value}%' }, splitLine: { lineStyle: { color: pal.gridColor } },
+          },
           series: [{ type: 'bar', barMaxWidth: 38, data: bars }],
         },
         nav: {
@@ -586,12 +626,16 @@
             trigger: 'axis',
             formatter: p => esc(p[0].name) + '<br/>净值 <b>' + esc(fmtNav(p[0].value)) + '</b>',
           },
-          grid: { left: 52, right: 24, top: 26, bottom: 36 },
-          xAxis: { type: 'category', data: years, boundaryGap: false, axisLabel: { color: '#9fb0c5' }, axisLine: { lineStyle: { color: '#22304a' } } },
-          yAxis: { type: 'log', name: '净值（对数）', nameTextStyle: { color: '#64748b' }, axisLabel: { color: '#9fb0c5' }, splitLine: { lineStyle: { color: '#22304a' } } },
+          grid: { left: 52, right: 24, top: 32, bottom: 42 },
+          xAxis: { type: 'category', data: years, boundaryGap: false, axisLabel: { color: pal.axColor }, axisLine: { lineStyle: { color: pal.gridColor } } },
+          yAxis: {
+            type: 'log', name: '净值（对数）', nameTextStyle: { color: pal.nameColor },
+            max: v => (v.max > 0 ? Math.ceil(v.max * 1.45) : undefined),
+            axisLabel: { color: pal.axColor }, splitLine: { lineStyle: { color: pal.gridColor } },
+          },
           series: [{
             type: 'line', smooth: true, connectNulls: false, data: yrs.map(d => d.nav),
-            lineStyle: { color: '#f0b429', width: 2 }, itemStyle: { color: '#f0b429' },
+            lineStyle: { color: pal.lineColor, width: 2 }, itemStyle: { color: pal.lineColor },
             areaStyle: { color: 'rgba(240,180,41,.14)' },
           }],
         },
@@ -1170,7 +1214,14 @@
       if (chartHoldCurve) chartHoldCurve.resize();
     }
 
-    return { blocks, mount, dispose, resize };
+    function redrawCharts() {
+      drawRetreat();
+      drawMain();
+      if (chartHold && hView === 'flow') renderFlow();
+      if (chartHoldCurve && beltSel != null) renderHoldCurve(beltSel);
+    }
+
+    return { blocks, mount, dispose, resize, redrawCharts };
   }
 
   window.INV_EXT_BLOCKS = { create };
