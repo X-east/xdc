@@ -1,0 +1,35 @@
+{
+  "_note": "通用重点资产与管理层指引兑现度跟踪表（替代单矿硬编码模板）：按公司代码维护，前端只读渲染。",
+  "companies": {
+    "sh601899": [
+      {
+        "asset": "巨龙铜矿",
+        "metric": "矿产铜产量与二期扩建",
+        "kind": "target_vs_actual",
+        "targetPeriod": "二期达产目标",
+        "targetLabel": "目标（二期达产）",
+        "targetVal": "年产铜 30–35 万吨",
+        "actualLabel": "实绩",
+        "actualVal": "2026 前三季度实际产铜 21.65 万吨",
+        "status": "on_track",
+        "source": "公司定期报告/巨龙铜矿专题摘录",
+        "note": "一期稳产 + 二期推进，持续对照季报实绩核验达产节奏。"
+      }
+    ],
+    "sz000408": [
+      {
+        "asset": "巨龙铜矿（参股 30.78%）",
+        "metric": "账面投资收益 vs 现金分红回流",
+        "kind": "metric_pair",
+        "targetPeriod": "2026 前三季度",
+        "targetLabel": "账面确认投资收益（2026 前三季度）",
+        "targetVal": "47.08 亿元",
+        "actualLabel": "实际收到现金分红",
+        "actualVal": "46.17 亿元",
+        "status": "exceed",
+        "source": "公司 2026 三季报口径摘录（含并表/分红对照）",
+        "note": "现金分红与账面投资收益高度匹配，盈利含金量高（两项均为已实现口径，非指引对比）。"
+      }
+    ]
+  }
+}

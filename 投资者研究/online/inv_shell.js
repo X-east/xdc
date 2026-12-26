@@ -754,6 +754,26 @@
       }
       const pick = y => byY[y];
       const isLight = document.documentElement.dataset.theme === 'light';
+      const chartEl = $('chart');
+      const narrow = ((chartEl && chartEl.clientWidth) || window.innerWidth || 1280) < 520;
+      const denseNarrow = narrow && years.length > 6;
+      const navEntries = years.map(y => (pick(y) ? pick(y).nav : null));
+      const keyNavIdx = new Set();
+      if (denseNarrow) {
+        let firstIdx = -1;
+        let lastIdx = -1;
+        let maxIdx = -1;
+        let maxVal = -Infinity;
+        navEntries.forEach((v, i) => {
+          if (v == null) return;
+          if (firstIdx === -1) firstIdx = i;
+          lastIdx = i;
+          if (v > maxVal) { maxVal = v; maxIdx = i; }
+        });
+        if (firstIdx >= 0) keyNavIdx.add(firstIdx);
+        if (lastIdx >= 0) keyNavIdx.add(lastIdx);
+        if (maxIdx >= 0) keyNavIdx.add(maxIdx);
+      }
       const axColor = isLight ? '#475569' : '#9fb0c5';
       const gridColor = isLight ? '#e2e8f0' : '#22304a';
       const haloColor = isLight ? 'rgba(255,255,255,.92)' : 'rgba(11,17,25,.92)';
@@ -796,7 +816,7 @@
             {
               name: '收益率', type: 'bar', barMaxWidth: 32,
               labelLayout: { moveOverlap: 'shiftY' },
-              label: { show: true, fontSize: 10,
+              label: { show: !denseNarrow, fontSize: 10,
                 formatter: p => fmt(p.value).replace(/(\.\d)\d+%/, '$1%') },
               data: years.map(y => {
                 const d = pick(y);
@@ -805,11 +825,11 @@
                   return {
                     value: d.r,
                     label: {
-                      show: true,
+                      show: !denseNarrow,
                       position: 'insideBottom',
                       distance: 6,
-                      color: '#ffffff',
-                      textBorderColor: 'rgba(0,0,0,.45)',
+                      color: 'rgba(255,255,255,.98)',
+                      textBorderColor: 'rgba(0,0,0,.55)',
                       textBorderWidth: 2,
                       fontWeight: 'bold',
                       fontSize: 9.5,
@@ -820,7 +840,7 @@
                 return {
                   value: d.r,
                   label: {
-                    show: true,
+                    show: !denseNarrow,
                     position: d.r >= 0 ? 'top' : 'bottom',
                     color: axColor,
                     textBorderColor: haloColor,
@@ -836,8 +856,12 @@
               labelLayout: { moveOverlap: 'shiftY' },
               label: { show: true, position: 'top', distance: 8, fontSize: 10, color: navColor,
                 textBorderColor: haloColor, textBorderWidth: 2,
-                formatter: p => (p.value == null ? '' : fmtNav(p.value)) },
-              data: years.map(y => pick(y) ? pick(y).nav : null),
+                formatter: p => {
+                  if (p.value == null) return '';
+                  if (denseNarrow && !keyNavIdx.has(p.dataIndex)) return '';
+                  return fmtNav(p.value);
+                } },
+              data: navEntries,
               lineStyle: { color: navColor, width: 2 }, itemStyle: { color: navColor },
             },
           ],

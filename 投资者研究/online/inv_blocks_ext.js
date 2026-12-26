@@ -554,6 +554,25 @@
     function mainOpts() {
       const yrs = DATA.main.years || [];
       const years = yrs.map(d => String(d.y));
+      const el = byId('chartMain');
+      const narrow = ((el && el.clientWidth) || window.innerWidth || 1280) < 520;
+      const denseNarrow = narrow && years.length > 6;
+      const keyNavIdx = new Set();
+      if (denseNarrow) {
+        let firstIdx = -1;
+        let lastIdx = -1;
+        let maxIdx = -1;
+        let maxVal = -Infinity;
+        yrs.forEach((d, i) => {
+          if (d.nav == null) return;
+          if (firstIdx === -1) firstIdx = i;
+          lastIdx = i;
+          if (d.nav > maxVal) { maxVal = d.nav; maxIdx = i; }
+        });
+        if (firstIdx >= 0) keyNavIdx.add(firstIdx);
+        if (lastIdx >= 0) keyNavIdx.add(lastIdx);
+        if (maxIdx >= 0) keyNavIdx.add(maxIdx);
+      }
       const pal = chartPalette();
       const bars = yrs.map(d => {
         const hasNav = d.nav != null;
@@ -561,11 +580,11 @@
           return {
             value: d.r,
             label: {
-              show: true,
+              show: !denseNarrow,
               position: 'insideBottom',
               distance: 6,
-              color: '#ffffff',
-              textBorderColor: 'rgba(0,0,0,.45)',
+              color: 'rgba(255,255,255,.98)',
+              textBorderColor: 'rgba(0,0,0,.55)',
               textBorderWidth: 2,
               fontWeight: 'bold',
               fontSize: 9.5,
@@ -576,7 +595,7 @@
         return {
           value: d.r,
           label: {
-            show: true,
+            show: !denseNarrow,
             position: d.r >= 0 ? 'top' : 'bottom',
             color: pal.axColor,
             textBorderColor: pal.haloColor,
@@ -592,7 +611,11 @@
         label: {
           show: true, position: 'top', distance: 8, fontSize: 10, color: pal.goldColor,
           textBorderColor: pal.haloColor, textBorderWidth: 2,
-          formatter: p => (p.value == null ? '' : fmtNav(p.value)),
+          formatter: p => {
+            if (p.value == null) return '';
+            if (denseNarrow && !keyNavIdx.has(p.dataIndex)) return '';
+            return fmtNav(p.value);
+          },
         },
         data: yrs.map(d => d.nav),
         lineStyle: { color: pal.lineColor, width: 2 }, itemStyle: { color: pal.lineColor },
@@ -601,7 +624,7 @@
         name: '收益率', type: 'bar', barMaxWidth: 34, data: bars,
         labelLayout: { moveOverlap: 'shiftY' },
         label: {
-          show: true, fontSize: 10,
+          show: !denseNarrow, fontSize: 10,
           formatter: p => fmt(p.value).replace(/(\.\d)\d+%/, '$1%'),
         },
       };
