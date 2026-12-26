@@ -1,0 +1,21 @@
+{
+ "KIND_CATE": {
+  "hydro": "水电站",
+  "nuclear": "核电站",
+  "pumped": "抽水蓄能电站",
+  "thermal": "电厂",
+  "renew": "新能源电站"
+ },
+ "PLATFORM": {
+  "hk02259": {
+   "parent": "紫金矿业",
+   "parentCode": "sh601899",
+   "pct": 85.0
+  }
+ },
+ "NA_VALS": [
+  "",
+  "未公开",
+  "不适用"
+ ]
+}
