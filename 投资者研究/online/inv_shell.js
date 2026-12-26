@@ -796,8 +796,7 @@
             {
               name: '收益率', type: 'bar', barMaxWidth: 32,
               labelLayout: { moveOverlap: 'shiftY' },
-              label: { show: true, fontSize: 10, color: axColor,
-                textBorderColor: haloColor, textBorderWidth: 2,
+              label: { show: true, fontSize: 10,
                 formatter: p => fmt(p.value).replace(/(\.\d)\d+%/, '$1%') },
               data: years.map(y => {
                 const d = pick(y);
@@ -806,17 +805,30 @@
                   return {
                     value: d.r,
                     label: {
+                      show: true,
                       position: 'insideBottom',
                       distance: 6,
                       color: '#ffffff',
-                      textBorderColor: 'rgba(0,0,0,.35)',
+                      textBorderColor: 'rgba(0,0,0,.45)',
                       textBorderWidth: 2,
                       fontWeight: 'bold',
+                      fontSize: 9.5,
                     },
                     itemStyle: barItem(d),
                   };
                 }
-                return { value: d.r, label: { position: d.r >= 0 ? 'top' : 'bottom' }, itemStyle: barItem(d) };
+                return {
+                  value: d.r,
+                  label: {
+                    show: true,
+                    position: d.r >= 0 ? 'top' : 'bottom',
+                    color: axColor,
+                    textBorderColor: haloColor,
+                    textBorderWidth: 2,
+                    fontSize: 10,
+                  },
+                  itemStyle: barItem(d),
+                };
               }),
             },
             {
