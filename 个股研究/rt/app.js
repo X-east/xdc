@@ -902,10 +902,11 @@ async function loadData(){
       }),
     ]);
     S.dataWarn = loadFailed;
+    S._compIndex = ci || null;
     models = fetched;
     if(ci && ci[PAGE_COMP]) S.compPts = ci[PAGE_COMP].pts || [];
-    // 当前层的数据在这里只取一次（首层）；切层由 loadLayerData 走缓存/单取。
-    layerData = await fetch(DATA_BASE + layerDef().dataFile).then(r=>r.json());
+    // 当前层的数据在这里只取一次（首层）；个股页优先读单公司分片避免拉全量 2.82MB hard.json。
+    layerData = await fetchLayerPayload(S.layer);
   }
   echarts.registerMap('china', cg);
   echarts.registerMap('world', wg);
@@ -999,8 +1000,23 @@ function setLayer(key){
     260930 之前这里命中缓存时只 `DATA = _layerCache[key]` 就 return，跳过了 applyLayer，
     于是第二次进同一层（缓存已在）会留着上一层的分类表：分类行显示 8 个矿种、
     filtered() 按错的表过滤、公司面板也错（硬→电→硬→电 必现）。 */
-async function loadLayerData(key){
+async function fetchLayerPayload(key){
   const def = LAYER_MAP[key];
+  if(PAGE_COMP){
+    const shardUrl = DATA_BASE + 'by_company/' + key + '/' + encodeURIComponent(PAGE_COMP) + '.json';
+    try{
+      const res = await fetch(shardUrl);
+      if(res.ok) return await res.json();
+      if(res.status === 404 && S._compIndex && S._compIndex[PAGE_COMP]
+         && S._compIndex[PAGE_COMP].layer && S._compIndex[PAGE_COMP].layer !== key){
+        return {cn: [], ov: [], comp: {}};
+      }
+    }catch(e){}
+  }
+  return await fetch(DATA_BASE + def.dataFile).then(r=>r.json());
+}
+
+async function loadLayerData(key){
   if(_layerCache[key]){ applyLayer(_layerCache[key]); return; }
   if(window.MP_DATA_PACK && window.MP_DATA_PACK.layers && window.MP_DATA_PACK.layers[key]){
     const raw = window.MP_DATA_PACK.layers[key];
@@ -1008,7 +1024,7 @@ async function loadLayerData(key){
     applyLayer(raw);
     return;
   }
-  const d = await fetch(DATA_BASE + def.dataFile).then(r=>r.json());
+  const d = await fetchLayerPayload(key);
   _layerCache[key] = d;
   applyLayer(d);
 }

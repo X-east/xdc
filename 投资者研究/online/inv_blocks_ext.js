@@ -509,7 +509,7 @@
           trigger: 'axis',
           formatter: p => '上证 ' + esc(p[0].value[0]) + '<br/>仓位 <b>' + esc(p[0].value[1]) + '%</b>',
         },
-        grid: { left: 56, right: 34, top: 44, bottom: 40 },
+        grid: { left: 56, right: 38, top: 52, bottom: 40 },
         xAxis: {
           type: 'value', name: '上证点位', nameLocation: 'middle', nameGap: 26,
           nameTextStyle: { color: pal.nameColor, fontSize: 11 },
@@ -535,8 +535,10 @@
               label: {
                 formatter: k.label,
                 position: 'end',
-                distance: 6,
+                distance: 10,
+                padding: [0, 2, 0, 2],
                 align: k.p <= m.base.from ? 'left' : (k.p >= m.late.to ? 'right' : 'center'),
+                offset: k.p <= m.base.from ? [42, 0] : (k.p >= m.late.to ? [-6, 0] : [0, 0]),
               },
             })),
           },
@@ -553,11 +555,28 @@
       const yrs = DATA.main.years || [];
       const years = yrs.map(d => String(d.y));
       const pal = chartPalette();
-      const bars = yrs.map(d => ({
-        value: d.r,
-        label: { position: d.r >= 0 ? 'top' : 'bottom' },
-        itemStyle: barItem(d),
-      }));
+      const bars = yrs.map(d => {
+        const hasNav = d.nav != null;
+        if (hasNav && d.r >= 15) {
+          return {
+            value: d.r,
+            label: {
+              position: 'insideBottom',
+              distance: 6,
+              color: '#ffffff',
+              textBorderColor: 'rgba(0,0,0,.35)',
+              textBorderWidth: 2,
+              fontWeight: 'bold',
+            },
+            itemStyle: barItem(d),
+          };
+        }
+        return {
+          value: d.r,
+          label: { position: d.r >= 0 ? 'top' : 'bottom' },
+          itemStyle: barItem(d),
+        };
+      });
       const navSeries = {
         name: '净值', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 6, connectNulls: false,
         labelLayout: { moveOverlap: 'shiftY' },

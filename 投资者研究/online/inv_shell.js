@@ -801,7 +801,22 @@
                 formatter: p => fmt(p.value).replace(/(\.\d)\d+%/, '$1%') },
               data: years.map(y => {
                 const d = pick(y);
-                return d ? ({ value: d.r, label: { position: d.r >= 0 ? 'top' : 'bottom' }, itemStyle: barItem(d) }) : null;
+                if (!d) return null;
+                if (d.nav != null && d.r >= 15) {
+                  return {
+                    value: d.r,
+                    label: {
+                      position: 'insideBottom',
+                      distance: 6,
+                      color: '#ffffff',
+                      textBorderColor: 'rgba(0,0,0,.35)',
+                      textBorderWidth: 2,
+                      fontWeight: 'bold',
+                    },
+                    itemStyle: barItem(d),
+                  };
+                }
+                return { value: d.r, label: { position: d.r >= 0 ? 'top' : 'bottom' }, itemStyle: barItem(d) };
               }),
             },
             {
